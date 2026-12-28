@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-26T12:34:14Z",
+  "built_at": "2026-12-28T17:00:13Z",
   "package": {
     "name": "expertsmith",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "display_name": "expertsmith",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "52f564c5371018a8ee9a0c149ea93a4fbc38f4a5",
-    "short_commit": "52f564c",
+    "commit": "2e425c4eb00d80d7e6707f276182244936c6ef1e",
+    "short_commit": "2e425c4",
     "branch": "main",
     "tags": [],
     "dirty": false,
-    "remote_url": "https://github.com/thorwhalen/conjure",
-    "commit_url": "https://github.com/thorwhalen/conjure/commit/52f564c5371018a8ee9a0c149ea93a4fbc38f4a5",
+    "remote_url": "https://github.com/thorwhalen/expertsmith",
+    "commit_url": "https://github.com/thorwhalen/expertsmith/commit/2e425c4eb00d80d7e6707f276182244936c6ef1e",
     "error": null
   },
   "ci": {
     "provider": "github",
-    "repository": "thorwhalen/conjure",
-    "sha": "52f564c5371018a8ee9a0c149ea93a4fbc38f4a5",
+    "repository": "thorwhalen/expertsmith",
+    "sha": "2e425c4eb00d80d7e6707f276182244936c6ef1e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51948206085",
-    "run_url": "https://github.com/thorwhalen/conjure/actions/runs/51948206085",
+    "run_id": "52342314849",
+    "run_url": "https://github.com/thorwhalen/expertsmith/actions/runs/52342314849",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.2",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/conjure && cd conjure\ngit checkout 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/expertsmith && cd expertsmith\ngit checkout 2e425c4eb00d80d7e6707f276182244936c6ef1e\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install expertsmith` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

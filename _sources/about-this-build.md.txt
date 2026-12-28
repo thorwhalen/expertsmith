@@ -5,38 +5,36 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-26 12:34 UTC** from commit <a href="https://github.com/thorwhalen/conjure/commit/52f564c5371018a8ee9a0c149ea93a4fbc38f4a5"><code>52f564c</code></a> on branch <code>main</code>, for **expertsmith 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-28 17:00 UTC** from commit <a href="https://github.com/thorwhalen/expertsmith/commit/2e425c4eb00d80d7e6707f276182244936c6ef1e"><code>2e425c4</code></a> on branch <code>main</code>, for **expertsmith 0.0.2** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install expertsmith` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/conjure/commit/52f564c5371018a8ee9a0c149ea93a4fbc38f4a5"><code>52f564c5371018a8ee9a0c149ea93a4fbc38f4a5</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/expertsmith/commit/2e425c4eb00d80d7e6707f276182244936c6ef1e"><code>2e425c4eb00d80d7e6707f276182244936c6ef1e</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
-| Remote | <code>https://github.com/thorwhalen/conjure</code> |
+| Remote | <code>https://github.com/thorwhalen/expertsmith</code> |
 
 ## Continuous integration
 
 | | |
 |---|---|
-| Repository | <code>thorwhalen/conjure</code> |
-| Run | <a href="https://github.com/thorwhalen/conjure/actions/runs/51948206085">51948206085</a> |
+| Repository | <code>thorwhalen/expertsmith</code> |
+| Run | <a href="https://github.com/thorwhalen/expertsmith/actions/runs/52342314849">52342314849</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>52f564c5371018a8ee9a0c149ea93a4fbc38f4a5</code> (in the history of the built commit) |
+| Event commit | <code>2e425c4eb00d80d7e6707f276182244936c6ef1e</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.32 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/expertsmith/0.0.2/">0.0.2</a>, newer than the documented version (0.0.1).
+Latest release: <a href="https://pypi.org/project/expertsmith/0.0.2/">0.0.2</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/thorwhalen/conjure && cd conjure
-git checkout 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5
-pip install "epythet==0.2.32"
+git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
+git checkout 2e425c4eb00d80d7e6707f276182244936c6ef1e
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

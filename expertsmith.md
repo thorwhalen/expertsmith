@@ -1,4 +1,4 @@
-> built 2026-12-26 12:34 UTC from 52f564c (main) · expertsmith 0.0.1. Details: build_info.json
+> built 2026-12-28 17:00 UTC from 2e425c4 (main) · expertsmith 0.0.2. Details: build_info.json
 
 # index.html.md
 
@@ -92,7 +92,7 @@ expertsmith gather ./bread-expert ./books --how copy
 
 After a `move` the bundle holds the only copy of those files: do not delete, rename or move the bundle, or the links lead nowhere until it is back. `expertsmith check-release` holds a bundle with files whose rights are not open, or with links that work only on your machine: publish a copy of it, made without `sources/`.
 
-A chapter has one home expert and may be shared with up to two more. `plan.json` is computed and rewritten on every run; your decisions (names, moves, `"status": "accepted"`) live in `experts.json`. The code never overwrites them; when you accept an expert it adds that expert’s chapters there, so a rerun after new books cannot move them. A `home` is the expert’s full list of chapters: to move, split or merge, copy the list from `plan.json`, edit it, and run `expertsmith partition` again (for a split, write the list of both halves). A new chapter that joins an accepted expert is reported as `unreviewed` until you add it to a `home`; acceptance does not cover the chapters an expert only shares (`ref`), which follow the labels. To let an expert be regrouped, delete its `home` and `labels` and set its status back. The plan also scores the per-book and per-author cuts as baselines, so you can see whether the subject cut is worth it. The method is in [docs/research/r7-partition-synthesis.md]().
+A chapter has one home expert and may be shared with up to two more. `plan.json` is computed and rewritten on every run; your decisions (names, moves, `"status": "accepted"`) live in `experts.json`. The code never overwrites them; when you accept an expert it adds that expert’s chapters there, so a rerun after new books cannot move them. A `home` is the expert’s full list of chapters: to move, split or merge, copy the list from `plan.json`, edit it, and run `expertsmith partition` again (for a split, write the list of both halves). A new chapter that joins an accepted expert is reported as `unreviewed` until you add it to a `home`; acceptance does not cover the chapters an expert only shares (`ref`), which follow the labels. To let an expert be regrouped, delete its `home` and `labels` and set its status back. The plan also scores the per-book and per-author cuts as baselines, so you can see whether the subject cut is worth it. The method is in [docs/research/r7-partition-synthesis.md](docs/research/r7-partition-synthesis.md).
 
 ## One file per chapter
 
@@ -115,7 +115,7 @@ A bundle carries the source’s text unless you build it with `--no-text`. Befor
 
 ## Design
 
-The design and the research behind it, with references: [docs/design.md]() and [docs/research/](). In short:
+The design and the research behind it, with references: [docs/design.md](docs/design.md) and [docs/research/](docs/research/). In short:
 
 - `corpus/` is the source of truth; the skill, `AGENTS.md`, `NOTICE.md`, the search index and `dist/claude/` are generated from it and rewritten by every `expertsmith emit`.
 - Code does what code can check (reading, extraction, indexing, planning, linting, emitting); agents do the judgement work through instruction files shipped in `expertsmith/data/facets/`, one per facet.
@@ -2781,37 +2781,35 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-26 12:34 UTC** from commit 52f564c on branch main, for **expertsmith 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-28 17:00 UTC** from commit 2e425c4 on branch main, for **expertsmith 0.0.2** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install expertsmith` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
-|                     |                                          |
-|---------------------|------------------------------------------|
-| Commit              | 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5 |
-| Branch              | main                                     |
-| Tags at this commit | none                                     |
-| Working tree        | clean                                    |
-| Remote              | https://github.com/thorwhalen/conjure    |
+|                     |                                           |
+|---------------------|-------------------------------------------|
+| Commit              | 2e425c4eb00d80d7e6707f276182244936c6ef1e  |
+| Branch              | main                                      |
+| Tags at this commit | none                                      |
+| Working tree        | clean                                     |
+| Remote              | https://github.com/thorwhalen/expertsmith |
 
 ## Continuous integration
 
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
-| Repository   | thorwhalen/conjure                                                            |
-| Run          | 51948206085                                                                   |
+| Repository   | thorwhalen/expertsmith                                                        |
+| Run          | 52342314849                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5 (in the history of the built commit) |
+| Event commit | 2e425c4eb00d80d7e6707f276182244936c6ef1e (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -2830,14 +2828,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.2, newer than the documented version (0.0.1).
+Latest release: 0.0.2, the same as the documented version.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/thorwhalen/conjure && cd conjure
-git checkout 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5
-pip install "epythet==0.2.32"
+git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
+git checkout 2e425c4eb00d80d7e6707f276182244936c6ef1e
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

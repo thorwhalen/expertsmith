@@ -1,36 +1,34 @@
 # About this build
 
-This documentation was built on **2026-12-26 12:34 UTC** from commit 52f564c on branch main, for **expertsmith 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-28 17:00 UTC** from commit 2e425c4 on branch main, for **expertsmith 0.0.2** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install expertsmith` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
-|                     |                                          |
-|---------------------|------------------------------------------|
-| Commit              | 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5 |
-| Branch              | main                                     |
-| Tags at this commit | none                                     |
-| Working tree        | clean                                    |
-| Remote              | https://github.com/thorwhalen/conjure    |
+|                     |                                           |
+|---------------------|-------------------------------------------|
+| Commit              | 2e425c4eb00d80d7e6707f276182244936c6ef1e  |
+| Branch              | main                                      |
+| Tags at this commit | none                                      |
+| Working tree        | clean                                     |
+| Remote              | https://github.com/thorwhalen/expertsmith |
 
 ## Continuous integration
 
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
-| Repository   | thorwhalen/conjure                                                            |
-| Run          | 51948206085                                                                   |
+| Repository   | thorwhalen/expertsmith                                                        |
+| Run          | 52342314849                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5 (in the history of the built commit) |
+| Event commit | 2e425c4eb00d80d7e6707f276182244936c6ef1e (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +47,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.2, newer than the documented version (0.0.1).
+Latest release: 0.0.2, the same as the documented version.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/thorwhalen/conjure && cd conjure
-git checkout 52f564c5371018a8ee9a0c149ea93a4fbc38f4a5
-pip install "epythet==0.2.32"
+git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
+git checkout 2e425c4eb00d80d7e6707f276182244936c6ef1e
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
