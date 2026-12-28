@@ -8,6 +8,10 @@ description: >-
 
 A **bundle** is one folder: `corpus/` (the text cut into parts, extraction sidecars, the layers agents write) is the source of truth; `skills/<slug>/` (the entry skill, portable to any agent that reads Agent Skills), `AGENTS.md`, `NOTICE.md` and `dist/claude/` (a Claude Code plugin) are generated from it.
 
+## First: where does it go?
+
+Before you build a new bundle, look at the experts that exist where this user keeps them. If a skill named `experts` is installed, load it first: it says where they live, how to list them all (some may not be on this machine) and when to extend one. Otherwise ask, or look beside the bundles already built, and read the scope at the top of each `AGENTS.md`. When a related expert exists, extend it (`expertsmith add <bundle> <source>`): two experts on one subject split its sources, and nobody knows which to ask. Say which you chose and why.
+
 ## Build
 
 ```bash
