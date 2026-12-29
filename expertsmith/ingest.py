@@ -113,9 +113,16 @@ def sources_to_read(sources, *, reader: Callable | None = None) -> tuple:
         if not path.is_dir():
             files += expand_sources(path)
             continue
-        for f in sorted(p for p in path.iterdir() if p.is_file() and not p.name.startswith(".")):
+        for f in sorted(
+            p for p in path.iterdir() if p.is_file() and not p.name.startswith(".")
+        ):
             if reader is None and not takes(f):
-                passed.append({"file": f.name, "why": f"no reader takes {f.suffix or 'files without an ending'}"})
+                passed.append(
+                    {
+                        "file": f.name,
+                        "why": f"no reader takes {f.suffix or 'files without an ending'}",
+                    }
+                )
             else:
                 files.append(f)
                 of_folders.add(f)

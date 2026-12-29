@@ -96,7 +96,11 @@ def add_source(
         raise Unreadable(f"{path.name}: {e}") from e
     sid = source_id or slugify(title or path.stem)
     if sid in numbered and sid in manifest["sources"]:
-        sid = next(f"{sid}-{n}" for n in range(2, len(manifest["sources"]) + 3) if f"{sid}-{n}" not in manifest["sources"])
+        sid = next(
+            f"{sid}-{n}"
+            for n in range(2, len(manifest["sources"]) + 3)
+            if f"{sid}-{n}" not in manifest["sources"]
+        )
     if sid in manifest["sources"]:
         raise Taken(
             f"The bundle already has a source {sid!r}; give another with --source-id."

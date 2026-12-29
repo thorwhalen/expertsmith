@@ -209,7 +209,12 @@ def build(
             {
                 **given,
                 "path": f,
-                **_named(f, files, title=source_title or (title if len(files) == 1 else ""), source_id=source_id),
+                **_named(
+                    f,
+                    files,
+                    title=source_title or (title if len(files) == 1 else ""),
+                    source_id=source_id,
+                ),
             }
             for f in files
         ]
@@ -374,14 +379,19 @@ def _added(bundle, manifest, item, *, of_folders, passed, new, source_id="", **k
     except Taken:
         if not of_folder:
             raise
-        passed.append({"file": path.name, "why": "the bundle has a source of that id already"})
+        passed.append(
+            {"file": path.name, "why": "the bundle has a source of that id already"}
+        )
         return None
     new.add(sid)
     return sid
 
 
 def _said(passed: list) -> str:
-    return "; ".join(f"{p['file']} ({p['why']})" for p in passed) or "the folder holds no file"
+    return (
+        "; ".join(f"{p['file']} ({p['why']})" for p in passed)
+        or "the folder holds no file"
+    )
 
 
 def gather(bundle: str, sources, *, how: str = "copy") -> dict:
