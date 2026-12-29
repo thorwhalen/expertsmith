@@ -354,7 +354,9 @@ def test_agents_md_of_a_no_text_bundle_says_to_leave_the_working_text_out(tmp_pa
     assert "Before this bundle is made public" in agents and "corpus/convex-notes/" in agents
 
 
-@pytest.mark.parametrize("where", ["old-source/text/01.md", "convex-notes/text.bak/01.md", "convex-notes/text/sub"])
+@pytest.mark.parametrize(
+    "where", ["old-source/text/01.md", "convex-notes/text.bak/01.md", "convex-notes/text/sub", "linked", "stray.md"]
+)
 def test_working_text_anywhere_in_the_corpus_holds_the_release(tmp_path, where):
     out = tmp_path / "b"
     build(str(BOOK), out=str(out), title="Convex Notes", no_text=True)
@@ -362,15 +364,28 @@ def test_working_text_anywhere_in_the_corpus_holds_the_release(tmp_path, where):
     assert check_release(str(out))["ok"]
     path = out / "corpus" / where
     path.parent.mkdir(parents=True, exist_ok=True)
-    if where.endswith("sub"):
+    if where in ("convex-notes/text/sub", "linked"):
         elsewhere = tmp_path / "elsewhere"
         elsewhere.mkdir()
         (elsewhere / "01.md").write_text("the whole chapter", encoding="utf-8")
         path.symlink_to(elsewhere, target_is_directory=True)
     else:
         path.write_text("the whole chapter", encoding="utf-8")
-    with pytest.raises(ExpertsmithError, match="working text"):
+    with pytest.raises(ExpertsmithError, match="working text|no source of the manifest names"):
         check_release(str(out))
+
+
+def test_a_corpus_folder_no_source_names_holds_a_bundle_with_text_too(tmp_path):
+    out = tmp_path / "b"
+    build(str(BOOK), out=str(out), title="Convex Notes")
+    rights(str(out), "convex-notes", "public-domain")
+    assert check_release(str(out))["ok"]
+    left = out / "corpus" / "old-book" / "text" / "01.md"
+    left.parent.mkdir(parents=True)
+    left.write_text("the whole chapter", encoding="utf-8")
+    with pytest.raises(ExpertsmithError, match="corpus/old-book/"):
+        check_release(str(out))
+    assert check_release(str(out), allow_text=True)["ok"]
 
 
 def test_a_citation_in_running_prose_keeps_a_few_words_around_it():
@@ -384,3 +399,5 @@ def test_a_citation_in_running_prose_keeps_a_few_words_around_it():
     entry = "[1] " + " ".join(f"a{n}" for n in range(60)) + " doi:10.1000/xyz"
     (whole,) = references(entry, title="References")
     assert len(whole["text"].split()) > MAX_QUOTE_WORDS  # a bibliography entry stays whole
+    (doi,) = references("as shown in doi:10.1000/abc " + prose, title="Chapter 3")[:1]
+    assert "doi:10.1000/abc" in doi["text"]

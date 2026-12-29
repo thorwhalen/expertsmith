@@ -69,7 +69,7 @@ def check_release(
     ``unnamed`` are those of them that no source names, so whose rights nothing says.
     ``texts`` are, by folder of ``corpus/``, the files of running text it holds
     (:meth:`expertsmith.base.Bundle.working_text`): the agents' working text, there even in a
-    bundle built without text. A folder that no source of the manifest names counts as closed.
+    bundle built without text. What no source of the manifest names holds the release, with or without text.
     """
     problems = []
     if not allow_text:
@@ -90,10 +90,17 @@ def check_release(
                 "pass `--allow-text` to take responsibility."
             )
         sources = manifest["sources"]
+        nobodys = {sid: f for sid, f in texts.items() if f and sid not in sources}
+        if nobodys:
+            problems.append(
+                "`corpus/` holds what no source of the manifest names, so nothing says its rights: "
+                + ", ".join(f"`corpus/{sid + '/' if sid else ''}` ({few(f)})" for sid, f in nobodys.items())
+                + ". Before publishing: move it out of the bundle, or pass `--allow-text` to take responsibility."
+            )
         working = {
             sid: f
             for sid, f in texts.items()
-            if f and (sid not in sources or sources[sid].get("rights", "unknown") not in OPEN_RIGHTS)
+            if f and sid in sources and sources[sid].get("rights", "unknown") not in OPEN_RIGHTS
         }
         if working and not manifest.get("include_text", True):
             problems.append(

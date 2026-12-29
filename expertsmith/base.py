@@ -156,10 +156,12 @@ class Bundle:
 
         Every folder of ``corpus/`` counts, also one whose source the manifest no longer has.
         A link there counts as a file and is not followed: what it points at is not known.
+        What lies in ``corpus/`` itself, files and links, is under the key ``""``.
         """
         found = {}
         for source in sorted((self.root / CORPUS_DIR).glob("*")):
-            if not source.is_dir() or source.is_symlink():
+            if source.is_symlink() or not source.is_dir():  # a copy may follow the link, or carry the file
+                found.setdefault("", []).append(source.name)
                 continue
             files = []
             for folder in sorted(source.glob(f"{TEXT_DIR}*")):

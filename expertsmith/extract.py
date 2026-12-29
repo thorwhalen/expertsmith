@@ -203,9 +203,13 @@ def references(markdown: str, *, title: str = "") -> list:
 
 def _around(line: str, match) -> str:
     """At most :data:`MAX_QUOTE_WORDS` words of a line of prose, around what it cites: never the paragraph."""
-    before = line[: match.start()].split() if match else []
-    words = before + line[match.start() :].split() if match else line.split()
-    at = len(before)
+    words = line.split()
+    at, seen = 0, 0
+    for n, word in enumerate(words):  # the word the identifier is in
+        seen = line.index(word, seen) + len(word)
+        if seen > match.start():
+            at = n
+            break
     first = max(0, min(at - MAX_QUOTE_WORDS // 2, len(words) - MAX_QUOTE_WORDS))
     return " ".join(words[first : first + MAX_QUOTE_WORDS])
 
