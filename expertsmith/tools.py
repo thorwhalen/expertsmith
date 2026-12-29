@@ -570,13 +570,19 @@ def deepen(
         if not batch:
             continue
         n = 1 if facet in _depth.SERIAL_FACETS else workers
-        results += executor(batch, bundle=b, workers=n)
-        merge(
-            bundle,
+        answers = executor(batch, bundle=b, workers=n)
+        results += answers
+        failed = {r.get("task") for r in answers if r.get("returncode", 0) != 0}
+        manifest = b.load()
+        _merge(
+            b,
+            manifest,
             by=",".join(
                 sorted({x["task"]["model"] for x in batch if x["task"]["model"]})
             ),
+            ran=[x["task"] for x in batch if x["task"]["id"] not in failed],
         )
+        b.save(manifest)
     report = lint(bundle)
     emitted = emit(bundle) if report["ok"] else {}
     notes = emitted.pop("notes", None)

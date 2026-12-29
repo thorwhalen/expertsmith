@@ -23,8 +23,11 @@ into a ``merged/`` folder beside it (time-stamped, never deleted); run
 
 from __future__ import annotations
 
+import hashlib
 import re
+from datetime import datetime
 from pathlib import Path
+from typing import Iterable, Mapping
 
 from expertsmith.anchors import (
     number_takeaways,
@@ -55,7 +58,7 @@ from expertsmith.base import (
     write_jsonl,
     write_text,
 )
-from expertsmith.depth import bundle_sha, chapters, inputs_sha
+from expertsmith.depth import bundle_sha, chapters, inputs_sha, task_level
 
 _PART = re.compile(
     r"^(?P<first>\d{1,4})-(?P<last>\d{1,4})\.(?P<facet>gists|takeaways|positions|glossary|formulas)"
@@ -89,17 +92,31 @@ BUNDLE_OUTPUTS = {
 }
 
 
-def merge(bundle: Bundle, manifest: dict, *, by: str = "", level: int = 0) -> dict:
+def merge(
+    bundle: Bundle,
+    manifest: dict,
+    *,
+    by: str = "",
+    level: int = 0,
+    ran: Iterable[Mapping] = (),
+) -> dict:
     """Fold every part file into its layer, apply links, record artifacts. Mutates ``manifest``.
+
+    Bundle-wide work (persona, literature, exam, ...) is recorded for the tasks in ``ran``,
+    at their level. Without a task, it is recorded only when its output is new: one that was
+    there already is no work done for a source added since.
 
     Args:
         bundle: The bundle.
         manifest: Its manifest (saved by the caller).
         by: Who wrote the parts (a model name), for the record.
         level: The level the work was done at (0: take it from the manifest's target).
+        ran: The tasks that ran and ended well (:func:`expertsmith.depth.plan`'s).
     """
-    level = level or manifest.get("target", {}).get("level", 2)
-    core_level = manifest.get("target", {}).get("core_level", level)
+    target = manifest.get("target", {})
+    level = level or target.get("level", 2)
+    core_level = target.get("core_level", level)
+    wanted = {"level": level, "core_level": core_level, "raised": target.get("raised", {})}
     core = {c.scope for c in chapters(manifest) if c.core}
     merged = []
     for sid in manifest["sources"]:
@@ -120,50 +137,86 @@ def merge(bundle: Bundle, manifest: dict, *, by: str = "", level: int = 0) -> di
                 manifest,
                 facet=FACET_OF_LAYER[layer],
                 scope=scope,
-                level=core_level if scope in core else level,
+                level=task_level(FACET_OF_LAYER[layer], wanted, core=scope in core)
+                or (core_level if scope in core else level),
                 sha=inputs_sha(manifest, sid, first, last),
                 by=by,
             )
             _archive(path, folder / PARTS_DIR / MERGED_DIR)
             merged.append(path.name)
     links = _apply_links(bundle, manifest)
+    did = {(t["facet"], t["scope"]): t["level"] for t in ran}
     for facet, rel in BUNDLE_OUTPUTS.items():
-        out = bundle.root / rel
-        exists = (
-            out.is_dir() and any(out.glob("*.md"))
-            if rel == "topics"
-            else (out.is_file() and out.stat().st_size > 0)
-        )
-        if exists and not _recorded(manifest, facet, "bundle", bundle_sha(manifest)):
-            _record(
-                manifest,
-                facet=facet,
-                scope="bundle",
-                level=max(level, 2),
-                sha=bundle_sha(manifest),
-                by=by,
+        output = _output_sha(bundle.root / rel)
+        if output is None:
+            continue
+        scopes = list(manifest["sources"]) if facet == "literature" else ["bundle"]
+        is_new = _is_new_output(manifest, facet, output, bundle.root / rel)
+        for scope in scopes:
+            sha = (
+                bundle_sha(manifest)
+                if scope == "bundle"
+                else inputs_sha(manifest, scope, 0, manifest["sources"][scope]["parts"][-1]["seq"])
             )
-            merged.append(rel)
-    for sid, src in manifest["sources"].items():
-        if (bundle.root / LITERATURE_FILE).is_file():
-            sha = inputs_sha(manifest, sid, 0, src["parts"][-1]["seq"])
-            if not _recorded(manifest, "literature", sid, sha):
+            if (facet, scope) in did:
+                done_at = did[facet, scope]
+            elif is_new:
+                done_at = task_level(facet, wanted) or max(level, 2)
+            else:
+                continue
+            if not _recorded(manifest, facet, scope, sha, level=done_at, output=output):
                 _record(
-                    manifest, facet="literature", scope=sid, level=2, sha=sha, by=by
+                    manifest, facet=facet, scope=scope, level=done_at, sha=sha, by=by, output=output
                 )
+                merged.append(rel if scope == "bundle" else f"{rel} ({scope})")
     if merged or links:
         log_event(manifest, f"merged {len(merged)} files, {links} links")
     return {"merged": merged, "links": links}
 
 
-def _recorded(manifest, facet, scope, sha) -> bool:
+def _recorded(manifest, facet, scope, sha, *, level=0, output=None) -> bool:
     return any(
-        a["facet"] == facet and a["scope"] == scope and a.get("inputs_sha") == sha
+        a["facet"] == facet
+        and a["scope"] == scope
+        and a.get("inputs_sha") == sha
+        and a.get("level", 0) >= level
+        and (output is None or a.get("output_sha") == output)
         for a in manifest["artifacts"]
     )
 
 
-def _record(manifest, *, facet, scope, level, sha, by) -> None:
+def _output_sha(path: Path):
+    """A hash of a bundle-wide output (a file, or the ``.md`` files of a folder); ``None`` when there is none."""
+    if path.is_dir():
+        files = sorted(path.glob("*.md"))
+        if not files:
+            return None
+        return sha256_text("".join(f"{f.name}:{hashlib.sha256(f.read_bytes()).hexdigest()}\n" for f in files))
+    if path.is_file() and path.stat().st_size > 0:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    return None
+
+
+def _is_new_output(manifest, facet, output, path: Path) -> bool:
+    """Whether ``output`` is work that no record of ``facet`` holds yet.
+
+    A record from before outputs were hashed holds an output written before its time.
+    """
+    records = [a for a in manifest["artifacts"] if a["facet"] == facet]
+    if any(a.get("output_sha") == output for a in records):
+        return False
+    older = [a for a in records if "output_sha" not in a and a.get("at")]
+    if older:
+        written = datetime.fromtimestamp(_mtime(path)).astimezone()
+        return written > max(datetime.fromisoformat(a["at"]) for a in older)
+    return True
+
+
+def _mtime(path: Path) -> float:
+    return max(f.stat().st_mtime for f in path.glob("*.md")) if path.is_dir() else path.stat().st_mtime
+
+
+def _record(manifest, *, facet, scope, level, sha, by, output=None) -> None:
     manifest["artifacts"] = [
         a
         for a in manifest["artifacts"]
@@ -178,6 +231,7 @@ def _record(manifest, *, facet, scope, level, sha, by) -> None:
             "inputs_sha": sha,
             "by": by,
             "at": now(),
+            **({"output_sha": output} if output else {}),
         }
     )
 
