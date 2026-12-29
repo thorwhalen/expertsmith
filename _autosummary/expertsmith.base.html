@@ -170,6 +170,12 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.OLD_VERSION_KEY" title="expertsmith.base.OLD_VERSION_KEY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OLD_VERSION_KEY</span></code></a></p></td>
 <td><p>The key of a manifest that holds its version, now and then.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.LINKS_FILE" title="expertsmith.base.LINKS_FILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LINKS_FILE</span></code></a></p></td>
+<td><p>What agents write at the top of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code>, beside the sources' folders, and where merge files it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.MERGED_DIR" title="expertsmith.base.MERGED_DIR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MERGED_DIR</span></code></a></p></td>
+<td><p>What agents write at the top of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code>, beside the sources' folders, and where merge files it.</p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.SCRIPTS_FILE" title="expertsmith.base.SCRIPTS_FILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SCRIPTS_FILE</span></code></a></p></td>
 <td><p>Records of the tested scripts agents wrote for the source's formulas.</p></td>
 </tr>
@@ -271,6 +277,19 @@
 </dd>
 </dl>
 </dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="expertsmith.base.Bundle.working_text">
+<span class="sig-name descname"><span class="pre">working_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/base.html#Bundle.working_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.Bundle.working_text" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.Bundle.working_text'">¶</a></dt>
+<dd><p>By folder of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code>, the files of running text it holds (in <code class="docutils literal notranslate"><span class="pre">text/</span></code> or a copy of it, <code class="docutils literal notranslate"><span class="pre">text*</span></code>).</p>
+<p>Every folder of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code> counts, also one whose source the manifest no longer has.
+A link there counts as a file and is not followed: what it points at is not known.
+What lies in <code class="docutils literal notranslate"><span class="pre">corpus/</span></code> itself, files and links, is under the key <code class="docutils literal notranslate"><span class="pre">""</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="expertsmith.base.CLAUDE_SKILLS_DIR">
@@ -287,6 +306,16 @@
 <dt class="sig sig-object py" id="expertsmith.base.FORMULAS_FILE">
 <span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">FORMULAS_FILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'formulas.jsonl'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.FORMULAS_FILE" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.FORMULAS_FILE'">¶</a></dt>
 <dd><p>Formulas extracted from the text (<code class="docutils literal notranslate"><span class="pre">extract/</span></code>), not to be confused with the scripts.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="expertsmith.base.LINKS_FILE">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">LINKS_FILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'links.jsonl'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.LINKS_FILE" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.LINKS_FILE'">¶</a></dt>
+<dd><p>What agents write at the top of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code>, beside the sources’ folders, and where merge files it.</p>
+</dd></dl>
+<dl class="py data">
+<dt class="sig sig-object py" id="expertsmith.base.MERGED_DIR">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">MERGED_DIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'merged'</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.MERGED_DIR" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.MERGED_DIR'">¶</a></dt>
+<dd><p>What agents write at the top of <code class="docutils literal notranslate"><span class="pre">corpus/</span></code>, beside the sources’ folders, and where merge files it.</p>
 </dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="expertsmith.base.OLD_MANIFEST_FILE">
@@ -463,11 +492,14 @@ under that name): such a bundle is read as it is, and its next save writes the n
 <li><a :data-current="activeSection === '#expertsmith.base.Bundle'" class="reference internal" href="#expertsmith.base.Bundle"><code class="docutils literal notranslate"><span class="pre">Bundle</span></code></a><ul>
 <li><a :data-current="activeSection === '#expertsmith.base.Bundle.load'" class="reference internal" href="#expertsmith.base.Bundle.load"><code class="docutils literal notranslate"><span class="pre">Bundle.load()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.Bundle.save'" class="reference internal" href="#expertsmith.base.Bundle.save"><code class="docutils literal notranslate"><span class="pre">Bundle.save()</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.base.Bundle.working_text'" class="reference internal" href="#expertsmith.base.Bundle.working_text"><code class="docutils literal notranslate"><span class="pre">Bundle.working_text()</span></code></a></li>
 </ul>
 </li>
 <li><a :data-current="activeSection === '#expertsmith.base.CLAUDE_SKILLS_DIR'" class="reference internal" href="#expertsmith.base.CLAUDE_SKILLS_DIR"><code class="docutils literal notranslate"><span class="pre">CLAUDE_SKILLS_DIR</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.ExpertsmithError'" class="reference internal" href="#expertsmith.base.ExpertsmithError"><code class="docutils literal notranslate"><span class="pre">ExpertsmithError</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.FORMULAS_FILE'" class="reference internal" href="#expertsmith.base.FORMULAS_FILE"><code class="docutils literal notranslate"><span class="pre">FORMULAS_FILE</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.base.LINKS_FILE'" class="reference internal" href="#expertsmith.base.LINKS_FILE"><code class="docutils literal notranslate"><span class="pre">LINKS_FILE</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.base.MERGED_DIR'" class="reference internal" href="#expertsmith.base.MERGED_DIR"><code class="docutils literal notranslate"><span class="pre">MERGED_DIR</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.OLD_MANIFEST_FILE'" class="reference internal" href="#expertsmith.base.OLD_MANIFEST_FILE"><code class="docutils literal notranslate"><span class="pre">OLD_MANIFEST_FILE</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.OLD_VERSION_KEY'" class="reference internal" href="#expertsmith.base.OLD_VERSION_KEY"><code class="docutils literal notranslate"><span class="pre">OLD_VERSION_KEY</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.ORIGINALS_DIR'" class="reference internal" href="#expertsmith.base.ORIGINALS_DIR"><code class="docutils literal notranslate"><span class="pre">ORIGINALS_DIR</span></code></a></li>
@@ -499,7 +531,7 @@ under that name): such a bundle is read as it is, and its next save writes the n
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=e3a6060d"></script>
+<script src="../_static/documentation_options.js?v=47de8214"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

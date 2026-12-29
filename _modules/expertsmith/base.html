@@ -215,270 +215,303 @@
 </span><span id="line-32">
 </span><span id="line-33"><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 </span><span id="line-34"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span id="line-35"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-</span><span id="line-36"><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
-</span><span id="line-37"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span id="line-38"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="line-39"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
-</span><span id="line-40">
-</span><span id="line-41"><span class="n">MANIFEST_FILE</span> <span class="o">=</span> <span class="s2">"expertsmith.json"</span>
-</span><span id="line-42"><span class="c1">#: What the manifest was called while the package was named ``conjure`` (never released</span>
-</span><span id="line-43"><span class="c1">#: under that name): such a bundle is read as it is, and its next save writes the new file.</span>
-</span><span id="line-44"><span class="n">OLD_MANIFEST_FILE</span> <span class="o">=</span> <span class="s2">"conjure.json"</span>
-</span><span id="line-45"><span class="c1">#: The key of a manifest that holds its version, now and then.</span>
-</span><span id="line-46"><span class="n">VERSION_KEY</span><span class="p">,</span> <span class="n">OLD_VERSION_KEY</span> <span class="o">=</span> <span class="s2">"expertsmith"</span><span class="p">,</span> <span class="s2">"conjure"</span>
-</span><span id="line-47"><span class="n">CORPUS_DIR</span> <span class="o">=</span> <span class="s2">"corpus"</span>
-</span><span id="line-48"><span class="n">TEXT_DIR</span> <span class="o">=</span> <span class="s2">"text"</span>
-</span><span id="line-49"><span class="n">EXTRACT_DIR</span> <span class="o">=</span> <span class="s2">"extract"</span>
-</span><span id="line-50"><span class="n">PARTS_DIR</span> <span class="o">=</span> <span class="s2">"parts"</span>
-</span><span id="line-51"><span class="n">NOTES_DIR</span> <span class="o">=</span> <span class="s2">"notes"</span>
-</span><span id="line-52"><span class="n">MAP_MD</span> <span class="o">=</span> <span class="s2">"map.md"</span>
-</span><span id="line-53"><span class="n">MAP_JSON</span> <span class="o">=</span> <span class="s2">"map.json"</span>
-</span><span id="line-54"><span class="n">GISTS_FILE</span> <span class="o">=</span> <span class="s2">"gists.md"</span>
-</span><span id="line-55"><span class="n">TAKEAWAYS_FILE</span> <span class="o">=</span> <span class="s2">"takeaways.md"</span>
-</span><span id="line-56"><span class="n">POSITIONS_FILE</span> <span class="o">=</span> <span class="s2">"positions.jsonl"</span>
-</span><span id="line-57"><span class="c1">#: Records of the tested scripts agents wrote for the source's formulas.</span>
-</span><span id="line-58"><span class="n">SCRIPTS_FILE</span> <span class="o">=</span> <span class="s2">"scripts.jsonl"</span>
-</span><span id="line-59"><span class="c1">#: Formulas extracted from the text (``extract/``), not to be confused with the scripts.</span>
-</span><span id="line-60"><span class="n">FORMULAS_FILE</span> <span class="o">=</span> <span class="s2">"formulas.jsonl"</span>
-</span><span id="line-61"><span class="n">GLOSSARY_FILE</span> <span class="o">=</span> <span class="s2">"glossary.md"</span>
-</span><span id="line-62"><span class="n">AUTHOR_FILE</span> <span class="o">=</span> <span class="s2">"author.md"</span>
-</span><span id="line-63"><span class="n">LITERATURE_FILE</span> <span class="o">=</span> <span class="s2">"literature.jsonl"</span>
-</span><span id="line-64"><span class="n">PACKAGES_FILE</span> <span class="o">=</span> <span class="s2">"packages.jsonl"</span>
-</span><span id="line-65"><span class="c1">#: The files the corpus was read from, when they were gathered.</span>
-</span><span id="line-66"><span class="n">ORIGINALS_DIR</span> <span class="o">=</span> <span class="s2">"sources"</span>
-</span><span id="line-67"><span class="n">EXAM_DIR</span> <span class="o">=</span> <span class="s2">"exam"</span>
-</span><span id="line-68"><span class="n">EXAM_FILE</span> <span class="o">=</span> <span class="s2">"items.jsonl"</span>
-</span><span id="line-69"><span class="n">SKILLS_DIR</span> <span class="o">=</span> <span class="s2">"skills"</span>
-</span><span id="line-70"><span class="c1">#: Where Claude Code looks for the skills of the folder it is opened in.</span>
-</span><span id="line-71"><span class="n">CLAUDE_SKILLS_DIR</span> <span class="o">=</span> <span class="s2">".claude/skills"</span>
-</span><span id="line-72"><span class="n">DIST_DIR</span> <span class="o">=</span> <span class="s2">"dist"</span>
-</span><span id="line-73"><span class="n">MANIFEST_VERSION</span> <span class="o">=</span> <span class="mi">1</span>
-</span><span id="line-74">
-</span><span id="line-75">
+</span><span id="line-35"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span id="line-36"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+</span><span id="line-37"><span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
+</span><span id="line-38"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="line-39"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="line-40"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
+</span><span id="line-41">
+</span><span id="line-42"><span class="n">MANIFEST_FILE</span> <span class="o">=</span> <span class="s2">"expertsmith.json"</span>
+</span><span id="line-43"><span class="c1">#: What the manifest was called while the package was named ``conjure`` (never released</span>
+</span><span id="line-44"><span class="c1">#: under that name): such a bundle is read as it is, and its next save writes the new file.</span>
+</span><span id="line-45"><span class="n">OLD_MANIFEST_FILE</span> <span class="o">=</span> <span class="s2">"conjure.json"</span>
+</span><span id="line-46"><span class="c1">#: The key of a manifest that holds its version, now and then.</span>
+</span><span id="line-47"><span class="n">VERSION_KEY</span><span class="p">,</span> <span class="n">OLD_VERSION_KEY</span> <span class="o">=</span> <span class="s2">"expertsmith"</span><span class="p">,</span> <span class="s2">"conjure"</span>
+</span><span id="line-48"><span class="n">CORPUS_DIR</span> <span class="o">=</span> <span class="s2">"corpus"</span>
+</span><span id="line-49"><span class="n">TEXT_DIR</span> <span class="o">=</span> <span class="s2">"text"</span>
+</span><span id="line-50"><span class="c1">#: What agents write at the top of ``corpus/``, beside the sources' folders, and where merge files it.</span>
+</span><span id="line-51"><span class="n">LINKS_FILE</span><span class="p">,</span> <span class="n">MERGED_DIR</span> <span class="o">=</span> <span class="s2">"links.jsonl"</span><span class="p">,</span> <span class="s2">"merged"</span>
+</span><span id="line-52"><span class="n">EXTRACT_DIR</span> <span class="o">=</span> <span class="s2">"extract"</span>
+</span><span id="line-53"><span class="n">PARTS_DIR</span> <span class="o">=</span> <span class="s2">"parts"</span>
+</span><span id="line-54"><span class="n">NOTES_DIR</span> <span class="o">=</span> <span class="s2">"notes"</span>
+</span><span id="line-55"><span class="n">MAP_MD</span> <span class="o">=</span> <span class="s2">"map.md"</span>
+</span><span id="line-56"><span class="n">MAP_JSON</span> <span class="o">=</span> <span class="s2">"map.json"</span>
+</span><span id="line-57"><span class="n">GISTS_FILE</span> <span class="o">=</span> <span class="s2">"gists.md"</span>
+</span><span id="line-58"><span class="n">TAKEAWAYS_FILE</span> <span class="o">=</span> <span class="s2">"takeaways.md"</span>
+</span><span id="line-59"><span class="n">POSITIONS_FILE</span> <span class="o">=</span> <span class="s2">"positions.jsonl"</span>
+</span><span id="line-60"><span class="c1">#: Records of the tested scripts agents wrote for the source's formulas.</span>
+</span><span id="line-61"><span class="n">SCRIPTS_FILE</span> <span class="o">=</span> <span class="s2">"scripts.jsonl"</span>
+</span><span id="line-62"><span class="c1">#: Formulas extracted from the text (``extract/``), not to be confused with the scripts.</span>
+</span><span id="line-63"><span class="n">FORMULAS_FILE</span> <span class="o">=</span> <span class="s2">"formulas.jsonl"</span>
+</span><span id="line-64"><span class="n">GLOSSARY_FILE</span> <span class="o">=</span> <span class="s2">"glossary.md"</span>
+</span><span id="line-65"><span class="n">AUTHOR_FILE</span> <span class="o">=</span> <span class="s2">"author.md"</span>
+</span><span id="line-66"><span class="n">LITERATURE_FILE</span> <span class="o">=</span> <span class="s2">"literature.jsonl"</span>
+</span><span id="line-67"><span class="n">PACKAGES_FILE</span> <span class="o">=</span> <span class="s2">"packages.jsonl"</span>
+</span><span id="line-68"><span class="c1">#: The files the corpus was read from, when they were gathered.</span>
+</span><span id="line-69"><span class="n">ORIGINALS_DIR</span> <span class="o">=</span> <span class="s2">"sources"</span>
+</span><span id="line-70"><span class="n">EXAM_DIR</span> <span class="o">=</span> <span class="s2">"exam"</span>
+</span><span id="line-71"><span class="n">EXAM_FILE</span> <span class="o">=</span> <span class="s2">"items.jsonl"</span>
+</span><span id="line-72"><span class="n">SKILLS_DIR</span> <span class="o">=</span> <span class="s2">"skills"</span>
+</span><span id="line-73"><span class="c1">#: Where Claude Code looks for the skills of the folder it is opened in.</span>
+</span><span id="line-74"><span class="n">CLAUDE_SKILLS_DIR</span> <span class="o">=</span> <span class="s2">".claude/skills"</span>
+</span><span id="line-75"><span class="n">DIST_DIR</span> <span class="o">=</span> <span class="s2">"dist"</span>
+</span><span id="line-76"><span class="n">MANIFEST_VERSION</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="line-77">
+</span><span id="line-78">
 <div class="viewcode-block" id="ExpertsmithError">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.ExpertsmithError">[docs]</a>
-</span><span id="line-76"><span class="k">class</span><span class="w"> </span><span class="nc">ExpertsmithError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
-</span><span id="line-77"><span class="w">    </span><span class="sd">"""A problem the user can fix; the message says how."""</span></div>
+</span><span id="line-79"><span class="k">class</span><span class="w"> </span><span class="nc">ExpertsmithError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</span><span id="line-80"><span class="w">    </span><span class="sd">"""A problem the user can fix; the message says how."""</span></div>
 
-</span><span id="line-78">
-</span><span id="line-79">
+</span><span id="line-81">
+</span><span id="line-82">
 <div class="viewcode-block" id="sha256_text">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.sha256_text">[docs]</a>
-</span><span id="line-80"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-81"><span class="w">    </span><span class="sd">"""The SHA-256 of ``text`` (UTF-8), as hex.</span>
-</span><span id="line-82">
-</span><span id="line-83"><span class="sd">    &gt;&gt;&gt; sha256_text('abc')[:12]</span>
-</span><span id="line-84"><span class="sd">    'ba7816bf8f01'</span>
-</span><span id="line-85"><span class="sd">    """</span>
-</span><span id="line-86">    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+</span><span id="line-83"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-84"><span class="w">    </span><span class="sd">"""The SHA-256 of ``text`` (UTF-8), as hex.</span>
+</span><span id="line-85">
+</span><span id="line-86"><span class="sd">    &gt;&gt;&gt; sha256_text('abc')[:12]</span>
+</span><span id="line-87"><span class="sd">    'ba7816bf8f01'</span>
+</span><span id="line-88"><span class="sd">    """</span>
+</span><span id="line-89">    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
 
-</span><span id="line-87">
-</span><span id="line-88">
+</span><span id="line-90">
+</span><span id="line-91">
 <div class="viewcode-block" id="sha256_file">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.sha256_file">[docs]</a>
-</span><span id="line-89"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-90"><span class="w">    </span><span class="sd">"""The SHA-256 of a file's bytes, read in chunks."""</span>
-</span><span id="line-91">    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
-</span><span id="line-92">    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="line-93">        <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
-</span><span id="line-94">            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
-</span><span id="line-95">    <span class="k">return</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+</span><span id="line-92"><span class="k">def</span><span class="w"> </span><span class="nf">sha256_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-93"><span class="w">    </span><span class="sd">"""The SHA-256 of a file's bytes, read in chunks."""</span>
+</span><span id="line-94">    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+</span><span id="line-95">    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="line-96">        <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+</span><span id="line-97">            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+</span><span id="line-98">    <span class="k">return</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
 
-</span><span id="line-96">
-</span><span id="line-97">
+</span><span id="line-99">
+</span><span id="line-100">
 <div class="viewcode-block" id="slugify">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.slugify">[docs]</a>
-</span><span id="line-98"><span class="k">def</span><span class="w"> </span><span class="nf">slugify</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">40</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-99"><span class="w">    </span><span class="sd">"""A lowercase, hyphenated, ASCII form of ``text``, usable as a skill name.</span>
-</span><span id="line-100">
-</span><span id="line-101"><span class="sd">    &gt;&gt;&gt; slugify("Thinking, Fast and Slow (2nd ed.)")</span>
-</span><span id="line-102"><span class="sd">    'thinking-fast-and-slow-2nd-ed'</span>
-</span><span id="line-103"><span class="sd">    &gt;&gt;&gt; slugify("Élan vital")</span>
-</span><span id="line-104"><span class="sd">    'elan-vital'</span>
-</span><span id="line-105"><span class="sd">    """</span>
-</span><span id="line-106">    <span class="n">ascii_text</span> <span class="o">=</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKD"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">,</span> <span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
-</span><span id="line-107">    <span class="n">slug</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^a-z0-9]+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="n">ascii_text</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
-</span><span id="line-108">    <span class="k">return</span> <span class="n">slug</span><span class="p">[:</span><span class="n">max_length</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"corpus"</span></div>
+</span><span id="line-101"><span class="k">def</span><span class="w"> </span><span class="nf">slugify</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">40</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-102"><span class="w">    </span><span class="sd">"""A lowercase, hyphenated, ASCII form of ``text``, usable as a skill name.</span>
+</span><span id="line-103">
+</span><span id="line-104"><span class="sd">    &gt;&gt;&gt; slugify("Thinking, Fast and Slow (2nd ed.)")</span>
+</span><span id="line-105"><span class="sd">    'thinking-fast-and-slow-2nd-ed'</span>
+</span><span id="line-106"><span class="sd">    &gt;&gt;&gt; slugify("Élan vital")</span>
+</span><span id="line-107"><span class="sd">    'elan-vital'</span>
+</span><span id="line-108"><span class="sd">    """</span>
+</span><span id="line-109">    <span class="n">ascii_text</span> <span class="o">=</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFKD"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">,</span> <span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+</span><span id="line-110">    <span class="n">slug</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^a-z0-9]+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="n">ascii_text</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+</span><span id="line-111">    <span class="k">return</span> <span class="n">slug</span><span class="p">[:</span><span class="n">max_length</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"corpus"</span></div>
 
-</span><span id="line-109">
-</span><span id="line-110">
+</span><span id="line-112">
+</span><span id="line-113">
 <div class="viewcode-block" id="approx_tokens">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.approx_tokens">[docs]</a>
-</span><span id="line-111"><span class="k">def</span><span class="w"> </span><span class="nf">approx_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="line-112"><span class="w">    </span><span class="sd">"""A rough token count (four characters a token), for plans and estimates."""</span>
-</span><span id="line-113">    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">//</span> <span class="mi">4</span><span class="p">)</span></div>
+</span><span id="line-114"><span class="k">def</span><span class="w"> </span><span class="nf">approx_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="line-115"><span class="w">    </span><span class="sd">"""A rough token count (four characters a token), for plans and estimates."""</span>
+</span><span id="line-116">    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">//</span> <span class="mi">4</span><span class="p">)</span></div>
 
-</span><span id="line-114">
-</span><span id="line-115">
+</span><span id="line-117">
+</span><span id="line-118">
 <div class="viewcode-block" id="manifest_in">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.manifest_in">[docs]</a>
-</span><span id="line-116"><span class="k">def</span><span class="w"> </span><span class="nf">manifest_in</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-117"><span class="w">    </span><span class="sd">"""The manifest file of the bundle at ``folder`` (its old name counts), or ``None``."""</span>
-</span><span id="line-118">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">MANIFEST_FILE</span><span class="p">,</span> <span class="n">OLD_MANIFEST_FILE</span><span class="p">):</span>
-</span><span id="line-119">        <span class="k">if</span> <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-120">            <span class="k">return</span> <span class="n">folder</span> <span class="o">/</span> <span class="n">name</span>
-</span><span id="line-121">    <span class="k">return</span> <span class="kc">None</span></div>
+</span><span id="line-119"><span class="k">def</span><span class="w"> </span><span class="nf">manifest_in</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-120"><span class="w">    </span><span class="sd">"""The manifest file of the bundle at ``folder`` (its old name counts), or ``None``."""</span>
+</span><span id="line-121">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">MANIFEST_FILE</span><span class="p">,</span> <span class="n">OLD_MANIFEST_FILE</span><span class="p">):</span>
+</span><span id="line-122">        <span class="k">if</span> <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span id="line-123">            <span class="k">return</span> <span class="n">folder</span> <span class="o">/</span> <span class="n">name</span>
+</span><span id="line-124">    <span class="k">return</span> <span class="kc">None</span></div>
 
-</span><span id="line-122">
-</span><span id="line-123">
+</span><span id="line-125">
+</span><span id="line-126">
 <div class="viewcode-block" id="read_manifest">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.read_manifest">[docs]</a>
-</span><span id="line-124"><span class="k">def</span><span class="w"> </span><span class="nf">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-125"><span class="w">    </span><span class="sd">"""The manifest in the file ``path``, its version under :data:`VERSION_KEY`."""</span>
-</span><span id="line-126">    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-</span><span id="line-127">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">OLD_VERSION_KEY</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
-</span><span id="line-128">        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="n">VERSION_KEY</span> <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="n">OLD_VERSION_KEY</span> <span class="k">else</span> <span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-</span><span id="line-129">    <span class="k">return</span> <span class="n">data</span></div>
+</span><span id="line-127"><span class="k">def</span><span class="w"> </span><span class="nf">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-128"><span class="w">    </span><span class="sd">"""The manifest in the file ``path``, its version under :data:`VERSION_KEY`."""</span>
+</span><span id="line-129">    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span id="line-130">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">OLD_VERSION_KEY</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+</span><span id="line-131">        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="n">VERSION_KEY</span> <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="n">OLD_VERSION_KEY</span> <span class="k">else</span> <span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span id="line-132">    <span class="k">return</span> <span class="n">data</span></div>
 
-</span><span id="line-130">
-</span><span id="line-131">
-</span><span id="line-132"><span class="c1"># seam candidate: a dol store over the bundle folder, when bundles move off the local disk.</span>
+</span><span id="line-133">
+</span><span id="line-134">
+</span><span id="line-135"><span class="c1"># seam candidate: a dol store over the bundle folder, when bundles move off the local disk.</span>
 <div class="viewcode-block" id="Bundle">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.Bundle">[docs]</a>
-</span><span id="line-133"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-134"><span class="k">class</span><span class="w"> </span><span class="nc">Bundle</span><span class="p">:</span>
-</span><span id="line-135"><span class="w">    </span><span class="sd">"""Paths into one bundle folder. Holds no state beyond its root."""</span>
-</span><span id="line-136">
-</span><span id="line-137">    <span class="n">root</span><span class="p">:</span> <span class="n">Path</span>
-</span><span id="line-138">
-</span><span id="line-139">    <span class="nd">@classmethod</span>
-</span><span id="line-140">    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Bundle"</span><span class="p">:</span>
-</span><span id="line-141">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
-</span><span id="line-142">
-</span><span id="line-143">    <span class="nd">@property</span>
-</span><span id="line-144">    <span class="k">def</span><span class="w"> </span><span class="nf">manifest_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-145">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">MANIFEST_FILE</span>
-</span><span id="line-146">
-</span><span id="line-147">    <span class="k">def</span><span class="w"> </span><span class="nf">source_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-148">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">CORPUS_DIR</span> <span class="o">/</span> <span class="n">source</span>
+</span><span id="line-136"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-137"><span class="k">class</span><span class="w"> </span><span class="nc">Bundle</span><span class="p">:</span>
+</span><span id="line-138"><span class="w">    </span><span class="sd">"""Paths into one bundle folder. Holds no state beyond its root."""</span>
+</span><span id="line-139">
+</span><span id="line-140">    <span class="n">root</span><span class="p">:</span> <span class="n">Path</span>
+</span><span id="line-141">
+</span><span id="line-142">    <span class="nd">@classmethod</span>
+</span><span id="line-143">    <span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Bundle"</span><span class="p">:</span>
+</span><span id="line-144">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+</span><span id="line-145">
+</span><span id="line-146">    <span class="nd">@property</span>
+</span><span id="line-147">    <span class="k">def</span><span class="w"> </span><span class="nf">manifest_path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-148">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">MANIFEST_FILE</span>
 </span><span id="line-149">
-</span><span id="line-150">    <span class="k">def</span><span class="w"> </span><span class="nf">text_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-151">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_dir</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="o">/</span> <span class="n">TEXT_DIR</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.md"</span>
+</span><span id="line-150">    <span class="k">def</span><span class="w"> </span><span class="nf">source_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-151">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">CORPUS_DIR</span> <span class="o">/</span> <span class="n">source</span>
 </span><span id="line-152">
-</span><span id="line-153">    <span class="k">def</span><span class="w"> </span><span class="nf">skill_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slug</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-154">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">SKILLS_DIR</span> <span class="o">/</span> <span class="n">slug</span>
+</span><span id="line-153">    <span class="k">def</span><span class="w"> </span><span class="nf">text_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-154">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_dir</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="o">/</span> <span class="n">TEXT_DIR</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.md"</span>
 </span><span id="line-155">
-</span><span id="line-156">    <span class="k">def</span><span class="w"> </span><span class="nf">skill_link</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slug</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-157">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">CLAUDE_SKILLS_DIR</span> <span class="o">/</span> <span class="n">slug</span>
+<div class="viewcode-block" id="Bundle.working_text">
+<a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.Bundle.working_text">[docs]</a>
+</span><span id="line-156">    <span class="k">def</span><span class="w"> </span><span class="nf">working_text</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-157"><span class="w">        </span><span class="sd">"""By folder of ``corpus/``, the files of running text it holds (in ``text/`` or a copy of it, ``text*``).</span>
 </span><span id="line-158">
-</span><span id="line-159">    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="line-160">        <span class="k">return</span> <span class="n">manifest_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-161">
+</span><span id="line-159"><span class="sd">        Every folder of ``corpus/`` counts, also one whose source the manifest no longer has.</span>
+</span><span id="line-160"><span class="sd">        A link there counts as a file and is not followed: what it points at is not known.</span>
+</span><span id="line-161"><span class="sd">        What lies in ``corpus/`` itself, files and links, is under the key ``""``.</span>
+</span><span id="line-162"><span class="sd">        """</span>
+</span><span id="line-163">        <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-164">        <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">CORPUS_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
+</span><span id="line-165">            <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span> <span class="ow">or</span> <span class="n">source</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">LINKS_FILE</span><span class="p">:</span>  <span class="c1"># a system's, or the agents' own</span>
+</span><span id="line-166">                <span class="k">continue</span>
+</span><span id="line-167">            <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">source</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>  <span class="c1"># a copy may follow the link, or carry the file</span>
+</span><span id="line-168">                <span class="n">found</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span id="line-169">                <span class="k">continue</span>
+</span><span id="line-170">            <span class="n">files</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-171">            <span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TEXT_DIR</span><span class="si">}</span><span class="s2">*"</span><span class="p">)):</span>
+</span><span id="line-172">                <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span id="line-173">                    <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span id="line-174">                    <span class="k">continue</span>
+</span><span id="line-175">                <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">dirs</span><span class="p">,</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>  <span class="c1"># links to folders are listed, not followed</span>
+</span><span id="line-176">                    <span class="n">here</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-177">                    <span class="n">files</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">here</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+</span><span id="line-178">                    <span class="n">files</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">here</span> <span class="o">/</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dirs</span> <span class="k">if</span> <span class="p">(</span><span class="n">here</span> <span class="o">/</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()]</span>
+</span><span id="line-179">            <span class="k">if</span> <span class="n">files</span><span class="p">:</span>
+</span><span id="line-180">                <span class="n">found</span><span class="p">[</span><span class="n">source</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+</span><span id="line-181">        <span class="k">return</span> <span class="n">found</span></div>
+
+</span><span id="line-182">
+</span><span id="line-183">    <span class="k">def</span><span class="w"> </span><span class="nf">skill_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slug</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-184">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">SKILLS_DIR</span> <span class="o">/</span> <span class="n">slug</span>
+</span><span id="line-185">
+</span><span id="line-186">    <span class="k">def</span><span class="w"> </span><span class="nf">skill_link</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slug</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-187">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">CLAUDE_SKILLS_DIR</span> <span class="o">/</span> <span class="n">slug</span>
+</span><span id="line-188">
+</span><span id="line-189">    <span class="k">def</span><span class="w"> </span><span class="nf">exists</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-190">        <span class="k">return</span> <span class="n">manifest_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-191">
 <div class="viewcode-block" id="Bundle.load">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.Bundle.load">[docs]</a>
-</span><span id="line-162">    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-163"><span class="w">        </span><span class="sd">"""The manifest, or an :class:`ExpertsmithError` saying how to make one."""</span>
-</span><span id="line-164">        <span class="n">path</span> <span class="o">=</span> <span class="n">manifest_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
-</span><span id="line-165">        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-166">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-167">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="si">}</span><span class="s2"> is not an expertsmith bundle (no </span><span class="si">{</span><span class="n">MANIFEST_FILE</span><span class="si">}</span><span class="s2">); "</span>
-</span><span id="line-168">                <span class="sa">f</span><span class="s2">"make one with `expertsmith build &lt;source&gt; --out </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="si">}</span><span class="s2">`."</span>
-</span><span id="line-169">            <span class="p">)</span>
-</span><span id="line-170">        <span class="k">try</span><span class="p">:</span>
-</span><span id="line-171">            <span class="k">return</span> <span class="n">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-172">        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
-</span><span id="line-173">            <span class="k">if</span> <span class="n">path</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">:</span>
-</span><span id="line-174">                <span class="k">raise</span>
-</span><span id="line-175">            <span class="c1"># another process saved it under its present name meanwhile</span>
-</span><span id="line-176">            <span class="k">return</span> <span class="n">read_manifest</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">)</span></div>
+</span><span id="line-192">    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-193"><span class="w">        </span><span class="sd">"""The manifest, or an :class:`ExpertsmithError` saying how to make one."""</span>
+</span><span id="line-194">        <span class="n">path</span> <span class="o">=</span> <span class="n">manifest_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
+</span><span id="line-195">        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-196">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-197">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="si">}</span><span class="s2"> is not an expertsmith bundle (no </span><span class="si">{</span><span class="n">MANIFEST_FILE</span><span class="si">}</span><span class="s2">); "</span>
+</span><span id="line-198">                <span class="sa">f</span><span class="s2">"make one with `expertsmith build &lt;source&gt; --out </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="si">}</span><span class="s2">`."</span>
+</span><span id="line-199">            <span class="p">)</span>
+</span><span id="line-200">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-201">            <span class="k">return</span> <span class="n">read_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-202">        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+</span><span id="line-203">            <span class="k">if</span> <span class="n">path</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">:</span>
+</span><span id="line-204">                <span class="k">raise</span>
+</span><span id="line-205">            <span class="c1"># another process saved it under its present name meanwhile</span>
+</span><span id="line-206">            <span class="k">return</span> <span class="n">read_manifest</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">)</span></div>
 
-</span><span id="line-177">
+</span><span id="line-207">
 <div class="viewcode-block" id="Bundle.save">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.Bundle.save">[docs]</a>
-</span><span id="line-178">    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-179"><span class="w">        </span><span class="sd">"""Write the manifest atomically, keys in a stable order; one under the old name goes."""</span>
-</span><span id="line-180">        <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-181">        <span class="n">tmp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".json.tmp"</span><span class="p">)</span>
-</span><span id="line-182">        <span class="n">tmp</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span id="line-183">            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
-</span><span id="line-184">        <span class="p">)</span>
-</span><span id="line-185">        <span class="n">tmp</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">)</span>
-</span><span id="line-186">        <span class="c1"># two manifests would disagree after the next save</span>
-</span><span id="line-187">        <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">OLD_MANIFEST_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+</span><span id="line-208">    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-209"><span class="w">        </span><span class="sd">"""Write the manifest atomically, keys in a stable order; one under the old name goes."""</span>
+</span><span id="line-210">        <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-211">        <span class="n">tmp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".json.tmp"</span><span class="p">)</span>
+</span><span id="line-212">        <span class="n">tmp</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span id="line-213">            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+</span><span id="line-214">        <span class="p">)</span>
+</span><span id="line-215">        <span class="n">tmp</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">)</span>
+</span><span id="line-216">        <span class="c1"># two manifests would disagree after the next save</span>
+</span><span id="line-217">        <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">OLD_MANIFEST_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 </div>
 
-</span><span id="line-188">
-</span><span id="line-189">
+</span><span id="line-218">
+</span><span id="line-219">
 <div class="viewcode-block" id="write_text">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.write_text">[docs]</a>
-</span><span id="line-190"><span class="k">def</span><span class="w"> </span><span class="nf">write_text</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-191"><span class="w">    </span><span class="sd">"""Write ``text`` to ``path``, creating folders; returns the path."""</span>
-</span><span id="line-192">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-193">    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span id="line-194">    <span class="k">return</span> <span class="n">path</span></div>
+</span><span id="line-220"><span class="k">def</span><span class="w"> </span><span class="nf">write_text</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-221"><span class="w">    </span><span class="sd">"""Write ``text`` to ``path``, creating folders; returns the path."""</span>
+</span><span id="line-222">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-223">    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span id="line-224">    <span class="k">return</span> <span class="n">path</span></div>
 
-</span><span id="line-195">
-</span><span id="line-196">
+</span><span id="line-225">
+</span><span id="line-226">
 <div class="viewcode-block" id="read_jsonl">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.read_jsonl">[docs]</a>
-</span><span id="line-197"><span class="k">def</span><span class="w"> </span><span class="nf">read_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-</span><span id="line-198"><span class="w">    </span><span class="sd">"""The records of a JSON-lines file; an absent file has none.</span>
-</span><span id="line-199">
-</span><span id="line-200"><span class="sd">    Blank lines are skipped; a line that is not JSON raises an</span>
-</span><span id="line-201"><span class="sd">    :class:`ExpertsmithError` naming the file and line.</span>
-</span><span id="line-202"><span class="sd">    """</span>
-</span><span id="line-203">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-204">        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="line-205">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-206">    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="mi">1</span><span class="p">):</span>
-</span><span id="line-207">        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-</span><span id="line-208">            <span class="k">try</span><span class="p">:</span>
-</span><span id="line-209">                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
-</span><span id="line-210">            <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="line-211">                <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> is not a JSON line: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span id="line-212">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span id="line-227"><span class="k">def</span><span class="w"> </span><span class="nf">read_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="line-228"><span class="w">    </span><span class="sd">"""The records of a JSON-lines file; an absent file has none.</span>
+</span><span id="line-229">
+</span><span id="line-230"><span class="sd">    Blank lines are skipped; a line that is not JSON raises an</span>
+</span><span id="line-231"><span class="sd">    :class:`ExpertsmithError` naming the file and line.</span>
+</span><span id="line-232"><span class="sd">    """</span>
+</span><span id="line-233">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span id="line-234">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-235">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-236">    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="mi">1</span><span class="p">):</span>
+</span><span id="line-237">        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+</span><span id="line-238">            <span class="k">try</span><span class="p">:</span>
+</span><span id="line-239">                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+</span><span id="line-240">            <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span id="line-241">                <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> is not a JSON line: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span id="line-242">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span id="line-213">
-</span><span id="line-214">
+</span><span id="line-243">
+</span><span id="line-244">
 <div class="viewcode-block" id="write_jsonl">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.write_jsonl">[docs]</a>
-</span><span id="line-215"><span class="k">def</span><span class="w"> </span><span class="nf">write_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">records</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span id="line-216"><span class="w">    </span><span class="sd">"""Write ``records`` as JSON lines."""</span>
-</span><span id="line-217">    <span class="k">return</span> <span class="n">write_text</span><span class="p">(</span>
-</span><span id="line-218">        <span class="n">path</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
-</span><span id="line-219">    <span class="p">)</span></div>
+</span><span id="line-245"><span class="k">def</span><span class="w"> </span><span class="nf">write_jsonl</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">records</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span id="line-246"><span class="w">    </span><span class="sd">"""Write ``records`` as JSON lines."""</span>
+</span><span id="line-247">    <span class="k">return</span> <span class="n">write_text</span><span class="p">(</span>
+</span><span id="line-248">        <span class="n">path</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
+</span><span id="line-249">    <span class="p">)</span></div>
 
-</span><span id="line-220">
-</span><span id="line-221">
+</span><span id="line-250">
+</span><span id="line-251">
 <div class="viewcode-block" id="parts_of">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.parts_of">[docs]</a>
-</span><span id="line-222"><span class="k">def</span><span class="w"> </span><span class="nf">parts_of</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-</span><span id="line-223"><span class="w">    </span><span class="sd">"""``(source id, part record)`` pairs in reading order, for one source or all."""</span>
-</span><span id="line-224">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-225">    <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-226">        <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sid</span> <span class="o">==</span> <span class="n">source</span><span class="p">:</span>
-</span><span id="line-227">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">sid</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">src</span><span class="p">[</span><span class="s2">"parts"</span><span class="p">]]</span>
-</span><span id="line-228">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span id="line-252"><span class="k">def</span><span class="w"> </span><span class="nf">parts_of</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="line-253"><span class="w">    </span><span class="sd">"""``(source id, part record)`` pairs in reading order, for one source or all."""</span>
+</span><span id="line-254">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-255">    <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-256">        <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sid</span> <span class="o">==</span> <span class="n">source</span><span class="p">:</span>
+</span><span id="line-257">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">sid</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">src</span><span class="p">[</span><span class="s2">"parts"</span><span class="p">]]</span>
+</span><span id="line-258">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span id="line-229">
-</span><span id="line-230">
-</span><span id="line-231"><span class="c1"># manifest helpers shared by every module that reads or records into a manifest</span>
-</span><span id="line-232">
-</span><span id="line-233">
+</span><span id="line-259">
+</span><span id="line-260">
+</span><span id="line-261"><span class="c1"># manifest helpers shared by every module that reads or records into a manifest</span>
+</span><span id="line-262">
+</span><span id="line-263">
 <div class="viewcode-block" id="now">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.now">[docs]</a>
-</span><span id="line-234"><span class="k">def</span><span class="w"> </span><span class="nf">now</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-235"><span class="w">    </span><span class="sd">"""The current UTC time, ISO format, to the second."""</span>
-</span><span id="line-236">    <span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)</span></div>
+</span><span id="line-264"><span class="k">def</span><span class="w"> </span><span class="nf">now</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-265"><span class="w">    </span><span class="sd">"""The current UTC time, ISO format, to the second."""</span>
+</span><span id="line-266">    <span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)</span></div>
 
-</span><span id="line-237">
-</span><span id="line-238">
+</span><span id="line-267">
+</span><span id="line-268">
 <div class="viewcode-block" id="log_event">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.log_event">[docs]</a>
-</span><span id="line-239"><span class="k">def</span><span class="w"> </span><span class="nf">log_event</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-240"><span class="w">    </span><span class="sd">"""Append a timestamped line to the manifest's log."""</span>
-</span><span id="line-241">    <span class="n">manifest</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"at"</span><span class="p">:</span> <span class="n">now</span><span class="p">(),</span> <span class="s2">"what"</span><span class="p">:</span> <span class="n">what</span><span class="p">})</span></div>
+</span><span id="line-269"><span class="k">def</span><span class="w"> </span><span class="nf">log_event</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-270"><span class="w">    </span><span class="sd">"""Append a timestamped line to the manifest's log."""</span>
+</span><span id="line-271">    <span class="n">manifest</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"at"</span><span class="p">:</span> <span class="n">now</span><span class="p">(),</span> <span class="s2">"what"</span><span class="p">:</span> <span class="n">what</span><span class="p">})</span></div>
 
-</span><span id="line-242">
-</span><span id="line-243">
+</span><span id="line-272">
+</span><span id="line-273">
 <div class="viewcode-block" id="known_sections">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.base.html#expertsmith.base.known_sections">[docs]</a>
-</span><span id="line-244"><span class="k">def</span><span class="w"> </span><span class="nf">known_sections</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-245"><span class="w">    </span><span class="sd">"""``{source id: set of part numbers}``, for anchor checks."""</span>
-</span><span id="line-246">    <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-247">        <span class="n">sid</span><span class="p">:</span> <span class="p">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"seq"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">[</span><span class="s2">"parts"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span id="line-248">    <span class="p">}</span></div>
+</span><span id="line-274"><span class="k">def</span><span class="w"> </span><span class="nf">known_sections</span><span class="p">(</span><span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-275"><span class="w">    </span><span class="sd">"""``{source id: set of part numbers}``, for anchor checks."""</span>
+</span><span id="line-276">    <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-277">        <span class="n">sid</span><span class="p">:</span> <span class="p">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"seq"</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">[</span><span class="s2">"parts"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span id="line-278">    <span class="p">}</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -493,7 +526,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+    <script src="../../_static/documentation_options.js?v=47de8214"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

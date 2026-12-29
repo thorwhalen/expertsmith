@@ -335,8 +335,9 @@ Use it for an expert built across works.</p></li>
 <dt class="sig sig-object py" id="expertsmith.tools.check_release">
 <span class="sig-prename descclassname"><span class="pre">expertsmith.tools.</span></span><span class="sig-name descname"><span class="pre">check_release</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bundle</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_first_person</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/tools.html#check_release"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.tools.check_release" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.tools.check_release'">¶</a></dt>
 <dd><p>Whether the bundle may be published (see <a class="reference internal" href="expertsmith.rights.html#expertsmith.rights" title="expertsmith.rights"><code class="xref py py-mod docutils literal notranslate"><span class="pre">expertsmith.rights</span></code></a>).</p>
-<p>Holds source text whose rights are not declared open, a file in <code class="docutils literal notranslate"><span class="pre">sources/</span></code> that no
-source names, a first-person voice
+<p>Holds source text whose rights are not declared open (in the skill, or the agents’
+working text in <code class="docutils literal notranslate"><span class="pre">corpus/&lt;source&gt;/text/</span></code>, there even with <code class="docutils literal notranslate"><span class="pre">--no-text</span></code>), a file in
+<code class="docutils literal notranslate"><span class="pre">sources/</span></code> that no source names, a first-person voice
 without recorded consent, and a link among the supplements or in <code class="docutils literal notranslate"><span class="pre">sources/</span></code> that
 works only on this machine. Raises (the command line exits non-zero) when it holds.</p>
 <dl class="field-list simple">
@@ -742,7 +743,7 @@ Questions that are there already are kept: move their file away for new ones.</p
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=e3a6060d"></script>
+<script src="../_static/documentation_options.js?v=47de8214"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

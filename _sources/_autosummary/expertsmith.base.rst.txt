@@ -11,6 +11,8 @@ expertsmith.base
       OLD_MANIFEST_FILE
       VERSION_KEY
       OLD_VERSION_KEY
+      LINKS_FILE
+      MERGED_DIR
       SCRIPTS_FILE
       FORMULAS_FILE
       ORIGINALS_DIR

@@ -910,564 +910,566 @@
 </span><span id="line-680"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 </span><span id="line-681"><span class="w">    </span><span class="sd">"""Whether the bundle may be published (see :mod:`expertsmith.rights`).</span>
 </span><span id="line-682">
-</span><span id="line-683"><span class="sd">    Holds source text whose rights are not declared open, a file in ``sources/`` that no</span>
-</span><span id="line-684"><span class="sd">    source names, a first-person voice</span>
-</span><span id="line-685"><span class="sd">    without recorded consent, and a link among the supplements or in ``sources/`` that</span>
-</span><span id="line-686"><span class="sd">    works only on this machine. Raises (the command line exits non-zero) when it holds.</span>
-</span><span id="line-687"><span class="sd">    """</span>
-</span><span id="line-688">    <span class="n">b</span> <span class="o">=</span> <span class="n">_bundle</span><span class="p">(</span><span class="n">bundle</span><span class="p">)</span>
-</span><span id="line-689">    <span class="n">report</span> <span class="o">=</span> <span class="n">_release</span><span class="p">(</span>
-</span><span id="line-690">        <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">load</span><span class="p">(),</span> <span class="n">allow_text</span><span class="o">=</span><span class="n">allow_text</span><span class="p">,</span> <span class="n">allow_first_person</span><span class="o">=</span><span class="n">allow_first_person</span>
-</span><span id="line-691">    <span class="p">)</span>
-</span><span id="line-692">    <span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">]:</span>
-</span><span id="line-693">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">]))</span>
-</span><span id="line-694">    <span class="k">return</span> <span class="n">report</span></div>
+</span><span id="line-683"><span class="sd">    Holds source text whose rights are not declared open (in the skill, or the agents'</span>
+</span><span id="line-684"><span class="sd">    working text in ``corpus/&lt;source&gt;/text/``, there even with ``--no-text``), a file in</span>
+</span><span id="line-685"><span class="sd">    ``sources/`` that no source names, a first-person voice</span>
+</span><span id="line-686"><span class="sd">    without recorded consent, and a link among the supplements or in ``sources/`` that</span>
+</span><span id="line-687"><span class="sd">    works only on this machine. Raises (the command line exits non-zero) when it holds.</span>
+</span><span id="line-688"><span class="sd">    """</span>
+</span><span id="line-689">    <span class="n">b</span> <span class="o">=</span> <span class="n">_bundle</span><span class="p">(</span><span class="n">bundle</span><span class="p">)</span>
+</span><span id="line-690">    <span class="n">report</span> <span class="o">=</span> <span class="n">_release</span><span class="p">(</span>
+</span><span id="line-691">        <span class="n">b</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">load</span><span class="p">(),</span> <span class="n">allow_text</span><span class="o">=</span><span class="n">allow_text</span><span class="p">,</span> <span class="n">allow_first_person</span><span class="o">=</span><span class="n">allow_first_person</span>
+</span><span id="line-692">    <span class="p">)</span>
+</span><span id="line-693">    <span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="p">[</span><span class="s2">"ok"</span><span class="p">]:</span>
+</span><span id="line-694">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">]))</span>
+</span><span id="line-695">    <span class="k">return</span> <span class="n">report</span></div>
 
-</span><span id="line-695">
 </span><span id="line-696">
-</span><span id="line-697"><span class="k">def</span><span class="w"> </span><span class="nf">_release</span><span class="p">(</span>
-</span><span id="line-698">    <span class="n">b</span><span class="p">:</span> <span class="n">Bundle</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">allow_text</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">allow_first_person</span><span class="o">=</span><span class="kc">False</span>
-</span><span id="line-699"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-700"><span class="w">    </span><span class="sd">"""``{"ok", "problems"}``: the rules of :mod:`expertsmith.rights`, and what is on the disk."""</span>
-</span><span id="line-701">    <span class="n">files</span><span class="p">,</span> <span class="n">unnamed</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-702">        <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">some</span><span class="p">]</span>
-</span><span id="line-703">        <span class="k">for</span> <span class="n">some</span> <span class="ow">in</span> <span class="n">_originals</span><span class="o">.</span><span class="n">carried</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
-</span><span id="line-704">    <span class="p">)</span>
-</span><span id="line-705">    <span class="n">report</span> <span class="o">=</span> <span class="n">_rights</span><span class="o">.</span><span class="n">check_release</span><span class="p">(</span>
-</span><span id="line-706">        <span class="n">manifest</span><span class="p">,</span>
-</span><span id="line-707">        <span class="n">allow_text</span><span class="o">=</span><span class="n">allow_text</span><span class="p">,</span>
-</span><span id="line-708">        <span class="n">allow_first_person</span><span class="o">=</span><span class="n">allow_first_person</span><span class="p">,</span>
-</span><span id="line-709">        <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span>
-</span><span id="line-710">        <span class="n">unnamed</span><span class="o">=</span><span class="n">unnamed</span><span class="p">,</span>
-</span><span id="line-711">    <span class="p">)</span>
-</span><span id="line-712">    <span class="n">inside</span> <span class="o">=</span> <span class="n">_rights</span><span class="o">.</span><span class="n">carried_supplements</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span>
-</span><span id="line-713">    <span class="c1"># A link may have come after its folder was listed.</span>
-</span><span id="line-714">    <span class="n">lost</span> <span class="o">=</span> <span class="p">[</span><span class="n">link</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">inside</span> <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">_links_lost</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">s</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])]</span>
-</span><span id="line-715">    <span class="k">if</span> <span class="n">lost</span><span class="p">:</span>
-</span><span id="line-716">        <span class="n">problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Links its readers would not have: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2">. Put copies there instead."</span>
-</span><span id="line-717">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
-</span><span id="line-718">    <span class="k">if</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span>
-</span><span id="line-719">        <span class="n">lost</span> <span class="o">:=</span> <span class="n">_links_lost</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span>
-</span><span id="line-720">    <span class="p">):</span>
-</span><span id="line-721">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-722">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2"> of the sources' files are links that work only on this machine: "</span>
-</span><span id="line-723">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_rights</span><span class="o">.</span><span class="n">few</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">_rights</span><span class="o">.</span><span class="n">PUBLISH_WITHOUT_FILES</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-724">        <span class="p">)</span>
-</span><span id="line-725">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
-</span><span id="line-726">    <span class="n">is_open</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span>
-</span><span id="line-727">        <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rights"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_rights</span><span class="o">.</span><span class="n">OPEN_RIGHTS</span>
-</span><span id="line-728">        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-</span><span id="line-729">    <span class="p">)</span>
-</span><span id="line-730">    <span class="n">copied</span> <span class="o">=</span> <span class="n">_emit</span><span class="o">.</span><span class="n">copied_skill</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"slug"</span><span class="p">])</span>
-</span><span id="line-731">    <span class="k">if</span> <span class="n">copied</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">is_open</span> <span class="ow">or</span> <span class="n">allow_text</span><span class="p">):</span>
-</span><span id="line-732">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-733">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copied</span><span class="si">}</span><span class="s2"> is a folder and not a link to the bundle's skill, so it may hold text "</span>
-</span><span id="line-734">            <span class="s2">"that expertsmith no longer writes. Move it out of the bundle, then run `expertsmith emit`."</span>
-</span><span id="line-735">        <span class="p">)</span>
-</span><span id="line-736">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
-</span><span id="line-737">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
-</span><span id="line-738">        <span class="s2">"original"</span> <span class="ow">in</span> <span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-</span><span id="line-739">    <span class="p">):</span>
-</span><span id="line-740">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-741">            <span class="sa">f</span><span class="s2">"NOTICE.md and AGENTS.md speak of files in </span><span class="si">{</span><span class="n">ORIGINALS_DIR</span><span class="si">}</span><span class="s2">/, which is not here: "</span>
-</span><span id="line-742">            <span class="s2">"run `expertsmith emit` on this copy."</span>
-</span><span id="line-743">        <span class="p">)</span>
-</span><span id="line-744">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
-</span><span id="line-745">    <span class="k">return</span> <span class="n">report</span>
-</span><span id="line-746">
-</span><span id="line-747">
-</span><span id="line-748"><span class="c1"># --------------------------------------------------------------------------------------</span>
-</span><span id="line-749"><span class="c1"># using a built agent (the same functions the skill's script and the MCP server run)</span>
-</span><span id="line-750">
-</span><span id="line-751">
-</span><span id="line-752"><span class="k">def</span><span class="w"> </span><span class="nf">_over_bundle</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn</span><span class="p">):</span>
-</span><span id="line-753"><span class="w">    </span><span class="sd">"""``fn(index, ...)`` as a verb taking a bundle (or a skill folder, or an index) first."""</span>
-</span><span id="line-754">    <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
-</span><span id="line-755">    <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
-</span><span id="line-756">
-</span><span id="line-757">    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
-</span><span id="line-758">    <span class="k">def</span><span class="w"> </span><span class="nf">verb</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-</span><span id="line-759">        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">_index</span><span class="p">(</span><span class="n">bundle</span><span class="p">),</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-760">
-</span><span id="line-761">    <span class="n">sig</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
-</span><span id="line-762">    <span class="n">first</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span>
-</span><span id="line-763">        <span class="s2">"bundle"</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">POSITIONAL_OR_KEYWORD</span><span class="p">,</span> <span class="n">annotation</span><span class="o">=</span><span class="nb">str</span>
-</span><span id="line-764">    <span class="p">)</span>
-</span><span id="line-765">    <span class="n">verb</span><span class="o">.</span><span class="n">__signature__</span> <span class="o">=</span> <span class="n">sig</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
-</span><span id="line-766">        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="nb">list</span><span class="p">(</span><span class="n">sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">1</span><span class="p">:]]</span>
-</span><span id="line-767">    <span class="p">)</span>
-</span><span id="line-768">    <span class="n">verb</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="n">name</span>
-</span><span id="line-769">    <span class="k">return</span> <span class="n">verb</span>
-</span><span id="line-770">
-</span><span id="line-771">
-</span><span id="line-772"><span class="c1">#: The query verbs over a bundle, made from :data:`expertsmith.runtime.VERBS` (the one list).</span>
-</span><span id="line-773"><span class="n">QUERY_VERBS</span> <span class="o">=</span> <span class="p">[</span><span class="n">_over_bundle</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">runtime</span><span class="o">.</span><span class="n">VERBS</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
-</span><span id="line-774"><span class="n">search</span><span class="p">,</span> <span class="n">open_part</span><span class="p">,</span> <span class="n">outline</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">verify_quote</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">QUERY_VERBS</span>
-</span><span id="line-775">
-</span><span id="line-776">
+</span><span id="line-697">
+</span><span id="line-698"><span class="k">def</span><span class="w"> </span><span class="nf">_release</span><span class="p">(</span>
+</span><span id="line-699">    <span class="n">b</span><span class="p">:</span> <span class="n">Bundle</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">allow_text</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">allow_first_person</span><span class="o">=</span><span class="kc">False</span>
+</span><span id="line-700"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-701"><span class="w">    </span><span class="sd">"""``{"ok", "problems"}``: the rules of :mod:`expertsmith.rights`, and what is on the disk."""</span>
+</span><span id="line-702">    <span class="n">files</span><span class="p">,</span> <span class="n">unnamed</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-703">        <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">some</span><span class="p">]</span>
+</span><span id="line-704">        <span class="k">for</span> <span class="n">some</span> <span class="ow">in</span> <span class="n">_originals</span><span class="o">.</span><span class="n">carried</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">manifest</span><span class="p">)</span>
+</span><span id="line-705">    <span class="p">)</span>
+</span><span id="line-706">    <span class="n">report</span> <span class="o">=</span> <span class="n">_rights</span><span class="o">.</span><span class="n">check_release</span><span class="p">(</span>
+</span><span id="line-707">        <span class="n">manifest</span><span class="p">,</span>
+</span><span id="line-708">        <span class="n">allow_text</span><span class="o">=</span><span class="n">allow_text</span><span class="p">,</span>
+</span><span id="line-709">        <span class="n">allow_first_person</span><span class="o">=</span><span class="n">allow_first_person</span><span class="p">,</span>
+</span><span id="line-710">        <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span>
+</span><span id="line-711">        <span class="n">unnamed</span><span class="o">=</span><span class="n">unnamed</span><span class="p">,</span>
+</span><span id="line-712">        <span class="n">texts</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">working_text</span><span class="p">(),</span>
+</span><span id="line-713">    <span class="p">)</span>
+</span><span id="line-714">    <span class="n">inside</span> <span class="o">=</span> <span class="n">_rights</span><span class="o">.</span><span class="n">carried_supplements</span><span class="p">(</span><span class="n">manifest</span><span class="p">)</span>
+</span><span id="line-715">    <span class="c1"># A link may have come after its folder was listed.</span>
+</span><span id="line-716">    <span class="n">lost</span> <span class="o">=</span> <span class="p">[</span><span class="n">link</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">inside</span> <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">_links_lost</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">s</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])]</span>
+</span><span id="line-717">    <span class="k">if</span> <span class="n">lost</span><span class="p">:</span>
+</span><span id="line-718">        <span class="n">problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Links its readers would not have: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2">. Put copies there instead."</span>
+</span><span id="line-719">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
+</span><span id="line-720">    <span class="k">if</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span>
+</span><span id="line-721">        <span class="n">lost</span> <span class="o">:=</span> <span class="n">_links_lost</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span>
+</span><span id="line-722">    <span class="p">):</span>
+</span><span id="line-723">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-724">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2"> of the sources' files are links that work only on this machine: "</span>
+</span><span id="line-725">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_rights</span><span class="o">.</span><span class="n">few</span><span class="p">(</span><span class="n">lost</span><span class="p">)</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">_rights</span><span class="o">.</span><span class="n">PUBLISH_WITHOUT_FILES</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-726">        <span class="p">)</span>
+</span><span id="line-727">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
+</span><span id="line-728">    <span class="n">is_open</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span>
+</span><span id="line-729">        <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rights"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_rights</span><span class="o">.</span><span class="n">OPEN_RIGHTS</span>
+</span><span id="line-730">        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+</span><span id="line-731">    <span class="p">)</span>
+</span><span id="line-732">    <span class="n">copied</span> <span class="o">=</span> <span class="n">_emit</span><span class="o">.</span><span class="n">copied_skill</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"slug"</span><span class="p">])</span>
+</span><span id="line-733">    <span class="k">if</span> <span class="n">copied</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">is_open</span> <span class="ow">or</span> <span class="n">allow_text</span><span class="p">):</span>
+</span><span id="line-734">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-735">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">copied</span><span class="si">}</span><span class="s2"> is a folder and not a link to the bundle's skill, so it may hold text "</span>
+</span><span id="line-736">            <span class="s2">"that expertsmith no longer writes. Move it out of the bundle, then run `expertsmith emit`."</span>
+</span><span id="line-737">        <span class="p">)</span>
+</span><span id="line-738">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
+</span><span id="line-739">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">root</span> <span class="o">/</span> <span class="n">ORIGINALS_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
+</span><span id="line-740">        <span class="s2">"original"</span> <span class="ow">in</span> <span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"sources"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+</span><span id="line-741">    <span class="p">):</span>
+</span><span id="line-742">        <span class="n">problem</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-743">            <span class="sa">f</span><span class="s2">"NOTICE.md and AGENTS.md speak of files in </span><span class="si">{</span><span class="n">ORIGINALS_DIR</span><span class="si">}</span><span class="s2">/, which is not here: "</span>
+</span><span id="line-744">            <span class="s2">"run `expertsmith emit` on this copy."</span>
+</span><span id="line-745">        <span class="p">)</span>
+</span><span id="line-746">        <span class="n">report</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">report</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"problems"</span><span class="p">:</span> <span class="p">[</span><span class="o">*</span><span class="n">report</span><span class="p">[</span><span class="s2">"problems"</span><span class="p">],</span> <span class="n">problem</span><span class="p">]}</span>
+</span><span id="line-747">    <span class="k">return</span> <span class="n">report</span>
+</span><span id="line-748">
+</span><span id="line-749">
+</span><span id="line-750"><span class="c1"># --------------------------------------------------------------------------------------</span>
+</span><span id="line-751"><span class="c1"># using a built agent (the same functions the skill's script and the MCP server run)</span>
+</span><span id="line-752">
+</span><span id="line-753">
+</span><span id="line-754"><span class="k">def</span><span class="w"> </span><span class="nf">_over_bundle</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn</span><span class="p">):</span>
+</span><span id="line-755"><span class="w">    </span><span class="sd">"""``fn(index, ...)`` as a verb taking a bundle (or a skill folder, or an index) first."""</span>
+</span><span id="line-756">    <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+</span><span id="line-757">    <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+</span><span id="line-758">
+</span><span id="line-759">    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+</span><span id="line-760">    <span class="k">def</span><span class="w"> </span><span class="nf">verb</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="line-761">        <span class="k">return</span> <span class="n">fn</span><span class="p">(</span><span class="n">_index</span><span class="p">(</span><span class="n">bundle</span><span class="p">),</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-762">
+</span><span id="line-763">    <span class="n">sig</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+</span><span id="line-764">    <span class="n">first</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span>
+</span><span id="line-765">        <span class="s2">"bundle"</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">POSITIONAL_OR_KEYWORD</span><span class="p">,</span> <span class="n">annotation</span><span class="o">=</span><span class="nb">str</span>
+</span><span id="line-766">    <span class="p">)</span>
+</span><span id="line-767">    <span class="n">verb</span><span class="o">.</span><span class="n">__signature__</span> <span class="o">=</span> <span class="n">sig</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+</span><span id="line-768">        <span class="n">parameters</span><span class="o">=</span><span class="p">[</span><span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="nb">list</span><span class="p">(</span><span class="n">sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">1</span><span class="p">:]]</span>
+</span><span id="line-769">    <span class="p">)</span>
+</span><span id="line-770">    <span class="n">verb</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">=</span> <span class="n">name</span>
+</span><span id="line-771">    <span class="k">return</span> <span class="n">verb</span>
+</span><span id="line-772">
+</span><span id="line-773">
+</span><span id="line-774"><span class="c1">#: The query verbs over a bundle, made from :data:`expertsmith.runtime.VERBS` (the one list).</span>
+</span><span id="line-775"><span class="n">QUERY_VERBS</span> <span class="o">=</span> <span class="p">[</span><span class="n">_over_bundle</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">runtime</span><span class="o">.</span><span class="n">VERBS</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span id="line-776"><span class="n">search</span><span class="p">,</span> <span class="n">open_part</span><span class="p">,</span> <span class="n">outline</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">verify_quote</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">QUERY_VERBS</span>
+</span><span id="line-777">
+</span><span id="line-778">
 <div class="viewcode-block" id="serve">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.serve">[docs]</a>
-</span><span id="line-777"><span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-778"><span class="w">    </span><span class="sd">"""Serve a built agent's corpus as an MCP server over stdio (needs ``expertsmith[mcp]``)."""</span>
-</span><span id="line-779">    <span class="kn">from</span><span class="w"> </span><span class="nn">expertsmith.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span> <span class="k">as</span> <span class="n">_serve</span>
-</span><span id="line-780">
-</span><span id="line-781">    <span class="n">_serve</span><span class="p">(</span><span class="n">_index</span><span class="p">(</span><span class="n">bundle</span><span class="p">))</span>
-</span><span id="line-782">    <span class="k">return</span> <span class="p">{</span><span class="s2">"served"</span><span class="p">:</span> <span class="n">bundle</span><span class="p">}</span></div>
+</span><span id="line-779"><span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-780"><span class="w">    </span><span class="sd">"""Serve a built agent's corpus as an MCP server over stdio (needs ``expertsmith[mcp]``)."""</span>
+</span><span id="line-781">    <span class="kn">from</span><span class="w"> </span><span class="nn">expertsmith.mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span> <span class="k">as</span> <span class="n">_serve</span>
+</span><span id="line-782">
+</span><span id="line-783">    <span class="n">_serve</span><span class="p">(</span><span class="n">_index</span><span class="p">(</span><span class="n">bundle</span><span class="p">))</span>
+</span><span id="line-784">    <span class="k">return</span> <span class="p">{</span><span class="s2">"served"</span><span class="p">:</span> <span class="n">bundle</span><span class="p">}</span></div>
 
-</span><span id="line-783">
-</span><span id="line-784">
+</span><span id="line-785">
+</span><span id="line-786">
 <div class="viewcode-block" id="install_skills">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.install_skills">[docs]</a>
-</span><span id="line-785"><span class="k">def</span><span class="w"> </span><span class="nf">install_skills</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"~/.claude"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-786"><span class="w">    </span><span class="sd">"""Link the `expertsmith` skill and the `expertsmith-worker` subagent into Claude Code."""</span>
-</span><span id="line-787">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-</span><span id="line-788">    <span class="n">done</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-789">    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"skills"</span><span class="p">,</span> <span class="s2">"expertsmith"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"agents"</span><span class="p">,</span> <span class="s2">"expertsmith-worker.md"</span><span class="p">)):</span>
-</span><span id="line-790">        <span class="n">src</span> <span class="o">=</span> <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="n">kind</span> <span class="o">/</span> <span class="n">name</span>
-</span><span id="line-791">        <span class="n">dst</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">kind</span> <span class="o">/</span> <span class="n">name</span>
-</span><span id="line-792">        <span class="n">dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-793">        <span class="k">if</span> <span class="n">dst</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="n">dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span id="line-794">            <span class="k">if</span> <span class="n">dst</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">==</span> <span class="n">src</span><span class="o">.</span><span class="n">resolve</span><span class="p">():</span>
-</span><span id="line-795">                <span class="n">done</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2"> (already linked)"</span><span class="p">)</span>
-</span><span id="line-796">                <span class="k">continue</span>
-</span><span id="line-797">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-798">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2"> exists and is not expertsmith's; move it away first."</span>
-</span><span id="line-799">            <span class="p">)</span>
-</span><span id="line-800">        <span class="n">dst</span><span class="o">.</span><span class="n">symlink_to</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
-</span><span id="line-801">        <span class="n">done</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">dst</span><span class="p">))</span>
-</span><span id="line-802">    <span class="k">return</span> <span class="p">{</span><span class="s2">"linked"</span><span class="p">:</span> <span class="n">done</span><span class="p">}</span></div>
+</span><span id="line-787"><span class="k">def</span><span class="w"> </span><span class="nf">install_skills</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"~/.claude"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-788"><span class="w">    </span><span class="sd">"""Link the `expertsmith` skill and the `expertsmith-worker` subagent into Claude Code."""</span>
+</span><span id="line-789">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+</span><span id="line-790">    <span class="n">done</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-791">    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"skills"</span><span class="p">,</span> <span class="s2">"expertsmith"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"agents"</span><span class="p">,</span> <span class="s2">"expertsmith-worker.md"</span><span class="p">)):</span>
+</span><span id="line-792">        <span class="n">src</span> <span class="o">=</span> <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="n">kind</span> <span class="o">/</span> <span class="n">name</span>
+</span><span id="line-793">        <span class="n">dst</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">kind</span> <span class="o">/</span> <span class="n">name</span>
+</span><span id="line-794">        <span class="n">dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-795">        <span class="k">if</span> <span class="n">dst</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="n">dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span id="line-796">            <span class="k">if</span> <span class="n">dst</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">==</span> <span class="n">src</span><span class="o">.</span><span class="n">resolve</span><span class="p">():</span>
+</span><span id="line-797">                <span class="n">done</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2"> (already linked)"</span><span class="p">)</span>
+</span><span id="line-798">                <span class="k">continue</span>
+</span><span id="line-799">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-800">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2"> exists and is not expertsmith's; move it away first."</span>
+</span><span id="line-801">            <span class="p">)</span>
+</span><span id="line-802">        <span class="n">dst</span><span class="o">.</span><span class="n">symlink_to</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
+</span><span id="line-803">        <span class="n">done</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">dst</span><span class="p">))</span>
+</span><span id="line-804">    <span class="k">return</span> <span class="p">{</span><span class="s2">"linked"</span><span class="p">:</span> <span class="n">done</span><span class="p">}</span></div>
 
-</span><span id="line-803">
-</span><span id="line-804">
-</span><span id="line-805"><span class="c1"># --------------------------------------------------------------------------- partition</span>
-</span><span id="line-806"><span class="c1"># Shelf steps (over a folder of several books' chapter notes), not bundle facets:</span>
-</span><span id="line-807"><span class="c1"># their instructions are files in data/partition/. ``where`` is the folder the agent</span>
-</span><span id="line-808"><span class="c1"># works in, from the shelf, and what it ``writes`` is there.</span>
-</span><span id="line-809">
-</span><span id="line-810"><span class="n">PARTITION_STEPS</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-811">    <span class="s2">"labels"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="line-812">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"labels.md"</span><span class="p">,</span>
-</span><span id="line-813">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"sonnet"</span><span class="p">,</span>
-</span><span id="line-814">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_partition</span><span class="o">.</span><span class="n">LABELS_FILE</span><span class="p">,</span>
-</span><span id="line-815">    <span class="p">},</span>
-</span><span id="line-816">    <span class="s2">"experts"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="line-817">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"experts.md"</span><span class="p">,</span>
-</span><span id="line-818">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"opus"</span><span class="p">,</span>
-</span><span id="line-819">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_partition</span><span class="o">.</span><span class="n">DECISIONS_FILE</span><span class="p">,</span>
-</span><span id="line-820">    <span class="p">},</span>
-</span><span id="line-821">    <span class="s2">"questions"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="line-822">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"questions.md"</span><span class="p">,</span>
-</span><span id="line-823">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"opus"</span><span class="p">,</span>
-</span><span id="line-824">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="p">,</span>
-</span><span id="line-825">    <span class="p">},</span>
-</span><span id="line-826">    <span class="s2">"route"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="line-827">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"route.md"</span><span class="p">,</span>
-</span><span id="line-828">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"sonnet"</span><span class="p">,</span>
-</span><span id="line-829">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTES_FILE</span><span class="p">,</span>
-</span><span id="line-830">    <span class="p">},</span>
-</span><span id="line-831"><span class="p">}</span>
-</span><span id="line-832">
-</span><span id="line-833">
+</span><span id="line-805">
+</span><span id="line-806">
+</span><span id="line-807"><span class="c1"># --------------------------------------------------------------------------- partition</span>
+</span><span id="line-808"><span class="c1"># Shelf steps (over a folder of several books' chapter notes), not bundle facets:</span>
+</span><span id="line-809"><span class="c1"># their instructions are files in data/partition/. ``where`` is the folder the agent</span>
+</span><span id="line-810"><span class="c1"># works in, from the shelf, and what it ``writes`` is there.</span>
+</span><span id="line-811">
+</span><span id="line-812"><span class="n">PARTITION_STEPS</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-813">    <span class="s2">"labels"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="line-814">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"labels.md"</span><span class="p">,</span>
+</span><span id="line-815">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"sonnet"</span><span class="p">,</span>
+</span><span id="line-816">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_partition</span><span class="o">.</span><span class="n">LABELS_FILE</span><span class="p">,</span>
+</span><span id="line-817">    <span class="p">},</span>
+</span><span id="line-818">    <span class="s2">"experts"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="line-819">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"experts.md"</span><span class="p">,</span>
+</span><span id="line-820">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"opus"</span><span class="p">,</span>
+</span><span id="line-821">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_partition</span><span class="o">.</span><span class="n">DECISIONS_FILE</span><span class="p">,</span>
+</span><span id="line-822">    <span class="p">},</span>
+</span><span id="line-823">    <span class="s2">"questions"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="line-824">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"questions.md"</span><span class="p">,</span>
+</span><span id="line-825">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"opus"</span><span class="p">,</span>
+</span><span id="line-826">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="p">,</span>
+</span><span id="line-827">    <span class="p">},</span>
+</span><span id="line-828">    <span class="s2">"route"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="line-829">        <span class="s2">"instructions"</span><span class="p">:</span> <span class="s2">"route.md"</span><span class="p">,</span>
+</span><span id="line-830">        <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"sonnet"</span><span class="p">,</span>
+</span><span id="line-831">        <span class="s2">"writes"</span><span class="p">:</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTES_FILE</span><span class="p">,</span>
+</span><span id="line-832">    <span class="p">},</span>
+</span><span id="line-833"><span class="p">}</span>
+</span><span id="line-834">
+</span><span id="line-835">
 <div class="viewcode-block" id="partition">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.partition">[docs]</a>
-</span><span id="line-834"><span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span>
-</span><span id="line-835">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-836">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-837">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="line-838">    <span class="n">min_chapters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_chapters</span><span class="p">,</span>
-</span><span id="line-839">    <span class="n">min_experts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_experts</span><span class="p">,</span>
-</span><span id="line-840">    <span class="n">max_experts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">max_experts</span><span class="p">,</span>
-</span><span id="line-841">    <span class="n">max_memberships</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">max_memberships</span><span class="p">,</span>
-</span><span id="line-842">    <span class="n">min_label_support</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_label_support</span><span class="p">,</span>
-</span><span id="line-843">    <span class="n">foundations_span</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">foundations_span</span><span class="p">,</span>
-</span><span id="line-844">    <span class="n">near_duplicate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">near_duplicate</span><span class="p">,</span>
-</span><span id="line-845">    <span class="n">resamples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">resamples</span><span class="p">,</span>
-</span><span id="line-846">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
-</span><span id="line-847">    <span class="n">group_by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_SIMILARITY</span><span class="p">,</span>
-</span><span id="line-848"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-849"><span class="w">    </span><span class="sd">"""Propose a set of experts from a shelf of chapter notes; writes ``plan.json``.</span>
-</span><span id="line-850">
-</span><span id="line-851"><span class="sd">    A shelf is a folder with ``chapters.jsonl`` (one row per chapter of several</span>
-</span><span id="line-852"><span class="sd">    books) and, once labelled, ``labels.jsonl``. Labels are grouped into experts</span>
-</span><span id="line-853"><span class="sd">    (not one per book); the per-book and per-author cuts are scored as</span>
-</span><span id="line-854"><span class="sd">    baselines. Decisions in ``experts.json`` are kept, and the chapters of an</span>
-</span><span id="line-855"><span class="sd">    accepted expert stay with it. See</span>
-</span><span id="line-856"><span class="sd">    :mod:`expertsmith.partitioning`; the knobs are :class:`expertsmith.partitioning.Params`.</span>
-</span><span id="line-857">
-</span><span id="line-858"><span class="sd">    Args:</span>
-</span><span id="line-859"><span class="sd">        k: The number of experts (0: the largest feasible number; once homes are decided,</span>
-</span><span id="line-860"><span class="sd">            at most those experts plus the groups they have no part of).</span>
-</span><span id="line-861"><span class="sd">        min_chapters: Chapters an expert needs to be feasible.</span>
-</span><span id="line-862"><span class="sd">        max_experts: Largest number of experts tried.</span>
-</span><span id="line-863"><span class="sd">        max_memberships: Experts one chapter may belong to.</span>
-</span><span id="line-864"><span class="sd">        min_label_support: Labels on fewer chapters are left out of grouping.</span>
-</span><span id="line-865"><span class="sd">        group_by: What makes two labels alike: ``chapters`` (the share of chapters they</span>
-</span><span id="line-866"><span class="sd">            have in common) or ``words`` (how alike the titles and synopses of their</span>
-</span><span id="line-867"><span class="sd">            chapters are), for a shelf whose labels seldom meet on a chapter.</span>
-</span><span id="line-868"><span class="sd">    """</span>
-</span><span id="line-869">    <span class="n">params</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="p">(</span>
-</span><span id="line-870">        <span class="n">min_chapters</span><span class="o">=</span><span class="n">min_chapters</span><span class="p">,</span>
-</span><span id="line-871">        <span class="n">min_experts</span><span class="o">=</span><span class="n">min_experts</span><span class="p">,</span>
-</span><span id="line-872">        <span class="n">max_experts</span><span class="o">=</span><span class="n">max_experts</span><span class="p">,</span>
-</span><span id="line-873">        <span class="n">max_memberships</span><span class="o">=</span><span class="n">max_memberships</span><span class="p">,</span>
-</span><span id="line-874">        <span class="n">min_label_support</span><span class="o">=</span><span class="n">min_label_support</span><span class="p">,</span>
-</span><span id="line-875">        <span class="n">foundations_span</span><span class="o">=</span><span class="n">foundations_span</span><span class="p">,</span>
-</span><span id="line-876">        <span class="n">near_duplicate</span><span class="o">=</span><span class="n">near_duplicate</span><span class="p">,</span>
-</span><span id="line-877">        <span class="n">resamples</span><span class="o">=</span><span class="n">resamples</span><span class="p">,</span>
-</span><span id="line-878">        <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
-</span><span id="line-879">    <span class="p">)</span>
-</span><span id="line-880">    <span class="n">plan</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">propose</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">similarity</span><span class="o">=</span><span class="n">group_by</span><span class="p">)</span>
-</span><span id="line-881">    <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-882">        <span class="s2">"plan"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span> <span class="o">/</span> <span class="n">_partition</span><span class="o">.</span><span class="n">PLAN_FILE</span><span class="p">),</span>
-</span><span id="line-883">        <span class="s2">"similarity"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"similarity"</span><span class="p">],</span>
-</span><span id="line-884">        <span class="s2">"chosen_k"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"chosen_k"</span><span class="p">],</span>
-</span><span id="line-885">        <span class="s2">"feasible"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"chosen_feasible"</span><span class="p">],</span>
-</span><span id="line-886">        <span class="s2">"metrics"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">],</span>
-</span><span id="line-887">        <span class="s2">"baselines"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"baselines"</span><span class="p">],</span>
-</span><span id="line-888">        <span class="s2">"foundations"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"foundations"</span><span class="p">],</span>
-</span><span id="line-889">        <span class="s2">"orphans"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"orphans"</span><span class="p">],</span>
-</span><span id="line-890">        <span class="s2">"pins"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"pins"</span><span class="p">],</span>
-</span><span id="line-891">        <span class="s2">"experts"</span><span class="p">:</span> <span class="p">[</span>
-</span><span id="line-892">            <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">)}</span>
-</span><span id="line-893">            <span class="o">|</span> <span class="p">{</span><span class="s2">"chapters"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"home"</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="s2">"ref"</span><span class="p">]),</span> <span class="s2">"added"</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="s2">"added"</span><span class="p">]}</span>
-</span><span id="line-894">            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"experts"</span><span class="p">]</span>
-</span><span id="line-895">        <span class="p">],</span>
-</span><span id="line-896">        <span class="s2">"label_report"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="line-897">            <span class="n">x</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"label_report"</span><span class="p">][</span><span class="n">x</span><span class="p">]</span>
-</span><span id="line-898">            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"chapters"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">,</span> <span class="s2">"unlabelled"</span><span class="p">,</span> <span class="s2">"rare"</span><span class="p">,</span> <span class="s2">"near_duplicates"</span><span class="p">)</span>
-</span><span id="line-899">        <span class="p">},</span>
-</span><span id="line-900">    <span class="p">}</span></div>
+</span><span id="line-836"><span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span>
+</span><span id="line-837">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-838">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-839">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="line-840">    <span class="n">min_chapters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_chapters</span><span class="p">,</span>
+</span><span id="line-841">    <span class="n">min_experts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_experts</span><span class="p">,</span>
+</span><span id="line-842">    <span class="n">max_experts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">max_experts</span><span class="p">,</span>
+</span><span id="line-843">    <span class="n">max_memberships</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">max_memberships</span><span class="p">,</span>
+</span><span id="line-844">    <span class="n">min_label_support</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">min_label_support</span><span class="p">,</span>
+</span><span id="line-845">    <span class="n">foundations_span</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">foundations_span</span><span class="p">,</span>
+</span><span id="line-846">    <span class="n">near_duplicate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">near_duplicate</span><span class="p">,</span>
+</span><span id="line-847">    <span class="n">resamples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">resamples</span><span class="p">,</span>
+</span><span id="line-848">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
+</span><span id="line-849">    <span class="n">group_by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_SIMILARITY</span><span class="p">,</span>
+</span><span id="line-850"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-851"><span class="w">    </span><span class="sd">"""Propose a set of experts from a shelf of chapter notes; writes ``plan.json``.</span>
+</span><span id="line-852">
+</span><span id="line-853"><span class="sd">    A shelf is a folder with ``chapters.jsonl`` (one row per chapter of several</span>
+</span><span id="line-854"><span class="sd">    books) and, once labelled, ``labels.jsonl``. Labels are grouped into experts</span>
+</span><span id="line-855"><span class="sd">    (not one per book); the per-book and per-author cuts are scored as</span>
+</span><span id="line-856"><span class="sd">    baselines. Decisions in ``experts.json`` are kept, and the chapters of an</span>
+</span><span id="line-857"><span class="sd">    accepted expert stay with it. See</span>
+</span><span id="line-858"><span class="sd">    :mod:`expertsmith.partitioning`; the knobs are :class:`expertsmith.partitioning.Params`.</span>
+</span><span id="line-859">
+</span><span id="line-860"><span class="sd">    Args:</span>
+</span><span id="line-861"><span class="sd">        k: The number of experts (0: the largest feasible number; once homes are decided,</span>
+</span><span id="line-862"><span class="sd">            at most those experts plus the groups they have no part of).</span>
+</span><span id="line-863"><span class="sd">        min_chapters: Chapters an expert needs to be feasible.</span>
+</span><span id="line-864"><span class="sd">        max_experts: Largest number of experts tried.</span>
+</span><span id="line-865"><span class="sd">        max_memberships: Experts one chapter may belong to.</span>
+</span><span id="line-866"><span class="sd">        min_label_support: Labels on fewer chapters are left out of grouping.</span>
+</span><span id="line-867"><span class="sd">        group_by: What makes two labels alike: ``chapters`` (the share of chapters they</span>
+</span><span id="line-868"><span class="sd">            have in common) or ``words`` (how alike the titles and synopses of their</span>
+</span><span id="line-869"><span class="sd">            chapters are), for a shelf whose labels seldom meet on a chapter.</span>
+</span><span id="line-870"><span class="sd">    """</span>
+</span><span id="line-871">    <span class="n">params</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">Params</span><span class="p">(</span>
+</span><span id="line-872">        <span class="n">min_chapters</span><span class="o">=</span><span class="n">min_chapters</span><span class="p">,</span>
+</span><span id="line-873">        <span class="n">min_experts</span><span class="o">=</span><span class="n">min_experts</span><span class="p">,</span>
+</span><span id="line-874">        <span class="n">max_experts</span><span class="o">=</span><span class="n">max_experts</span><span class="p">,</span>
+</span><span id="line-875">        <span class="n">max_memberships</span><span class="o">=</span><span class="n">max_memberships</span><span class="p">,</span>
+</span><span id="line-876">        <span class="n">min_label_support</span><span class="o">=</span><span class="n">min_label_support</span><span class="p">,</span>
+</span><span id="line-877">        <span class="n">foundations_span</span><span class="o">=</span><span class="n">foundations_span</span><span class="p">,</span>
+</span><span id="line-878">        <span class="n">near_duplicate</span><span class="o">=</span><span class="n">near_duplicate</span><span class="p">,</span>
+</span><span id="line-879">        <span class="n">resamples</span><span class="o">=</span><span class="n">resamples</span><span class="p">,</span>
+</span><span id="line-880">        <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+</span><span id="line-881">    <span class="p">)</span>
+</span><span id="line-882">    <span class="n">plan</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">propose</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">similarity</span><span class="o">=</span><span class="n">group_by</span><span class="p">)</span>
+</span><span id="line-883">    <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-884">        <span class="s2">"plan"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span> <span class="o">/</span> <span class="n">_partition</span><span class="o">.</span><span class="n">PLAN_FILE</span><span class="p">),</span>
+</span><span id="line-885">        <span class="s2">"similarity"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"similarity"</span><span class="p">],</span>
+</span><span id="line-886">        <span class="s2">"chosen_k"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"chosen_k"</span><span class="p">],</span>
+</span><span id="line-887">        <span class="s2">"feasible"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"chosen_feasible"</span><span class="p">],</span>
+</span><span id="line-888">        <span class="s2">"metrics"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">],</span>
+</span><span id="line-889">        <span class="s2">"baselines"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"baselines"</span><span class="p">],</span>
+</span><span id="line-890">        <span class="s2">"foundations"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"foundations"</span><span class="p">],</span>
+</span><span id="line-891">        <span class="s2">"orphans"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"orphans"</span><span class="p">],</span>
+</span><span id="line-892">        <span class="s2">"pins"</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"pins"</span><span class="p">],</span>
+</span><span id="line-893">        <span class="s2">"experts"</span><span class="p">:</span> <span class="p">[</span>
+</span><span id="line-894">            <span class="p">{</span><span class="n">x</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">)}</span>
+</span><span id="line-895">            <span class="o">|</span> <span class="p">{</span><span class="s2">"chapters"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"home"</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="s2">"ref"</span><span class="p">]),</span> <span class="s2">"added"</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="s2">"added"</span><span class="p">]}</span>
+</span><span id="line-896">            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"experts"</span><span class="p">]</span>
+</span><span id="line-897">        <span class="p">],</span>
+</span><span id="line-898">        <span class="s2">"label_report"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="line-899">            <span class="n">x</span><span class="p">:</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"label_report"</span><span class="p">][</span><span class="n">x</span><span class="p">]</span>
+</span><span id="line-900">            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"chapters"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">,</span> <span class="s2">"unlabelled"</span><span class="p">,</span> <span class="s2">"rare"</span><span class="p">,</span> <span class="s2">"near_duplicates"</span><span class="p">)</span>
+</span><span id="line-901">        <span class="p">},</span>
+</span><span id="line-902">    <span class="p">}</span></div>
 
-</span><span id="line-901">
-</span><span id="line-902">
+</span><span id="line-903">
+</span><span id="line-904">
 <div class="viewcode-block" id="partition_prompt">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.partition_prompt">[docs]</a>
-</span><span id="line-903"><span class="k">def</span><span class="w"> </span><span class="nf">partition_prompt</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-904"><span class="w">    </span><span class="sd">"""The brief for one agent step over a shelf: what to read, what to write, the rules.</span>
-</span><span id="line-905">
-</span><span id="line-906"><span class="sd">    ``where`` is the folder the agent works in (default: the shelf)."""</span>
-</span><span id="line-907">    <span class="k">if</span> <span class="n">step</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PARTITION_STEPS</span><span class="p">:</span>
-</span><span id="line-908">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-909">            <span class="sa">f</span><span class="s2">"Unknown partition step </span><span class="si">{</span><span class="n">step</span><span class="si">!r}</span><span class="s2">; one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PARTITION_STEPS</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
-</span><span id="line-910">        <span class="p">)</span>
-</span><span id="line-911">    <span class="n">spec</span> <span class="o">=</span> <span class="n">PARTITION_STEPS</span><span class="p">[</span><span class="n">step</span><span class="p">]</span>
-</span><span id="line-912">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">where</span> <span class="ow">or</span> <span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="line-913">    <span class="k">return</span> <span class="p">(</span>
-</span><span id="line-914">        <span class="sa">f</span><span class="s2">"You are doing one step of an expertsmith partition, in the folder </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">.</span><span class="se">\n\n</span><span class="s2">"</span>
-</span><span id="line-915">        <span class="sa">f</span><span class="s2">"Step **</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">**. First read the instructions and follow them exactly: "</span>
-</span><span id="line-916">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PARTITION_DIR</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">spec</span><span class="p">[</span><span class="s1">'instructions'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-917">        <span class="sa">f</span><span class="s2">"Write `</span><span class="si">{</span><span class="n">out</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">spec</span><span class="p">[</span><span class="s1">'writes'</span><span class="p">]</span><span class="si">}</span><span class="s2">` in that folder and nothing else.</span><span class="se">\n\n</span><span class="s2">"</span>
-</span><span id="line-918">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">AGENT_RULES</span><span class="si">}</span><span class="s2"> Do not run `expertsmith partition` yourself: the caller does that.</span><span class="se">\n\n</span><span class="s2">"</span>
-</span><span id="line-919">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">AGENT_REPLY</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-920">    <span class="p">)</span></div>
+</span><span id="line-905"><span class="k">def</span><span class="w"> </span><span class="nf">partition_prompt</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-906"><span class="w">    </span><span class="sd">"""The brief for one agent step over a shelf: what to read, what to write, the rules.</span>
+</span><span id="line-907">
+</span><span id="line-908"><span class="sd">    ``where`` is the folder the agent works in (default: the shelf)."""</span>
+</span><span id="line-909">    <span class="k">if</span> <span class="n">step</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PARTITION_STEPS</span><span class="p">:</span>
+</span><span id="line-910">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-911">            <span class="sa">f</span><span class="s2">"Unknown partition step </span><span class="si">{</span><span class="n">step</span><span class="si">!r}</span><span class="s2">; one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">PARTITION_STEPS</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+</span><span id="line-912">        <span class="p">)</span>
+</span><span id="line-913">    <span class="n">spec</span> <span class="o">=</span> <span class="n">PARTITION_STEPS</span><span class="p">[</span><span class="n">step</span><span class="p">]</span>
+</span><span id="line-914">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">where</span> <span class="ow">or</span> <span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="line-915">    <span class="k">return</span> <span class="p">(</span>
+</span><span id="line-916">        <span class="sa">f</span><span class="s2">"You are doing one step of an expertsmith partition, in the folder </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">.</span><span class="se">\n\n</span><span class="s2">"</span>
+</span><span id="line-917">        <span class="sa">f</span><span class="s2">"Step **</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">**. First read the instructions and follow them exactly: "</span>
+</span><span id="line-918">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PARTITION_DIR</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">spec</span><span class="p">[</span><span class="s1">'instructions'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-919">        <span class="sa">f</span><span class="s2">"Write `</span><span class="si">{</span><span class="n">out</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">spec</span><span class="p">[</span><span class="s1">'writes'</span><span class="p">]</span><span class="si">}</span><span class="s2">` in that folder and nothing else.</span><span class="se">\n\n</span><span class="s2">"</span>
+</span><span id="line-920">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">AGENT_RULES</span><span class="si">}</span><span class="s2"> Do not run `expertsmith partition` yourself: the caller does that.</span><span class="se">\n\n</span><span class="s2">"</span>
+</span><span id="line-921">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">AGENT_REPLY</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-922">    <span class="p">)</span></div>
 
-</span><span id="line-921">
-</span><span id="line-922">
-</span><span id="line-923"><span class="k">def</span><span class="w"> </span><span class="nf">_partition_step</span><span class="p">(</span>
-</span><span id="line-924">    <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-925">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-926">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-927">    <span class="n">out</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-928">    <span class="n">executor</span><span class="p">,</span>
-</span><span id="line-929">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-930">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span id="line-931">    <span class="n">where</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-932"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-933">    <span class="n">prompt</span> <span class="o">=</span> <span class="n">partition_prompt</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">where</span><span class="p">)</span>
-</span><span id="line-934">    <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
-</span><span id="line-935">        <span class="k">return</span> <span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}</span>
-</span><span id="line-936">    <span class="n">task</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"partition-</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span> <span class="ow">or</span> <span class="n">PARTITION_STEPS</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="s2">"model"</span><span class="p">]}</span>
-</span><span id="line-937">    <span class="c1"># the executor needs only ``root``</span>
-</span><span id="line-938">    <span class="n">folder</span> <span class="o">=</span> <span class="n">SimpleNamespace</span><span class="p">(</span><span class="n">root</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">where</span> <span class="ow">or</span> <span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
-</span><span id="line-939">    <span class="n">run</span> <span class="o">=</span> <span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="n">executor</span><span class="p">)</span> <span class="ow">or</span> <span class="n">executors</span><span class="o">.</span><span class="n">claude_code</span><span class="p">)(</span>
-</span><span id="line-940">        <span class="p">[{</span><span class="s2">"task"</span><span class="p">:</span> <span class="n">task</span><span class="p">,</span> <span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span> <span class="n">bundle</span><span class="o">=</span><span class="n">folder</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">1</span>
-</span><span id="line-941">    <span class="p">)</span>
-</span><span id="line-942">    <span class="k">for</span> <span class="n">one</span> <span class="ow">in</span> <span class="n">run</span> <span class="ow">or</span> <span class="p">[]:</span>
-</span><span id="line-943">        <span class="k">if</span> <span class="n">one</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"returncode"</span><span class="p">):</span>
-</span><span id="line-944">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-945">                <span class="sa">f</span><span class="s2">"The agent of step </span><span class="si">{</span><span class="n">step</span><span class="si">!r}</span><span class="s2"> stopped with status </span><span class="si">{</span><span class="n">one</span><span class="p">[</span><span class="s1">'returncode'</span><span class="p">]</span><span class="si">}</span><span class="s2">. "</span>
-</span><span id="line-946">                <span class="sa">f</span><span class="s2">"It said: </span><span class="si">{</span><span class="n">one</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'reply'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'(nothing)'</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-947">            <span class="p">)</span>
-</span><span id="line-948">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ran"</span><span class="p">:</span> <span class="n">run</span><span class="p">}</span>
-</span><span id="line-949">
-</span><span id="line-950">
+</span><span id="line-923">
+</span><span id="line-924">
+</span><span id="line-925"><span class="k">def</span><span class="w"> </span><span class="nf">_partition_step</span><span class="p">(</span>
+</span><span id="line-926">    <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-927">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-928">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-929">    <span class="n">out</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-930">    <span class="n">executor</span><span class="p">,</span>
+</span><span id="line-931">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-932">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span id="line-933">    <span class="n">where</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-934"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-935">    <span class="n">prompt</span> <span class="o">=</span> <span class="n">partition_prompt</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">where</span><span class="p">)</span>
+</span><span id="line-936">    <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
+</span><span id="line-937">        <span class="k">return</span> <span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}</span>
+</span><span id="line-938">    <span class="n">task</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"partition-</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span> <span class="ow">or</span> <span class="n">PARTITION_STEPS</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="s2">"model"</span><span class="p">]}</span>
+</span><span id="line-939">    <span class="c1"># the executor needs only ``root``</span>
+</span><span id="line-940">    <span class="n">folder</span> <span class="o">=</span> <span class="n">SimpleNamespace</span><span class="p">(</span><span class="n">root</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">where</span> <span class="ow">or</span> <span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+</span><span id="line-941">    <span class="n">run</span> <span class="o">=</span> <span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="n">executor</span><span class="p">)</span> <span class="ow">or</span> <span class="n">executors</span><span class="o">.</span><span class="n">claude_code</span><span class="p">)(</span>
+</span><span id="line-942">        <span class="p">[{</span><span class="s2">"task"</span><span class="p">:</span> <span class="n">task</span><span class="p">,</span> <span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">}],</span> <span class="n">bundle</span><span class="o">=</span><span class="n">folder</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="line-943">    <span class="p">)</span>
+</span><span id="line-944">    <span class="k">for</span> <span class="n">one</span> <span class="ow">in</span> <span class="n">run</span> <span class="ow">or</span> <span class="p">[]:</span>
+</span><span id="line-945">        <span class="k">if</span> <span class="n">one</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"returncode"</span><span class="p">):</span>
+</span><span id="line-946">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-947">                <span class="sa">f</span><span class="s2">"The agent of step </span><span class="si">{</span><span class="n">step</span><span class="si">!r}</span><span class="s2"> stopped with status </span><span class="si">{</span><span class="n">one</span><span class="p">[</span><span class="s1">'returncode'</span><span class="p">]</span><span class="si">}</span><span class="s2">. "</span>
+</span><span id="line-948">                <span class="sa">f</span><span class="s2">"It said: </span><span class="si">{</span><span class="n">one</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'reply'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'(nothing)'</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-949">            <span class="p">)</span>
+</span><span id="line-950">    <span class="k">return</span> <span class="p">{</span><span class="s2">"ran"</span><span class="p">:</span> <span class="n">run</span><span class="p">}</span>
+</span><span id="line-951">
+</span><span id="line-952">
 <div class="viewcode-block" id="label_chapters">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.label_chapters">[docs]</a>
-</span><span id="line-951"><span class="k">def</span><span class="w"> </span><span class="nf">label_chapters</span><span class="p">(</span>
-</span><span id="line-952">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-953">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-954">    <span class="n">second</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-955">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-956">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-957">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-958"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-959"><span class="w">    </span><span class="sd">"""Have an agent induce the label set and label every chapter (``labels.jsonl``).</span>
-</span><span id="line-960">
-</span><span id="line-961"><span class="sd">    Args:</span>
-</span><span id="line-962"><span class="sd">        second: Write an independent second run (``labels-2.jsonl``), which</span>
-</span><span id="line-963"><span class="sd">            ``partition`` compares with the first to measure stability; use</span>
-</span><span id="line-964"><span class="sd">            another model for it.</span>
-</span><span id="line-965"><span class="sd">        executor: As for ``deepen``; default headless Claude Code.</span>
-</span><span id="line-966"><span class="sd">        model: Model tier for the agent (default sonnet).</span>
-</span><span id="line-967"><span class="sd">        dry_run: Return the agent's brief only.</span>
-</span><span id="line-968"><span class="sd">    """</span>
-</span><span id="line-969">    <span class="n">out</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">SECOND_LABELS_FILE</span> <span class="k">if</span> <span class="n">second</span> <span class="k">else</span> <span class="n">_partition</span><span class="o">.</span><span class="n">LABELS_FILE</span>
-</span><span id="line-970">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
-</span><span id="line-971">        <span class="s2">"labels"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
-</span><span id="line-972">    <span class="p">)</span></div>
+</span><span id="line-953"><span class="k">def</span><span class="w"> </span><span class="nf">label_chapters</span><span class="p">(</span>
+</span><span id="line-954">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-955">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-956">    <span class="n">second</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-957">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-958">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-959">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-960"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-961"><span class="w">    </span><span class="sd">"""Have an agent induce the label set and label every chapter (``labels.jsonl``).</span>
+</span><span id="line-962">
+</span><span id="line-963"><span class="sd">    Args:</span>
+</span><span id="line-964"><span class="sd">        second: Write an independent second run (``labels-2.jsonl``), which</span>
+</span><span id="line-965"><span class="sd">            ``partition`` compares with the first to measure stability; use</span>
+</span><span id="line-966"><span class="sd">            another model for it.</span>
+</span><span id="line-967"><span class="sd">        executor: As for ``deepen``; default headless Claude Code.</span>
+</span><span id="line-968"><span class="sd">        model: Model tier for the agent (default sonnet).</span>
+</span><span id="line-969"><span class="sd">        dry_run: Return the agent's brief only.</span>
+</span><span id="line-970"><span class="sd">    """</span>
+</span><span id="line-971">    <span class="n">out</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">SECOND_LABELS_FILE</span> <span class="k">if</span> <span class="n">second</span> <span class="k">else</span> <span class="n">_partition</span><span class="o">.</span><span class="n">LABELS_FILE</span>
+</span><span id="line-972">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
+</span><span id="line-973">        <span class="s2">"labels"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
+</span><span id="line-974">    <span class="p">)</span></div>
 
-</span><span id="line-973">
-</span><span id="line-974">
+</span><span id="line-975">
+</span><span id="line-976">
 <div class="viewcode-block" id="name_experts">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.name_experts">[docs]</a>
-</span><span id="line-975"><span class="k">def</span><span class="w"> </span><span class="nf">name_experts</span><span class="p">(</span>
-</span><span id="line-976">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-977">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-978">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-979">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-980">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-981"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-982"><span class="w">    </span><span class="sd">"""Have an agent name and scope each proposed expert (in ``experts.json``) and record</span>
-</span><span id="line-983"><span class="sd">    merge, split and move proposals; accepting stays the person's decision."""</span>
-</span><span id="line-984">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
-</span><span id="line-985">        <span class="s2">"experts"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
-</span><span id="line-986">    <span class="p">)</span></div>
+</span><span id="line-977"><span class="k">def</span><span class="w"> </span><span class="nf">name_experts</span><span class="p">(</span>
+</span><span id="line-978">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-979">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-980">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-981">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-982">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-983"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-984"><span class="w">    </span><span class="sd">"""Have an agent name and scope each proposed expert (in ``experts.json``) and record</span>
+</span><span id="line-985"><span class="sd">    merge, split and move proposals; accepting stays the person's decision."""</span>
+</span><span id="line-986">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
+</span><span id="line-987">        <span class="s2">"experts"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
+</span><span id="line-988">    <span class="p">)</span></div>
 
-</span><span id="line-987">
-</span><span id="line-988">
+</span><span id="line-989">
+</span><span id="line-990">
 <div class="viewcode-block" id="check_partition">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.check_partition">[docs]</a>
-</span><span id="line-989"><span class="k">def</span><span class="w"> </span><span class="nf">check_partition</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-990"><span class="w">    </span><span class="sd">"""Re-validate a plan after a person edited it; ``ready`` once every expert is accepted.</span>
-</span><span id="line-991">
-</span><span id="line-992"><span class="sd">    An expert accepted since the last run gets its chapters and labels recorded in</span>
-</span><span id="line-993"><span class="sd">    ``experts.json``, so a later ``partition`` cannot move them.</span>
-</span><span id="line-994"><span class="sd">    """</span>
-</span><span id="line-995">    <span class="n">frozen</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">freeze_accepted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">))</span>
-</span><span id="line-996">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">_partition</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)),</span> <span class="s2">"frozen"</span><span class="p">:</span> <span class="n">frozen</span><span class="p">}</span></div>
+</span><span id="line-991"><span class="k">def</span><span class="w"> </span><span class="nf">check_partition</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-992"><span class="w">    </span><span class="sd">"""Re-validate a plan after a person edited it; ``ready`` once every expert is accepted.</span>
+</span><span id="line-993">
+</span><span id="line-994"><span class="sd">    An expert accepted since the last run gets its chapters and labels recorded in</span>
+</span><span id="line-995"><span class="sd">    ``experts.json``, so a later ``partition`` cannot move them.</span>
+</span><span id="line-996"><span class="sd">    """</span>
+</span><span id="line-997">    <span class="n">frozen</span> <span class="o">=</span> <span class="n">_partition</span><span class="o">.</span><span class="n">freeze_accepted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">))</span>
+</span><span id="line-998">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">_partition</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)),</span> <span class="s2">"frozen"</span><span class="p">:</span> <span class="n">frozen</span><span class="p">}</span></div>
 
-</span><span id="line-997">
-</span><span id="line-998">
+</span><span id="line-999">
+</span><span id="line-1000">
 <div class="viewcode-block" id="roster">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.roster">[docs]</a>
-</span><span id="line-999"><span class="k">def</span><span class="w"> </span><span class="nf">roster</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">bundles</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1000"><span class="w">    </span><span class="sd">"""Write the skill that says which of the accepted experts to ask.</span>
-</span><span id="line-1001">
-</span><span id="line-1002"><span class="sd">    It lists each expert's name, scope, "not for" line and example questions, from</span>
-</span><span id="line-1003"><span class="sd">    ``experts.json``, and how to choose: one expert, or up to three when a question spans</span>
-</span><span id="line-1004"><span class="sd">    them.</span>
-</span><span id="line-1005">
-</span><span id="line-1006"><span class="sd">    Args:</span>
-</span><span id="line-1007"><span class="sd">        out: The folder the skill's own folder goes in (default: ``skills/`` in the shelf).</span>
-</span><span id="line-1008"><span class="sd">        title: What the experts are about (default: the shelf folder's name).</span>
-</span><span id="line-1009"><span class="sd">        bundles: The folder that holds the experts' bundles, to name the skill of each.</span>
-</span><span id="line-1010"><span class="sd">    """</span>
-</span><span id="line-1011">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="line-1012">    <span class="k">return</span> <span class="n">_routing</span><span class="o">.</span><span class="n">write_skill</span><span class="p">(</span>
-</span><span id="line-1013">        <span class="n">root</span><span class="p">,</span>
-</span><span id="line-1014">        <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"skills"</span><span class="p">,</span>
-</span><span id="line-1015">        <span class="n">title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="n">root</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span id="line-1016">        <span class="n">bundles</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">bundles</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">bundles</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1017">    <span class="p">)</span></div>
+</span><span id="line-1001"><span class="k">def</span><span class="w"> </span><span class="nf">roster</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">bundles</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1002"><span class="w">    </span><span class="sd">"""Write the skill that says which of the accepted experts to ask.</span>
+</span><span id="line-1003">
+</span><span id="line-1004"><span class="sd">    It lists each expert's name, scope, "not for" line and example questions, from</span>
+</span><span id="line-1005"><span class="sd">    ``experts.json``, and how to choose: one expert, or up to three when a question spans</span>
+</span><span id="line-1006"><span class="sd">    them.</span>
+</span><span id="line-1007">
+</span><span id="line-1008"><span class="sd">    Args:</span>
+</span><span id="line-1009"><span class="sd">        out: The folder the skill's own folder goes in (default: ``skills/`` in the shelf).</span>
+</span><span id="line-1010"><span class="sd">        title: What the experts are about (default: the shelf folder's name).</span>
+</span><span id="line-1011"><span class="sd">        bundles: The folder that holds the experts' bundles, to name the skill of each.</span>
+</span><span id="line-1012"><span class="sd">    """</span>
+</span><span id="line-1013">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="line-1014">    <span class="k">return</span> <span class="n">_routing</span><span class="o">.</span><span class="n">write_skill</span><span class="p">(</span>
+</span><span id="line-1015">        <span class="n">root</span><span class="p">,</span>
+</span><span id="line-1016">        <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"skills"</span><span class="p">,</span>
+</span><span id="line-1017">        <span class="n">title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="n">root</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span id="line-1018">        <span class="n">bundles</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">bundles</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="k">if</span> <span class="n">bundles</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1019">    <span class="p">)</span></div>
 
-</span><span id="line-1018">
-</span><span id="line-1019">
+</span><span id="line-1020">
+</span><span id="line-1021">
 <div class="viewcode-block" id="write_questions">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.write_questions">[docs]</a>
-</span><span id="line-1020"><span class="k">def</span><span class="w"> </span><span class="nf">write_questions</span><span class="p">(</span>
-</span><span id="line-1021">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-1022">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-1023">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1024">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1025">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-1026"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1027"><span class="w">    </span><span class="sd">"""Have an agent write test questions from each chapter (``routing/questions.jsonl``),</span>
-</span><span id="line-1028"><span class="sd">    for ``route``. Use another model than the one that named the experts, if you can.</span>
-</span><span id="line-1029"><span class="sd">    Questions that are there already are kept: move their file away for new ones."""</span>
-</span><span id="line-1030">    <span class="k">if</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
-</span><span id="line-1031">        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-</span><span id="line-1032">        <span class="n">_partition</span><span class="o">.</span><span class="n">read_chapters</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>  <span class="c1"># a shelf, with chapters to ask about</span>
-</span><span id="line-1033">        <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-1034">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-1035">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="si">}</span><span class="s2"> is there already: move it to have new questions."</span>
-</span><span id="line-1036">            <span class="p">)</span>
-</span><span id="line-1037">        <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTING_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-1038">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
-</span><span id="line-1039">        <span class="s2">"questions"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
-</span><span id="line-1040">    <span class="p">)</span></div>
+</span><span id="line-1022"><span class="k">def</span><span class="w"> </span><span class="nf">write_questions</span><span class="p">(</span>
+</span><span id="line-1023">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-1024">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-1025">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1026">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1027">    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-1028"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1029"><span class="w">    </span><span class="sd">"""Have an agent write test questions from each chapter (``routing/questions.jsonl``),</span>
+</span><span id="line-1030"><span class="sd">    for ``route``. Use another model than the one that named the experts, if you can.</span>
+</span><span id="line-1031"><span class="sd">    Questions that are there already are kept: move their file away for new ones."""</span>
+</span><span id="line-1032">    <span class="k">if</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
+</span><span id="line-1033">        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+</span><span id="line-1034">        <span class="n">_partition</span><span class="o">.</span><span class="n">read_chapters</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>  <span class="c1"># a shelf, with chapters to ask about</span>
+</span><span id="line-1035">        <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span id="line-1036">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-1037">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">_routing</span><span class="o">.</span><span class="n">QUESTIONS_FILE</span><span class="si">}</span><span class="s2"> is there already: move it to have new questions."</span>
+</span><span id="line-1038">            <span class="p">)</span>
+</span><span id="line-1039">        <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTING_DIR</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-1040">    <span class="k">return</span> <span class="n">_partition_step</span><span class="p">(</span>
+</span><span id="line-1041">        <span class="s2">"questions"</span><span class="p">,</span> <span class="n">shelf</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span>
+</span><span id="line-1042">    <span class="p">)</span></div>
 
-</span><span id="line-1041">
-</span><span id="line-1042">
+</span><span id="line-1043">
+</span><span id="line-1044">
 <div class="viewcode-block" id="route">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.route">[docs]</a>
-</span><span id="line-1043"><span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span>
-</span><span id="line-1044">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-1045">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-1046">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="line-1047">    <span class="n">by_hand</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-1048">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1049">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1050"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1051"><span class="w">    </span><span class="sd">"""Test the experts' descriptions: an agent that sees only them says who answers each question.</span>
-</span><span id="line-1052">
-</span><span id="line-1053"><span class="sd">    Returns ``routing-report``. The experts need a name and a scope, not to be accepted: a</span>
-</span><span id="line-1054"><span class="sd">    confused pair is a reason to change them first.</span>
-</span><span id="line-1055">
-</span><span id="line-1056"><span class="sd">    Args:</span>
-</span><span id="line-1057"><span class="sd">        seed: Of the order the questions are given in.</span>
-</span><span id="line-1058"><span class="sd">        by_hand: Run no agent: lay out the folder one works in, and return its brief. Then</span>
-</span><span id="line-1059"><span class="sd">            ``expertsmith routing-report SHELF --routes FOLDER/routes.jsonl``.</span>
-</span><span id="line-1060"><span class="sd">        model: Model tier for the agent (default sonnet).</span>
-</span><span id="line-1061"><span class="sd">    """</span>
-</span><span id="line-1062">    <span class="c1"># Away from the shelf, where the plan and the questions' chapters are</span>
-</span><span id="line-1063">    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"expertsmith-route-"</span><span class="p">))</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="line-1064">    <span class="n">routes</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTES_FILE</span>
-</span><span id="line-1065">    <span class="n">is_kept</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="line-1066">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-1067">        <span class="n">_routing</span><span class="o">.</span><span class="n">prepare_router</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(),</span> <span class="n">folder</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
-</span><span id="line-1068">        <span class="n">done</span> <span class="o">=</span> <span class="n">_partition_step</span><span class="p">(</span>
-</span><span id="line-1069">            <span class="s2">"route"</span><span class="p">,</span>
-</span><span id="line-1070">            <span class="n">shelf</span><span class="p">,</span>
-</span><span id="line-1071">            <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1072">            <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span>
-</span><span id="line-1073">            <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-</span><span id="line-1074">            <span class="n">dry_run</span><span class="o">=</span><span class="n">by_hand</span><span class="p">,</span>
-</span><span id="line-1075">            <span class="n">where</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span>
-</span><span id="line-1076">        <span class="p">)</span>
-</span><span id="line-1077">        <span class="n">is_kept</span> <span class="o">=</span> <span class="n">by_hand</span>
-</span><span id="line-1078">        <span class="k">if</span> <span class="n">by_hand</span><span class="p">:</span>
-</span><span id="line-1079">            <span class="k">return</span> <span class="p">{</span><span class="s2">"folder"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span> <span class="o">**</span><span class="n">done</span><span class="p">}</span>
-</span><span id="line-1080">        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">done</span><span class="p">,</span> <span class="o">**</span><span class="n">routing_report</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span> <span class="n">routes</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">routes</span><span class="p">))}</span>
-</span><span id="line-1081">    <span class="k">except</span> <span class="n">ExpertsmithError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="line-1082">        <span class="n">is_kept</span> <span class="o">=</span> <span class="n">routes</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">routes</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">&gt;</span> <span class="mi">0</span>
-</span><span id="line-1083">        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_kept</span><span class="p">:</span>
-</span><span id="line-1084">            <span class="k">raise</span>
-</span><span id="line-1085">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2"> What it wrote is in </span><span class="si">{</span><span class="n">routes</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-</span><span id="line-1086">    <span class="k">finally</span><span class="p">:</span>
-</span><span id="line-1087">        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_kept</span><span class="p">:</span>
-</span><span id="line-1088">            <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+</span><span id="line-1045"><span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span>
+</span><span id="line-1046">    <span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-1047">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-1048">    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="line-1049">    <span class="n">by_hand</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-1050">    <span class="n">executor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1051">    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1052"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1053"><span class="w">    </span><span class="sd">"""Test the experts' descriptions: an agent that sees only them says who answers each question.</span>
+</span><span id="line-1054">
+</span><span id="line-1055"><span class="sd">    Returns ``routing-report``. The experts need a name and a scope, not to be accepted: a</span>
+</span><span id="line-1056"><span class="sd">    confused pair is a reason to change them first.</span>
+</span><span id="line-1057">
+</span><span id="line-1058"><span class="sd">    Args:</span>
+</span><span id="line-1059"><span class="sd">        seed: Of the order the questions are given in.</span>
+</span><span id="line-1060"><span class="sd">        by_hand: Run no agent: lay out the folder one works in, and return its brief. Then</span>
+</span><span id="line-1061"><span class="sd">            ``expertsmith routing-report SHELF --routes FOLDER/routes.jsonl``.</span>
+</span><span id="line-1062"><span class="sd">        model: Model tier for the agent (default sonnet).</span>
+</span><span id="line-1063"><span class="sd">    """</span>
+</span><span id="line-1064">    <span class="c1"># Away from the shelf, where the plan and the questions' chapters are</span>
+</span><span id="line-1065">    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"expertsmith-route-"</span><span class="p">))</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="line-1066">    <span class="n">routes</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="n">_routing</span><span class="o">.</span><span class="n">ROUTES_FILE</span>
+</span><span id="line-1067">    <span class="n">is_kept</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="line-1068">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-1069">        <span class="n">_routing</span><span class="o">.</span><span class="n">prepare_router</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(),</span> <span class="n">folder</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="line-1070">        <span class="n">done</span> <span class="o">=</span> <span class="n">_partition_step</span><span class="p">(</span>
+</span><span id="line-1071">            <span class="s2">"route"</span><span class="p">,</span>
+</span><span id="line-1072">            <span class="n">shelf</span><span class="p">,</span>
+</span><span id="line-1073">            <span class="n">out</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1074">            <span class="n">executor</span><span class="o">=</span><span class="n">executor</span><span class="p">,</span>
+</span><span id="line-1075">            <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+</span><span id="line-1076">            <span class="n">dry_run</span><span class="o">=</span><span class="n">by_hand</span><span class="p">,</span>
+</span><span id="line-1077">            <span class="n">where</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span>
+</span><span id="line-1078">        <span class="p">)</span>
+</span><span id="line-1079">        <span class="n">is_kept</span> <span class="o">=</span> <span class="n">by_hand</span>
+</span><span id="line-1080">        <span class="k">if</span> <span class="n">by_hand</span><span class="p">:</span>
+</span><span id="line-1081">            <span class="k">return</span> <span class="p">{</span><span class="s2">"folder"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">folder</span><span class="p">),</span> <span class="o">**</span><span class="n">done</span><span class="p">}</span>
+</span><span id="line-1082">        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">done</span><span class="p">,</span> <span class="o">**</span><span class="n">routing_report</span><span class="p">(</span><span class="n">shelf</span><span class="p">,</span> <span class="n">routes</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">routes</span><span class="p">))}</span>
+</span><span id="line-1083">    <span class="k">except</span> <span class="n">ExpertsmithError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span id="line-1084">        <span class="n">is_kept</span> <span class="o">=</span> <span class="n">routes</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">routes</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</span><span id="line-1085">        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_kept</span><span class="p">:</span>
+</span><span id="line-1086">            <span class="k">raise</span>
+</span><span id="line-1087">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2"> What it wrote is in </span><span class="si">{</span><span class="n">routes</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+</span><span id="line-1088">    <span class="k">finally</span><span class="p">:</span>
+</span><span id="line-1089">        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_kept</span><span class="p">:</span>
+</span><span id="line-1090">            <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
-</span><span id="line-1089">
-</span><span id="line-1090">
+</span><span id="line-1091">
+</span><span id="line-1092">
 <div class="viewcode-block" id="routing_report">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.routing_report">[docs]</a>
-</span><span id="line-1091"><span class="k">def</span><span class="w"> </span><span class="nf">routing_report</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">routes</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1092"><span class="w">    </span><span class="sd">"""How well the experts' descriptions route: hit rates, coverage, and who is taken for whom.</span>
-</span><span id="line-1093">
-</span><span id="line-1094"><span class="sd">    Args:</span>
-</span><span id="line-1095"><span class="sd">        routes: The ``routes.jsonl`` written in the folder of ``expertsmith route --by-hand``,</span>
-</span><span id="line-1096"><span class="sd">            to bring into the shelf first.</span>
-</span><span id="line-1097"><span class="sd">    """</span>
-</span><span id="line-1098">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-</span><span id="line-1099">    <span class="k">if</span> <span class="n">routes</span><span class="p">:</span>
-</span><span id="line-1100">        <span class="n">_routing</span><span class="o">.</span><span class="n">take_routes</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">())</span>
-</span><span id="line-1101">    <span class="k">return</span> <span class="n">_routing</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></div>
+</span><span id="line-1093"><span class="k">def</span><span class="w"> </span><span class="nf">routing_report</span><span class="p">(</span><span class="n">shelf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">routes</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1094"><span class="w">    </span><span class="sd">"""How well the experts' descriptions route: hit rates, coverage, and who is taken for whom.</span>
+</span><span id="line-1095">
+</span><span id="line-1096"><span class="sd">    Args:</span>
+</span><span id="line-1097"><span class="sd">        routes: The ``routes.jsonl`` written in the folder of ``expertsmith route --by-hand``,</span>
+</span><span id="line-1098"><span class="sd">            to bring into the shelf first.</span>
+</span><span id="line-1099"><span class="sd">    """</span>
+</span><span id="line-1100">    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">shelf</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+</span><span id="line-1101">    <span class="k">if</span> <span class="n">routes</span><span class="p">:</span>
+</span><span id="line-1102">        <span class="n">_routing</span><span class="o">.</span><span class="n">take_routes</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">())</span>
+</span><span id="line-1103">    <span class="k">return</span> <span class="n">_routing</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></div>
 
-</span><span id="line-1102">
-</span><span id="line-1103">
-</span><span id="line-1104"><span class="c1"># --------------------------------------------------------------------------- split</span>
+</span><span id="line-1104">
 </span><span id="line-1105">
-</span><span id="line-1106">
+</span><span id="line-1106"><span class="c1"># --------------------------------------------------------------------------- split</span>
+</span><span id="line-1107">
+</span><span id="line-1108">
 <div class="viewcode-block" id="split_chapters">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.tools.html#expertsmith.split_chapters">[docs]</a>
-</span><span id="line-1107"><span class="k">def</span><span class="w"> </span><span class="nf">split_chapters</span><span class="p">(</span>
-</span><span id="line-1108">    <span class="n">pdf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-1109">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-1110">    <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1111">    <span class="n">by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"chapters"</span><span class="p">,</span>
-</span><span id="line-1112">    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="line-1113">    <span class="n">max_mb</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">DFLT_MAX_BYTES</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
-</span><span id="line-1114">    <span class="n">outline_from</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1115">    <span class="n">chapters</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1116">    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-1117">    <span class="n">first_page</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-</span><span id="line-1118"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-1119"><span class="w">    </span><span class="sd">"""Split a book's PDF into one PDF per chapter, each under a size cap.</span>
-</span><span id="line-1120">
-</span><span id="line-1121"><span class="sd">    Writes ``&lt;NN&gt;-&lt;slug&gt;.pdf`` per chapter (a chapter over the cap becomes</span>
-</span><span id="line-1122"><span class="sd">    ``-partK`` files) and ``parts.json``, the map from chapters and pages to</span>
-</span><span id="line-1123"><span class="sd">    files. ``by="size"`` only cuts the whole book into parts under the cap.</span>
-</span><span id="line-1124"><span class="sd">    See :mod:`expertsmith.split`.</span>
-</span><span id="line-1125">
-</span><span id="line-1126"><span class="sd">    Args:</span>
-</span><span id="line-1127"><span class="sd">        out: Output folder (default: ``&lt;pdf stem&gt;-chapters`` beside the PDF).</span>
-</span><span id="line-1128"><span class="sd">        by: ``chapters`` (at the bookmarks) or ``size``.</span>
-</span><span id="line-1129"><span class="sd">        level: Outline depth of a chapter (0: the shallowest level with two</span>
-</span><span id="line-1130"><span class="sd">            or more bookmarks, skipping one that wraps the whole book).</span>
-</span><span id="line-1131"><span class="sd">        max_mb: Largest file, in MB (default 95, under GitHub's 100 MB limit).</span>
-</span><span id="line-1132"><span class="sd">        outline_from: A PDF with the same pages whose bookmarks to use, for an</span>
-</span><span id="line-1133"><span class="sd">            OCR copy that lost them.</span>
-</span><span id="line-1134"><span class="sd">        chapters: A chapter table (``chapters.jsonl``) whose rows give</span>
-</span><span id="line-1135"><span class="sd">            ``pages`` (the book's page labels, as anchors cite them): cut there</span>
-</span><span id="line-1136"><span class="sd">            instead of at bookmarks (for a PDF with none).</span>
-</span><span id="line-1137"><span class="sd">        source: The rows of ``chapters`` to use (their ``source`` id).</span>
-</span><span id="line-1138"><span class="sd">        first_page: The physical page where the pages of ``chapters`` start, for a</span>
-</span><span id="line-1139"><span class="sd">            PDF whose page numbers restart (several works in one file).</span>
-</span><span id="line-1140"><span class="sd">    """</span>
-</span><span id="line-1141">    <span class="n">src</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">pdf</span><span class="p">)</span>
-</span><span id="line-1142">    <span class="n">dest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="n">src</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">src</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">-chapters"</span><span class="p">)</span>
-</span><span id="line-1143">    <span class="n">ranges</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[]</span>
-</span><span id="line-1144">    <span class="k">if</span> <span class="n">first_page</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">chapters</span><span class="p">:</span>
-</span><span id="line-1145">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-1146">            <span class="s2">"--first-page says where the pages of a chapter table start: give the table with "</span>
-</span><span id="line-1147">            <span class="s2">"--chapters."</span>
-</span><span id="line-1148">        <span class="p">)</span>
-</span><span id="line-1149">    <span class="k">if</span> <span class="n">chapters</span><span class="p">:</span>
-</span><span id="line-1150">        <span class="n">ranges</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">ranges_from_table</span><span class="p">(</span>
-</span><span id="line-1151">            <span class="n">read_jsonl</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">chapters</span><span class="p">)),</span>
-</span><span id="line-1152">            <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
-</span><span id="line-1153">            <span class="n">labels</span><span class="o">=</span><span class="n">_split</span><span class="o">.</span><span class="n">page_labels</span><span class="p">(</span><span class="n">src</span><span class="p">),</span>
-</span><span id="line-1154">            <span class="n">first_page</span><span class="o">=</span><span class="n">first_page</span><span class="p">,</span>
-</span><span id="line-1155">            <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
-</span><span id="line-1156">        <span class="p">)</span>
-</span><span id="line-1157">    <span class="n">m</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">split_pdf</span><span class="p">(</span>
-</span><span id="line-1158">        <span class="n">src</span><span class="p">,</span>
-</span><span id="line-1159">        <span class="n">dest</span><span class="p">,</span>
-</span><span id="line-1160">        <span class="n">by</span><span class="o">=</span><span class="n">by</span><span class="p">,</span>
-</span><span id="line-1161">        <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
-</span><span id="line-1162">        <span class="n">max_bytes</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">max_mb</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">),</span>
-</span><span id="line-1163">        <span class="n">outline_from</span><span class="o">=</span><span class="n">outline_from</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-1164">        <span class="n">ranges</span><span class="o">=</span><span class="n">ranges</span><span class="p">,</span>
-</span><span id="line-1165">    <span class="p">)</span>
-</span><span id="line-1166">    <span class="k">return</span> <span class="p">{</span>
-</span><span id="line-1167">        <span class="o">**</span><span class="p">({</span><span class="s2">"notes"</span><span class="p">:</span> <span class="n">notes</span><span class="p">}</span> <span class="k">if</span> <span class="n">notes</span> <span class="k">else</span> <span class="p">{}),</span>
-</span><span id="line-1168">        <span class="s2">"out"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">dest</span><span class="p">),</span>
-</span><span id="line-1169">        <span class="s2">"files"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">]),</span>
-</span><span id="line-1170">        <span class="s2">"largest_mb"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"bytes"</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
-</span><span id="line-1171">        <span class="s2">"uncovered_pages"</span><span class="p">:</span> <span class="n">m</span><span class="p">[</span><span class="s2">"uncovered_pages"</span><span class="p">],</span>
-</span><span id="line-1172">        <span class="s2">"parts"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'file'</span><span class="p">]</span><span class="si">}</span><span class="s2"> p.</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">]],</span>
-</span><span id="line-1173">    <span class="p">}</span></div>
+</span><span id="line-1109"><span class="k">def</span><span class="w"> </span><span class="nf">split_chapters</span><span class="p">(</span>
+</span><span id="line-1110">    <span class="n">pdf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-1111">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-1112">    <span class="n">out</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1113">    <span class="n">by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"chapters"</span><span class="p">,</span>
+</span><span id="line-1114">    <span class="n">level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="line-1115">    <span class="n">max_mb</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">DFLT_MAX_BYTES</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+</span><span id="line-1116">    <span class="n">outline_from</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1117">    <span class="n">chapters</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1118">    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-1119">    <span class="n">first_page</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="line-1120"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-1121"><span class="w">    </span><span class="sd">"""Split a book's PDF into one PDF per chapter, each under a size cap.</span>
+</span><span id="line-1122">
+</span><span id="line-1123"><span class="sd">    Writes ``&lt;NN&gt;-&lt;slug&gt;.pdf`` per chapter (a chapter over the cap becomes</span>
+</span><span id="line-1124"><span class="sd">    ``-partK`` files) and ``parts.json``, the map from chapters and pages to</span>
+</span><span id="line-1125"><span class="sd">    files. ``by="size"`` only cuts the whole book into parts under the cap.</span>
+</span><span id="line-1126"><span class="sd">    See :mod:`expertsmith.split`.</span>
+</span><span id="line-1127">
+</span><span id="line-1128"><span class="sd">    Args:</span>
+</span><span id="line-1129"><span class="sd">        out: Output folder (default: ``&lt;pdf stem&gt;-chapters`` beside the PDF).</span>
+</span><span id="line-1130"><span class="sd">        by: ``chapters`` (at the bookmarks) or ``size``.</span>
+</span><span id="line-1131"><span class="sd">        level: Outline depth of a chapter (0: the shallowest level with two</span>
+</span><span id="line-1132"><span class="sd">            or more bookmarks, skipping one that wraps the whole book).</span>
+</span><span id="line-1133"><span class="sd">        max_mb: Largest file, in MB (default 95, under GitHub's 100 MB limit).</span>
+</span><span id="line-1134"><span class="sd">        outline_from: A PDF with the same pages whose bookmarks to use, for an</span>
+</span><span id="line-1135"><span class="sd">            OCR copy that lost them.</span>
+</span><span id="line-1136"><span class="sd">        chapters: A chapter table (``chapters.jsonl``) whose rows give</span>
+</span><span id="line-1137"><span class="sd">            ``pages`` (the book's page labels, as anchors cite them): cut there</span>
+</span><span id="line-1138"><span class="sd">            instead of at bookmarks (for a PDF with none).</span>
+</span><span id="line-1139"><span class="sd">        source: The rows of ``chapters`` to use (their ``source`` id).</span>
+</span><span id="line-1140"><span class="sd">        first_page: The physical page where the pages of ``chapters`` start, for a</span>
+</span><span id="line-1141"><span class="sd">            PDF whose page numbers restart (several works in one file).</span>
+</span><span id="line-1142"><span class="sd">    """</span>
+</span><span id="line-1143">    <span class="n">src</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">pdf</span><span class="p">)</span>
+</span><span id="line-1144">    <span class="n">dest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="n">src</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">src</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">-chapters"</span><span class="p">)</span>
+</span><span id="line-1145">    <span class="n">ranges</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="p">[]</span>
+</span><span id="line-1146">    <span class="k">if</span> <span class="n">first_page</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">chapters</span><span class="p">:</span>
+</span><span id="line-1147">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-1148">            <span class="s2">"--first-page says where the pages of a chapter table start: give the table with "</span>
+</span><span id="line-1149">            <span class="s2">"--chapters."</span>
+</span><span id="line-1150">        <span class="p">)</span>
+</span><span id="line-1151">    <span class="k">if</span> <span class="n">chapters</span><span class="p">:</span>
+</span><span id="line-1152">        <span class="n">ranges</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">ranges_from_table</span><span class="p">(</span>
+</span><span id="line-1153">            <span class="n">read_jsonl</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">chapters</span><span class="p">)),</span>
+</span><span id="line-1154">            <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
+</span><span id="line-1155">            <span class="n">labels</span><span class="o">=</span><span class="n">_split</span><span class="o">.</span><span class="n">page_labels</span><span class="p">(</span><span class="n">src</span><span class="p">),</span>
+</span><span id="line-1156">            <span class="n">first_page</span><span class="o">=</span><span class="n">first_page</span><span class="p">,</span>
+</span><span id="line-1157">            <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
+</span><span id="line-1158">        <span class="p">)</span>
+</span><span id="line-1159">    <span class="n">m</span> <span class="o">=</span> <span class="n">_split</span><span class="o">.</span><span class="n">split_pdf</span><span class="p">(</span>
+</span><span id="line-1160">        <span class="n">src</span><span class="p">,</span>
+</span><span id="line-1161">        <span class="n">dest</span><span class="p">,</span>
+</span><span id="line-1162">        <span class="n">by</span><span class="o">=</span><span class="n">by</span><span class="p">,</span>
+</span><span id="line-1163">        <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
+</span><span id="line-1164">        <span class="n">max_bytes</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">max_mb</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">),</span>
+</span><span id="line-1165">        <span class="n">outline_from</span><span class="o">=</span><span class="n">outline_from</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-1166">        <span class="n">ranges</span><span class="o">=</span><span class="n">ranges</span><span class="p">,</span>
+</span><span id="line-1167">    <span class="p">)</span>
+</span><span id="line-1168">    <span class="k">return</span> <span class="p">{</span>
+</span><span id="line-1169">        <span class="o">**</span><span class="p">({</span><span class="s2">"notes"</span><span class="p">:</span> <span class="n">notes</span><span class="p">}</span> <span class="k">if</span> <span class="n">notes</span> <span class="k">else</span> <span class="p">{}),</span>
+</span><span id="line-1170">        <span class="s2">"out"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">dest</span><span class="p">),</span>
+</span><span id="line-1171">        <span class="s2">"files"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">]),</span>
+</span><span id="line-1172">        <span class="s2">"largest_mb"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"bytes"</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+</span><span id="line-1173">        <span class="s2">"uncovered_pages"</span><span class="p">:</span> <span class="n">m</span><span class="p">[</span><span class="s2">"uncovered_pages"</span><span class="p">],</span>
+</span><span id="line-1174">        <span class="s2">"parts"</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'file'</span><span class="p">]</span><span class="si">}</span><span class="s2"> p.</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">f</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">m</span><span class="p">[</span><span class="s2">"files"</span><span class="p">]],</span>
+</span><span id="line-1175">    <span class="p">}</span></div>
 
-</span><span id="line-1174">
-</span><span id="line-1175">
-</span><span id="line-1176"><span class="n">_dispatch_funcs</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-1177">    <span class="n">build</span><span class="p">,</span>
-</span><span id="line-1178">    <span class="n">add</span><span class="p">,</span>
-</span><span id="line-1179">    <span class="n">gather</span><span class="p">,</span>
-</span><span id="line-1180">    <span class="n">supplement</span><span class="p">,</span>
-</span><span id="line-1181">    <span class="n">plan</span><span class="p">,</span>
-</span><span id="line-1182">    <span class="n">brief</span><span class="p">,</span>
-</span><span id="line-1183">    <span class="n">deepen</span><span class="p">,</span>
-</span><span id="line-1184">    <span class="n">merge</span><span class="p">,</span>
-</span><span id="line-1185">    <span class="n">lint</span><span class="p">,</span>
-</span><span id="line-1186">    <span class="n">emit</span><span class="p">,</span>
-</span><span id="line-1187">    <span class="n">status</span><span class="p">,</span>
-</span><span id="line-1188">    <span class="n">rights</span><span class="p">,</span>
-</span><span id="line-1189">    <span class="n">consent</span><span class="p">,</span>
-</span><span id="line-1190">    <span class="n">check_release</span><span class="p">,</span>
-</span><span id="line-1191">    <span class="n">label_chapters</span><span class="p">,</span>
-</span><span id="line-1192">    <span class="n">partition</span><span class="p">,</span>
-</span><span id="line-1193">    <span class="n">name_experts</span><span class="p">,</span>
-</span><span id="line-1194">    <span class="n">check_partition</span><span class="p">,</span>
-</span><span id="line-1195">    <span class="n">roster</span><span class="p">,</span>
-</span><span id="line-1196">    <span class="n">write_questions</span><span class="p">,</span>
-</span><span id="line-1197">    <span class="n">route</span><span class="p">,</span>
-</span><span id="line-1198">    <span class="n">routing_report</span><span class="p">,</span>
-</span><span id="line-1199">    <span class="n">split_chapters</span><span class="p">,</span>
-</span><span id="line-1200">    <span class="o">*</span><span class="n">QUERY_VERBS</span><span class="p">,</span>
-</span><span id="line-1201">    <span class="n">serve</span><span class="p">,</span>
-</span><span id="line-1202">    <span class="n">install_skills</span><span class="p">,</span>
-</span><span id="line-1203"><span class="p">]</span>
+</span><span id="line-1176">
+</span><span id="line-1177">
+</span><span id="line-1178"><span class="n">_dispatch_funcs</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-1179">    <span class="n">build</span><span class="p">,</span>
+</span><span id="line-1180">    <span class="n">add</span><span class="p">,</span>
+</span><span id="line-1181">    <span class="n">gather</span><span class="p">,</span>
+</span><span id="line-1182">    <span class="n">supplement</span><span class="p">,</span>
+</span><span id="line-1183">    <span class="n">plan</span><span class="p">,</span>
+</span><span id="line-1184">    <span class="n">brief</span><span class="p">,</span>
+</span><span id="line-1185">    <span class="n">deepen</span><span class="p">,</span>
+</span><span id="line-1186">    <span class="n">merge</span><span class="p">,</span>
+</span><span id="line-1187">    <span class="n">lint</span><span class="p">,</span>
+</span><span id="line-1188">    <span class="n">emit</span><span class="p">,</span>
+</span><span id="line-1189">    <span class="n">status</span><span class="p">,</span>
+</span><span id="line-1190">    <span class="n">rights</span><span class="p">,</span>
+</span><span id="line-1191">    <span class="n">consent</span><span class="p">,</span>
+</span><span id="line-1192">    <span class="n">check_release</span><span class="p">,</span>
+</span><span id="line-1193">    <span class="n">label_chapters</span><span class="p">,</span>
+</span><span id="line-1194">    <span class="n">partition</span><span class="p">,</span>
+</span><span id="line-1195">    <span class="n">name_experts</span><span class="p">,</span>
+</span><span id="line-1196">    <span class="n">check_partition</span><span class="p">,</span>
+</span><span id="line-1197">    <span class="n">roster</span><span class="p">,</span>
+</span><span id="line-1198">    <span class="n">write_questions</span><span class="p">,</span>
+</span><span id="line-1199">    <span class="n">route</span><span class="p">,</span>
+</span><span id="line-1200">    <span class="n">routing_report</span><span class="p">,</span>
+</span><span id="line-1201">    <span class="n">split_chapters</span><span class="p">,</span>
+</span><span id="line-1202">    <span class="o">*</span><span class="n">QUERY_VERBS</span><span class="p">,</span>
+</span><span id="line-1203">    <span class="n">serve</span><span class="p">,</span>
+</span><span id="line-1204">    <span class="n">install_skills</span><span class="p">,</span>
+</span><span id="line-1205"><span class="p">]</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -1481,7 +1483,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+    <script src="../../_static/documentation_options.js?v=47de8214"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

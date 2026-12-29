@@ -132,8 +132,9 @@ An expert accepted since the last run gets its chapters and labels recorded in
 
 Whether the bundle may be published (see [`expertsmith.rights`](expertsmith.rights.html.md#expertsmith.rights)).
 
-Holds source text whose rights are not declared open, a file in `sources/` that no
-source names, a first-person voice
+Holds source text whose rights are not declared open (in the skill, or the agents’
+working text in `corpus/<source>/text/`, there even with `--no-text`), a file in
+`sources/` that no source names, a first-person voice
 without recorded consent, and a link among the supplements or in `sources/` that
 works only on this machine. Raises (the command line exits non-zero) when it holds.
 

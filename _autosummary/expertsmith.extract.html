@@ -257,7 +257,7 @@ manifest records its method as <code class="docutils literal notranslate"><span 
 <dd><p>Reference strings to resolve: bibliography entries, and identifiers cited anywhere.</p>
 <p>In a part titled like a bibliography, every entry is kept whole (a string to
 resolve against a catalogue, not to parse). Elsewhere only DOIs, arXiv ids
-and URLs are kept. Each record is <code class="docutils literal notranslate"><span class="pre">{'text',</span> <span class="pre">'doi',</span> <span class="pre">'arxiv',</span> <span class="pre">'url',</span> <span class="pre">'line'}</span></code>.</p>
+and URLs are kept, each with at most <code class="docutils literal notranslate"><span class="pre">MAX_QUOTE_WORDS</span></code> words of its line around it. Each record is <code class="docutils literal notranslate"><span class="pre">{'text',</span> <span class="pre">'doi',</span> <span class="pre">'arxiv',</span> <span class="pre">'url',</span> <span class="pre">'line'}</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">md</span> <span class="o">=</span> <span class="s1">'[1] A. Author. A paper. 2020. doi:10.1000/xyz123</span><span class="se">\n</span><span class="s1">[2] B. Writer. arXiv:2101.00001</span><span class="se">\n</span><span class="s1">'</span>
 </span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s1">'doi'</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s1">'arxiv'</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">(</span><span class="n">md</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'References'</span><span class="p">)]</span>
 </span><span id="line-3"><span class="go">[('10.1000/xyz123', ''), ('', '2101.00001')]</span>
@@ -292,7 +292,7 @@ and URLs are kept. Each record is <code class="docutils literal notranslate"><sp
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=e3a6060d"></script>
+<script src="../_static/documentation_options.js?v=47de8214"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

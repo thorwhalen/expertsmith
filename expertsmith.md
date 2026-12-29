@@ -1,4 +1,4 @@
-> built 2026-12-28 17:00 UTC from 2e425c4 (main) · expertsmith 0.0.2. Details: build_info.json
+> built 2026-12-29 08:27 UTC from 5397be7 (main) · expertsmith 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -111,7 +111,7 @@ A chapter over the cap becomes `-part1`, `-part2` files; `parts.json` maps chapt
 
 ## Rights
 
-A bundle carries the source’s text unless you build it with `--no-text`. Before you share one, run `expertsmith check-release book-expert`: it refuses a bundle that carries text whose rights are not declared open, and says how to proceed (`expertsmith rights book-expert <source> public-domain`, a rebuild with `--no-text`, or `--allow-text` to take responsibility). It also holds a bundle built with `--voice first` until you record the author’s consent (`expertsmith consent book-expert given`). Whether you may share a bundle built from someone else’s book is your call; expertsmith does not strip text silently.
+A bundle carries the source’s text unless you build it with `--no-text`. Before you share one, run `expertsmith check-release book-expert`: it refuses a bundle that carries text whose rights are not declared open, and says how to proceed (`expertsmith rights book-expert <source> public-domain`, a rebuild with `--no-text` shared as a copy without the agents’ working text in `corpus/*/text/`, or `--allow-text` to take responsibility). It also holds a bundle built with `--voice first` until you record the author’s consent (`expertsmith consent book-expert given`). Whether you may share a bundle built from someone else’s book is your call; expertsmith does not strip text silently.
 
 ## Design
 
@@ -481,6 +481,8 @@ A **bundle** is the agent `expertsmith` builds: one plain folder. Its machine la
 |----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`VERSION_KEY`](_autosummary/expertsmith.base.html.md#expertsmith.base.VERSION_KEY)         | The key of a manifest that holds its version, now and then.                                                                                                                   |
 | [`OLD_VERSION_KEY`](_autosummary/expertsmith.base.html.md#expertsmith.base.OLD_VERSION_KEY)     | The key of a manifest that holds its version, now and then.                                                                                                                   |
+| [`LINKS_FILE`](_autosummary/expertsmith.base.html.md#expertsmith.base.LINKS_FILE)          | What agents write at the top of `corpus/`, beside the sources' folders, and where merge files it.                                                                             |
+| [`MERGED_DIR`](_autosummary/expertsmith.base.html.md#expertsmith.base.MERGED_DIR)          | What agents write at the top of `corpus/`, beside the sources' folders, and where merge files it.                                                                             |
 | [`SCRIPTS_FILE`](_autosummary/expertsmith.base.html.md#expertsmith.base.SCRIPTS_FILE)        | Records of the tested scripts agents wrote for the source's formulas.                                                                                                         |
 | [`FORMULAS_FILE`](_autosummary/expertsmith.base.html.md#expertsmith.base.FORMULAS_FILE)       | Formulas extracted from the text (`extract/`), not to be confused with the scripts.                                                                                           |
 | [`ORIGINALS_DIR`](_autosummary/expertsmith.base.html.md#expertsmith.base.ORIGINALS_DIR)       | The files the corpus was read from, when they were gathered.                                                                                                                  |
@@ -533,6 +535,17 @@ Write the manifest atomically, keys in a stable order; one under the old name go
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### working_text()
+
+By folder of `corpus/`, the files of running text it holds (in `text/` or a copy of it, `text*`).
+
+Every folder of `corpus/` counts, also one whose source the manifest no longer has.
+A link there counts as a file and is not followed: what it points at is not known.
+What lies in `corpus/` itself, files and links, is under the key `""`.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### expertsmith.base.CLAUDE_SKILLS_DIR *= '.claude/skills'*
 
 Where Claude Code looks for the skills of the folder it is opened in.
@@ -546,6 +559,14 @@ A problem the user can fix; the message says how.
 ### expertsmith.base.FORMULAS_FILE *= 'formulas.jsonl'*
 
 Formulas extracted from the text (`extract/`), not to be confused with the scripts.
+
+### expertsmith.base.LINKS_FILE *= 'links.jsonl'*
+
+What agents write at the top of `corpus/`, beside the sources’ folders, and where merge files it.
+
+### expertsmith.base.MERGED_DIR *= 'merged'*
+
+What agents write at the top of `corpus/`, beside the sources’ folders, and where merge files it.
 
 ### expertsmith.base.OLD_MANIFEST_FILE *= 'conjure.json'*
 
@@ -1014,7 +1035,7 @@ Reference strings to resolve: bibliography entries, and identifiers cited anywhe
 
 In a part titled like a bibliography, every entry is kept whole (a string to
 resolve against a catalogue, not to parse). Elsewhere only DOIs, arXiv ids
-and URLs are kept. Each record is `{'text', 'doi', 'arxiv', 'url', 'line'}`.
+and URLs are kept, each with at most `MAX_QUOTE_WORDS` words of its line around it. Each record is `{'text', 'doi', 'arxiv', 'url', 'line'}`.
 
 ```pycon
 >>> md = '[1] A. Author. A paper. 2020. doi:10.1000/xyz123\n[2] B. Writer. arXiv:2101.00001\n'
@@ -2448,8 +2469,9 @@ An expert accepted since the last run gets its chapters and labels recorded in
 
 Whether the bundle may be published (see [`expertsmith.rights`](_autosummary/expertsmith.rights.html.md#expertsmith.rights)).
 
-Holds source text whose rights are not declared open, a file in `sources/` that no
-source names, a first-person voice
+Holds source text whose rights are not declared open (in the skill, or the agents’
+working text in `corpus/<source>/text/`, there even with `--no-text`), a file in
+`sources/` that no source names, a first-person voice
 without recorded consent, and a link among the supplements or in `sources/` that
 works only on this machine. Raises (the command line exits non-zero) when it holds.
 
@@ -2781,16 +2803,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 17:00 UTC** from commit 2e425c4 on branch main, for **expertsmith 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-29 08:27 UTC** from commit 5397be7 on branch main, for **expertsmith 0.0.3** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.3) is behind the latest release on PyPI (0.0.4): `pip install expertsmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 2e425c4eb00d80d7e6707f276182244936c6ef1e  |
+| Commit              | 5397be72cc0e39a89a27564cdca271ddddbe0183  |
 | Branch              | main                                      |
 | Tags at this commit | none                                      |
 | Working tree        | clean                                     |
@@ -2801,9 +2825,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52342314849                                                                   |
+| Run          | 52481409378                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2e425c4eb00d80d7e6707f276182244936c6ef1e (in the history of the built commit) |
+| Event commit | 5397be72cc0e39a89a27564cdca271ddddbe0183 (in the history of the built commit) |
 
 ## Tools
 
@@ -2828,13 +2852,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.4, newer than the documented version (0.0.3).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 2e425c4eb00d80d7e6707f276182244936c6ef1e
+git checkout 5397be72cc0e39a89a27564cdca271ddddbe0183
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

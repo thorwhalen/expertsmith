@@ -101,7 +101,7 @@ Reference strings to resolve: bibliography entries, and identifiers cited anywhe
 
 In a part titled like a bibliography, every entry is kept whole (a string to
 resolve against a catalogue, not to parse). Elsewhere only DOIs, arXiv ids
-and URLs are kept. Each record is `{'text', 'doi', 'arxiv', 'url', 'line'}`.
+and URLs are kept, each with at most `MAX_QUOTE_WORDS` words of its line around it. Each record is `{'text', 'doi', 'arxiv', 'url', 'line'}`.
 
 ```pycon
 >>> md = '[1] A. Author. A paper. 2020. doi:10.1000/xyz123\n[2] B. Writer. arXiv:2101.00001\n'

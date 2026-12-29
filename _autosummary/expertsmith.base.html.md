@@ -32,6 +32,8 @@ A **bundle** is the agent `expertsmith` builds: one plain folder. Its machine la
 |----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`VERSION_KEY`](#expertsmith.base.VERSION_KEY)         | The key of a manifest that holds its version, now and then.                                                                                                                   |
 | [`OLD_VERSION_KEY`](#expertsmith.base.OLD_VERSION_KEY)     | The key of a manifest that holds its version, now and then.                                                                                                                   |
+| [`LINKS_FILE`](#expertsmith.base.LINKS_FILE)          | What agents write at the top of `corpus/`, beside the sources' folders, and where merge files it.                                                                             |
+| [`MERGED_DIR`](#expertsmith.base.MERGED_DIR)          | What agents write at the top of `corpus/`, beside the sources' folders, and where merge files it.                                                                             |
 | [`SCRIPTS_FILE`](#expertsmith.base.SCRIPTS_FILE)        | Records of the tested scripts agents wrote for the source's formulas.                                                                                                         |
 | [`FORMULAS_FILE`](#expertsmith.base.FORMULAS_FILE)       | Formulas extracted from the text (`extract/`), not to be confused with the scripts.                                                                                           |
 | [`ORIGINALS_DIR`](#expertsmith.base.ORIGINALS_DIR)       | The files the corpus was read from, when they were gathered.                                                                                                                  |
@@ -84,6 +86,17 @@ Write the manifest atomically, keys in a stable order; one under the old name go
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### working_text()
+
+By folder of `corpus/`, the files of running text it holds (in `text/` or a copy of it, `text*`).
+
+Every folder of `corpus/` counts, also one whose source the manifest no longer has.
+A link there counts as a file and is not followed: what it points at is not known.
+What lies in `corpus/` itself, files and links, is under the key `""`.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### expertsmith.base.CLAUDE_SKILLS_DIR *= '.claude/skills'*
 
 Where Claude Code looks for the skills of the folder it is opened in.
@@ -97,6 +110,14 @@ A problem the user can fix; the message says how.
 ### expertsmith.base.FORMULAS_FILE *= 'formulas.jsonl'*
 
 Formulas extracted from the text (`extract/`), not to be confused with the scripts.
+
+### expertsmith.base.LINKS_FILE *= 'links.jsonl'*
+
+What agents write at the top of `corpus/`, beside the sources’ folders, and where merge files it.
+
+### expertsmith.base.MERGED_DIR *= 'merged'*
+
+What agents write at the top of `corpus/`, beside the sources’ folders, and where merge files it.
 
 ### expertsmith.base.OLD_MANIFEST_FILE *= 'conjure.json'*
 
