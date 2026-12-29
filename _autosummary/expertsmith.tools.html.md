@@ -64,6 +64,10 @@ The query verbs over a bundle, made from [`expertsmith.runtime.VERBS`](expertsmi
 
 Add a source (a book, an article, a folder of them) to an existing bundle, then emit.
 
+Of a folder, each file is a source of its own: `title` and `source_id` then begin
+each one’s title and id, an id the bundle has already gets a number, and a file that no
+reader takes is passed over and named in `skipped`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 

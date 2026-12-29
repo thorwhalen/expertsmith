@@ -4,6 +4,12 @@ expertsmith.ingest
 .. automodule:: expertsmith.ingest
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      NOT_TEXT
+   
    .. rubric:: Functions
 
    .. autosummary::
@@ -12,4 +18,6 @@ expertsmith.ingest
       expand_sources
       locator
       part_record
+      sources_to_read
+      takes
    

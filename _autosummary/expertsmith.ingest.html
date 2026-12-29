@@ -151,6 +151,14 @@ headings;</p></li>
 <p>To keep formulas from a PDF, pass a reader that reads math (a structured source,
 Docling with formula enrichment, or a vision model on flagged pages): see the
 ingestion research in <code class="docutils literal notranslate"><span class="pre">docs/research/</span></code>.</p>
+<p class="rubric">Module Attributes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.ingest.NOT_TEXT" title="expertsmith.ingest.NOT_TEXT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOT_TEXT</span></code></a></p></td>
+<td><p>pictures, archives, sound and video.</p></td>
+</tr>
+</tbody>
+</table>
 <p class="rubric">Functions</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -166,8 +174,24 @@ ingestion research in <code class="docutils literal notranslate"><span class="pr
 <tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.ingest.part_record" title="expertsmith.ingest.part_record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">part_record</span></code></a>(section)</p></td>
 <td><p>The manifest's record of one part (everything but its text).</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.ingest.sources_to_read" title="expertsmith.ingest.sources_to_read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sources_to_read</span></code></a>(sources, *[, reader])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(files,</span> <span class="pre">passed,</span> <span class="pre">of_folders)</span></code>: <a class="reference internal" href="#expertsmith.ingest.expand_sources" title="expertsmith.ingest.expand_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">expand_sources()</span></code></a>, less what no reader takes in a folder.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.ingest.takes" title="expertsmith.ingest.takes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">takes</span></code></a>(path)</p></td>
+<td><p>Whether <a class="reference internal" href="#expertsmith.ingest.dflt_reader" title="expertsmith.ingest.dflt_reader"><code class="xref py py-func docutils literal notranslate"><span class="pre">dflt_reader()</span></code></a> reads a file of this kind: any but <a class="reference internal" href="#expertsmith.ingest.NOT_TEXT" title="expertsmith.ingest.NOT_TEXT"><code class="xref py py-data docutils literal notranslate"><span class="pre">NOT_TEXT</span></code></a>, by its ending.</p></td>
+</tr>
 </tbody>
 </table>
+<dl class="py data">
+<dt class="sig sig-object py" id="expertsmith.ingest.NOT_TEXT">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.ingest.</span></span><span class="sig-name descname"><span class="pre">NOT_TEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'7z',</span> <span class="pre">'aac',</span> <span class="pre">'avi',</span> <span class="pre">'avif',</span> <span class="pre">'bmp',</span> <span class="pre">'bz2',</span> <span class="pre">'flac',</span> <span class="pre">'gif',</span> <span class="pre">'gz',</span> <span class="pre">'heic',</span> <span class="pre">'heif',</span> <span class="pre">'ico',</span> <span class="pre">'jpeg',</span> <span class="pre">'jpg',</span> <span class="pre">'m4a',</span> <span class="pre">'mkv',</span> <span class="pre">'mov',</span> <span class="pre">'mp3',</span> <span class="pre">'mp4',</span> <span class="pre">'ogg',</span> <span class="pre">'png',</span> <span class="pre">'psd',</span> <span class="pre">'rar',</span> <span class="pre">'raw',</span> <span class="pre">'svg',</span> <span class="pre">'tar',</span> <span class="pre">'tgz',</span> <span class="pre">'tif',</span> <span class="pre">'tiff',</span> <span class="pre">'wav',</span> <span class="pre">'webm',</span> <span class="pre">'webp',</span> <span class="pre">'xz',</span> <span class="pre">'zip'})</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.ingest.NOT_TEXT" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.ingest.NOT_TEXT'">¶</a></dt>
+<dd><p>pictures, archives, sound and video.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Kinds of file that hold no text to read</p>
+</dd>
+</dl>
+</dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="expertsmith.ingest.dflt_reader">
 <span class="sig-prename descclassname"><span class="pre">expertsmith.ingest.</span></span><span class="sig-name descname"><span class="pre">dflt_reader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/ingest.html#dflt_reader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.ingest.dflt_reader" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.ingest.dflt_reader'">¶</a></dt>
@@ -220,14 +244,45 @@ ingestion research in <code class="docutils literal notranslate"><span class="pr
 </dd>
 </dl>
 </dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="expertsmith.ingest.sources_to_read">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.ingest.</span></span><span class="sig-name descname"><span class="pre">sources_to_read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">reader</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/ingest.html#sources_to_read"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.ingest.sources_to_read" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.ingest.sources_to_read'">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(files,</span> <span class="pre">passed,</span> <span class="pre">of_folders)</span></code>: <a class="reference internal" href="#expertsmith.ingest.expand_sources" title="expertsmith.ingest.expand_sources"><code class="xref py py-func docutils literal notranslate"><span class="pre">expand_sources()</span></code></a>, less what no reader takes in a folder.</p>
+<p><code class="docutils literal notranslate"><span class="pre">passed</span></code> names each file of a folder that the default reader does not read (<code class="docutils literal notranslate"><span class="pre">file</span></code>,
+<code class="docutils literal notranslate"><span class="pre">why</span></code>); a file named on its own is always tried. <code class="docutils literal notranslate"><span class="pre">of_folders</span></code> are the files that came
+from a folder: one of them that cannot be read is passed over, where a file named on its
+own is an error. With another <code class="docutils literal notranslate"><span class="pre">reader</span></code>, it decides what it takes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="expertsmith.ingest.takes">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.ingest.</span></span><span class="sig-name descname"><span class="pre">takes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/ingest.html#takes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.ingest.takes" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.ingest.takes'">¶</a></dt>
+<dd><p>Whether <a class="reference internal" href="#expertsmith.ingest.dflt_reader" title="expertsmith.ingest.dflt_reader"><code class="xref py py-func docutils literal notranslate"><span class="pre">dflt_reader()</span></code></a> reads a file of this kind: any but <a class="reference internal" href="#expertsmith.ingest.NOT_TEXT" title="expertsmith.ingest.NOT_TEXT"><code class="xref py py-data docutils literal notranslate"><span class="pre">NOT_TEXT</span></code></a>, by its ending.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">takes</span><span class="p">(</span><span class="s1">'notes.md'</span><span class="p">),</span> <span class="n">takes</span><span class="p">(</span><span class="s1">'paper.PDF'</span><span class="p">),</span> <span class="n">takes</span><span class="p">(</span><span class="s1">'notes.tex'</span><span class="p">),</span> <span class="n">takes</span><span class="p">(</span><span class="s1">'README'</span><span class="p">),</span> <span class="n">takes</span><span class="p">(</span><span class="s1">'cover.JPG'</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">(True, True, True, True, False)</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
 </section>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
+<li><a :data-current="activeSection === '#expertsmith.ingest.NOT_TEXT'" class="reference internal" href="#expertsmith.ingest.NOT_TEXT"><code class="docutils literal notranslate"><span class="pre">NOT_TEXT</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.ingest.dflt_reader'" class="reference internal" href="#expertsmith.ingest.dflt_reader"><code class="docutils literal notranslate"><span class="pre">dflt_reader()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.ingest.expand_sources'" class="reference internal" href="#expertsmith.ingest.expand_sources"><code class="docutils literal notranslate"><span class="pre">expand_sources()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.ingest.locator'" class="reference internal" href="#expertsmith.ingest.locator"><code class="docutils literal notranslate"><span class="pre">locator()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.ingest.part_record'" class="reference internal" href="#expertsmith.ingest.part_record"><code class="docutils literal notranslate"><span class="pre">part_record()</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.ingest.sources_to_read'" class="reference internal" href="#expertsmith.ingest.sources_to_read"><code class="docutils literal notranslate"><span class="pre">sources_to_read()</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.ingest.takes'" class="reference internal" href="#expertsmith.ingest.takes"><code class="docutils literal notranslate"><span class="pre">takes()</span></code></a></li>
 </ul>
 </div>
 </aside>

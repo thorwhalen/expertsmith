@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-29 08:39 UTC** from commit <a href="https://github.com/thorwhalen/expertsmith/commit/e09b8f2d44cabf278ad407693a709be05ed35a01"><code>e09b8f2</code></a> on branch <code>main</code>, for **expertsmith 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 08:47 UTC** from commit <a href="https://github.com/thorwhalen/expertsmith/commit/30ff9b12009c0d71b1c1c7d46796be9cdecac97f"><code>30ff9b1</code></a> on branch <code>main</code>, for **expertsmith 0.0.6** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install expertsmith` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/expertsmith/commit/e09b8f2d44cabf278ad407693a709be05ed35a01"><code>e09b8f2d44cabf278ad407693a709be05ed35a01</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/expertsmith/commit/30ff9b12009c0d71b1c1c7d46796be9cdecac97f"><code>30ff9b12009c0d71b1c1c7d46796be9cdecac97f</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.0.6</code> |
+| Tags at this commit | none |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/expertsmith</code> |
 
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/expertsmith</code> |
-| Run | <a href="https://github.com/thorwhalen/expertsmith/actions/runs/52483215090">52483215090</a> |
+| Run | <a href="https://github.com/thorwhalen/expertsmith/actions/runs/52484540920">52484540920</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>239fd1280ebb681639580d45e3968fc1892cb0ce</code> (in the history of the built commit) |
+| Event commit | <code>30ff9b12009c0d71b1c1c7d46796be9cdecac97f</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/expertsmith/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/expertsmith/0.0.7/">0.0.7</a>, newer than the documented version (0.0.6).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout e09b8f2d44cabf278ad407693a709be05ed35a01
+git checkout 30ff9b12009c0d71b1c1c7d46796be9cdecac97f
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

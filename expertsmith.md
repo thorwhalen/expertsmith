@@ -1,4 +1,4 @@
-> built 2026-12-29 08:39 UTC from e09b8f2 (main) · expertsmith 0.0.6. Details: build_info.json
+> built 2026-12-29 08:47 UTC from 30ff9b1 (main) · expertsmith 0.0.6. Details: build_info.json
 
 # index.html.md
 
@@ -44,7 +44,7 @@ expertsmith build ./papers/ --out topic-expert --title "Topic X"     # one sourc
 expertsmith add topic-expert later-article.pdf --year 2021
 ```
 
-Each source keeps its own anchors (`[paper-a §0003]`), and positions are linked across sources (`disagrees-with`), never merged.
+Each source keeps its own anchors (`[paper-a §0003]`), and positions are linked across sources (`disagrees-with`), never merged. Of a folder, a file that no reader takes (an image, a file with no ending) or that cannot be read is passed over and named in the result’s `skipped`; two titles alike in their first 40 letters get ids `-2`, `-3`; a file whose id the bundle has already is passed over, so adding the folder again adds only what is new; `add` with `--title` or `--source-id` on a folder starts each file’s title and id with them.
 
 An agent also needs what came after its sources, or beside them. `expertsmith supplement` lists a report, a dataset or a folder of papers in the bundle’s `AGENTS.md`, with when to read it; it stays out of the corpus and is cited apart from the authors. Keep it inside the bundle’s folder if you will share the bundle:
 
@@ -712,9 +712,31 @@ has text to anchor to.
 |--------------------------------------------------------------------------------------------------|----------------------------------------------------------|
 | [`new_manifest`](_autosummary/expertsmith.corpus.html.md#expertsmith.corpus.new_manifest)(\*, title, slug[, author, ...])    | An empty manifest.                                       |
 
-### expertsmith.corpus.add_source(bundle, manifest, path, `*`, source_id=None, title='', authors='', year='', edition='', identifier='', rights='unknown', reader=None)
+### Exceptions
+
+| [`Taken`](_autosummary/expertsmith.corpus.html.md#expertsmith.corpus.Taken)      | A source id that the bundle has already.   |
+|-------------------------------------------------------------|--------------------------------------------|
+| [`Unreadable`](_autosummary/expertsmith.corpus.html.md#expertsmith.corpus.Unreadable) | A source file that its reader cannot read. |
+
+### *exception* expertsmith.corpus.Taken
+
+Bases: [`ExpertsmithError`](_autosummary/expertsmith.base.html.md#expertsmith.base.ExpertsmithError)
+
+A source id that the bundle has already.
+
+### *exception* expertsmith.corpus.Unreadable
+
+Bases: [`ExpertsmithError`](_autosummary/expertsmith.base.html.md#expertsmith.base.ExpertsmithError)
+
+A source file that its reader cannot read.
+
+### expertsmith.corpus.add_source(bundle, manifest, path, `*`, source_id=None, title='', authors='', year='', edition='', identifier='', rights='unknown', reader=None, numbered=())
 
 Read `path` into `bundle` as a source; returns its id. Mutates `manifest`.
+
+[`Unreadable`](_autosummary/expertsmith.corpus.html.md#expertsmith.corpus.Unreadable) when the reader cannot read it; nothing is written then. An id among
+`numbered` (those of sources added with it, from one folder) is followed by a number
+(`-2`, `-3`, …); one of a source the bundle had before is refused.
 
 Writes `corpus/<id>/text/<key>.md` per part, `map.md` and `map.json`,
 `extract/{formulas,blocks,references}.jsonl` and the lead `gists.md`.
@@ -1095,13 +1117,27 @@ To keep formulas from a PDF, pass a reader that reads math (a structured source,
 Docling with formula enrichment, or a vision model on flagged pages): see the
 ingestion research in `docs/research/`.
 
+### Module Attributes
+
+| [`NOT_TEXT`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.NOT_TEXT)   | pictures, archives, sound and video.   |
+|-------------------------------------------------------------|----------------------------------------|
+
 ### Functions
 
-| [`dflt_reader`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.dflt_reader)(path, \*[, max_level])   | The parts of the source at `path`, as `dn.Section` records.                  |
-|---------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`expand_sources`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.expand_sources)(sources)              | The files a list of paths names: a folder stands for its readable files.     |
-| [`locator`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.locator)(part)                        | What follows the section number in an anchor: `p.12-14`, `l.3-9` or nothing. |
-| [`part_record`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.part_record)(section)                 | The manifest's record of one part (everything but its text).                 |
+| [`dflt_reader`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.dflt_reader)(path, \*[, max_level])     | The parts of the source at `path`, as `dn.Section` records.                                                                                                                         |
+|-----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`expand_sources`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.expand_sources)(sources)                | The files a list of paths names: a folder stands for its readable files.                                                                                                            |
+| [`locator`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.locator)(part)                          | What follows the section number in an anchor: `p.12-14`, `l.3-9` or nothing.                                                                                                        |
+| [`part_record`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.part_record)(section)                   | The manifest's record of one part (everything but its text).                                                                                                                        |
+| [`sources_to_read`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.sources_to_read)(sources, \*[, reader]) | `(files, passed, of_folders)`: [`expand_sources()`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.expand_sources), less what no reader takes in a folder.                                            |
+| [`takes`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.takes)(path)                            | Whether [`dflt_reader()`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.dflt_reader) reads a file of this kind: any but [`NOT_TEXT`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.NOT_TEXT), by its ending. |
+
+### expertsmith.ingest.NOT_TEXT *= frozenset({'7z', 'aac', 'avi', 'avif', 'bmp', 'bz2', 'flac', 'gif', 'gz', 'heic', 'heif', 'ico', 'jpeg', 'jpg', 'm4a', 'mkv', 'mov', 'mp3', 'mp4', 'ogg', 'png', 'psd', 'rar', 'raw', 'svg', 'tar', 'tgz', 'tif', 'tiff', 'wav', 'webm', 'webp', 'xz', 'zip'})*
+
+pictures, archives, sound and video.
+
+* **Type:**
+  Kinds of file that hold no text to read
 
 ### expertsmith.ingest.dflt_reader(path, `*`, max_level=3)
 
@@ -1145,6 +1181,30 @@ The manifest’s record of one part (everything but its text).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.ingest.sources_to_read(sources, `*`, reader=None)
+
+`(files, passed, of_folders)`: [`expand_sources()`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.expand_sources), less what no reader takes in a folder.
+
+`passed` names each file of a folder that the default reader does not read (`file`,
+`why`); a file named on its own is always tried. `of_folders` are the files that came
+from a folder: one of them that cannot be read is passed over, where a file named on its
+own is an error. With another `reader`, it decides what it takes.
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
+
+### expertsmith.ingest.takes(path)
+
+Whether [`dflt_reader()`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.dflt_reader) reads a file of this kind: any but [`NOT_TEXT`](_autosummary/expertsmith.ingest.html.md#expertsmith.ingest.NOT_TEXT), by its ending.
+
+```pycon
+>>> takes('notes.md'), takes('paper.PDF'), takes('notes.tex'), takes('README'), takes('cover.JPG')
+(True, True, True, True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 
 # _autosummary/expertsmith.lint.html.md
@@ -2427,6 +2487,10 @@ The query verbs over a bundle, made from [`expertsmith.runtime.VERBS`](_autosumm
 
 Add a source (a book, an article, a folder of them) to an existing bundle, then emit.
 
+Of a folder, each file is a source of its own: `title` and `source_id` then begin
+each one’s title and id, an id the bundle has already gets a number, and a file that no
+reader takes is passed over and named in `skipped`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -2829,18 +2893,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 08:39 UTC** from commit e09b8f2 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-29 08:47 UTC** from commit 30ff9b1 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install expertsmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | e09b8f2d44cabf278ad407693a709be05ed35a01  |
+| Commit              | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f  |
 | Branch              | main                                      |
-| Tags at this commit | 0.0.6                                     |
+| Tags at this commit | none                                      |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -2849,9 +2915,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52483215090                                                                   |
+| Run          | 52484540920                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 239fd1280ebb681639580d45e3968fc1892cb0ce (in the history of the built commit) |
+| Event commit | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f (in the history of the built commit) |
 
 ## Tools
 
@@ -2876,13 +2942,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.6, the same as the documented version.
+Latest release: 0.0.7, newer than the documented version (0.0.6).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout e09b8f2d44cabf278ad407693a709be05ed35a01
+git checkout 30ff9b12009c0d71b1c1c7d46796be9cdecac97f
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

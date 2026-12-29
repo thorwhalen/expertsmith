@@ -11,3 +11,10 @@ expertsmith.corpus
       add_source
       new_manifest
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      Taken
+      Unreadable
+   
