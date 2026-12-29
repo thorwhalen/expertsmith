@@ -82,17 +82,21 @@ def _non_empty(sections: list, path: Path) -> list:
     return kept
 
 
+#: Kinds of file that hold no text to read: pictures, archives, sound and video.
+NOT_TEXT = frozenset(
+    "jpg jpeg png gif webp tif tiff bmp heic heif avif ico svg psd raw "
+    "zip gz tgz bz2 xz 7z rar tar "
+    "mp3 wav flac ogg m4a aac mp4 mov avi mkv webm".split()
+)
+
+
 def takes(path) -> bool:
-    """Whether :func:`dflt_reader` reads a file of this kind (by its ending).
+    """Whether :func:`dflt_reader` reads a file of this kind: any but :data:`NOT_TEXT`, by its ending.
 
-    >>> takes('notes.md'), takes('paper.PDF'), takes('cover.jpg')
-    (True, True, False)
+    >>> takes('notes.md'), takes('paper.PDF'), takes('notes.tex'), takes('README'), takes('cover.JPG')
+    (True, True, True, True, False)
     """
-    from dn.src import HTML_ALIASES, dflt_converters
-
-    suffix = Path(path).suffix.lower()
-    known = {*dflt_converters, *HTML_ALIASES, "pdf", "epub"} - {"jpg", "jpeg", "png", "gif", "webp"}
-    return suffix in MARKDOWN_SUFFIXES or suffix.lstrip(".") in known
+    return Path(path).suffix.lower().lstrip(".") not in NOT_TEXT
 
 
 def sources_to_read(sources, *, reader: Callable | None = None) -> tuple:
@@ -106,11 +110,10 @@ def sources_to_read(sources, *, reader: Callable | None = None) -> tuple:
     files, passed, of_folders = [], [], set()
     for item in [sources] if isinstance(sources, (str, Path)) else sources:
         path = Path(item).expanduser()
-        inside = expand_sources(path)
         if not path.is_dir():
-            files += inside
+            files += expand_sources(path)
             continue
-        for f in inside:
+        for f in sorted(p for p in path.iterdir() if p.is_file() and not p.name.startswith(".")):
             if reader is None and not takes(f):
                 passed.append({"file": f.name, "why": f"no reader takes {f.suffix or 'files without an ending'}"})
             else:

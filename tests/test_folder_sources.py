@@ -28,8 +28,32 @@ def test_a_file_no_reader_takes_is_passed_over_and_named(tmp_path):
     done = build(str(papers), out=str(tmp_path / "b"))
     assert len(done["sources"]) == 2
     assert [s["file"] for s in done["skipped"]] == ["cover.jpg"]
-    added = add(str(tmp_path / "b"), str(papers))  # (again: the two articles are there)
-    assert [s["file"] for s in added["skipped"]] == ["cover.jpg"]
+    with pytest.raises(ExpertsmithError, match="cover.jpg.*one.md.*of that id already"):
+        add(str(tmp_path / "b"), str(papers))  # again: nothing new, nothing doubled
+
+
+def test_a_folder_added_again_doubles_nothing(tmp_path):
+    out = tmp_path / "b"
+    build(str(_papers(tmp_path / "first", "start")), out=str(out))
+    papers = _papers(tmp_path / "papers", "one", "two")
+    assert add(str(out), str(papers))["added"] == ["one", "two"]
+    _papers(papers, "three")
+    again = add(str(out), str(papers))
+    assert again["added"] == ["three"] and len(again["skipped"]) == 2
+
+
+@pytest.mark.parametrize("name", ["notes.tex", "data.csv", "README"])
+def test_text_of_any_kind_is_still_read(tmp_path, name):
+    (tmp_path / name).write_text("# Notes\n\nSome words on rye.\n", encoding="utf-8")
+    assert build(str(tmp_path / name), out=str(tmp_path / "b"))["sources"]
+
+
+def test_an_empty_folder_beside_a_file_is_no_trouble(tmp_path):
+    (tmp_path / "empty").mkdir()
+    one = _papers(tmp_path / "papers", "one") / "one.md"
+    from expertsmith.ingest import sources_to_read
+
+    assert sources_to_read([tmp_path / "empty", one])[0] == [one]
 
 
 def test_titles_alike_in_their_first_letters_get_ids_of_their_own(tmp_path):

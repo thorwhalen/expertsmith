@@ -39,7 +39,7 @@ from expertsmith.assemble import expert_sources
 from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR
 from expertsmith.base import Bundle, ExpertsmithError, read_jsonl, slugify
 from expertsmith.base import log_event
-from expertsmith.corpus import Unreadable, add_source, new_manifest
+from expertsmith.corpus import Taken, Unreadable, add_source, new_manifest
 from expertsmith.ingest import sources_to_read
 from expertsmith.lint import lint as _lint
 from expertsmith.merge import merge as _merge
@@ -176,7 +176,7 @@ def build(
         "identifier": identifier,
         "rights": rights,
     }
-    built, passed, of_folders = {}, [], set()
+    built, passed, of_folders, new = {}, [], set(), set()
     if plan:
         if source_id or source_title:
             raise ExpertsmithError(
@@ -243,6 +243,7 @@ def build(
             item,
             of_folders=of_folders,
             passed=passed,
+            new=new,
             title=item["title"],
             source_id=item["source_id"],
             authors=item["author"],
@@ -303,6 +304,7 @@ def add(
     manifest = b.load()
     reader = resolve(reader)
     files, passed, of_folders = sources_to_read(source, reader=reader)
+    new: set = set()
     added = [
         sid
         for f in files
@@ -313,6 +315,7 @@ def add(
                 {"path": f},
                 of_folders=of_folders,
                 passed=passed,
+                new=new,
                 **_named(f, files, title=title, source_id=source_id),
                 authors=author,
                 year=year,
@@ -345,18 +348,36 @@ def _named(path: Path, files: list, *, title: str = "", source_id: str = "") -> 
     }
 
 
-def _added(bundle, manifest, item, *, of_folders, passed, source_id="", **kw):
-    """Add one file; ``None`` when it came from a folder and cannot be read (it is noted in ``passed``)."""
-    of_folder = item["path"] in of_folders
+def _added(bundle, manifest, item, *, of_folders, passed, new, source_id="", **kw):
+    """Add one file; ``None`` when it came from a folder and is passed over (noted in ``passed``).
+
+    A file of a folder is passed over when it cannot be read, or when its id is that of a
+    source the bundle had before (the folder added again); ``new`` collects the ids added,
+    which another file of the folder may number past.
+    """
+    path = item["path"]
+    of_folder = path in of_folders
     try:
-        return add_source(
-            bundle, manifest, item["path"], source_id=source_id or None, numbered=of_folder, **kw
+        sid = add_source(
+            bundle,
+            manifest,
+            path,
+            source_id=source_id or None,
+            numbered=new if of_folder else (),
+            **kw,
         )
     except Unreadable as e:
         if not of_folder:
             raise
-        passed.append({"file": item["path"].name, "why": str(e).split(": ", 1)[-1]})
+        passed.append({"file": path.name, "why": str(e).split(": ", 1)[-1]})
         return None
+    except Taken:
+        if not of_folder:
+            raise
+        passed.append({"file": path.name, "why": "the bundle has a source of that id already"})
+        return None
+    new.add(sid)
+    return sid
 
 
 def _said(passed: list) -> str:
