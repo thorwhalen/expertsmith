@@ -67,8 +67,9 @@ def check_release(
 
     ``files`` are what its ``sources/`` holds: the files the sources were read from.
     ``unnamed`` are those of them that no source names, so whose rights nothing says.
-    ``texts`` are, by source, the files of running text that its ``corpus/`` holds: the
-    agents' working text, there even in a bundle built without text.
+    ``texts`` are, by folder of ``corpus/``, the files of running text it holds
+    (:meth:`expertsmith.base.Bundle.working_text`): the agents' working text, there even in a
+    bundle built without text. A folder that no source of the manifest names counts as closed.
     """
     problems = []
     if not allow_text:
@@ -88,16 +89,17 @@ def check_release(
                 "says what their rights are. Before publishing: move them out of the bundle, or "
                 "pass `--allow-text` to take responsibility."
             )
+        sources = manifest["sources"]
         working = {
-            sid: texts[sid]
-            for sid, src in manifest["sources"].items()
-            if src.get("rights", "unknown") not in OPEN_RIGHTS and texts.get(sid)
+            sid: f
+            for sid, f in texts.items()
+            if f and (sid not in sources or sources[sid].get("rights", "unknown") not in OPEN_RIGHTS)
         }
         if working and not manifest.get("include_text", True):
             problems.append(
                 "Built without text, the bundle still holds the agents' working text of "
-                + ", ".join(f"{sid} (`corpus/{sid}/text/`, {len(f)} file(s))" for sid, f in working.items())
-                + ". Before publishing: publish a copy without `corpus/*/text/`, or declare each "
+                + ", ".join(f"{sid} (`corpus/{sid}/`, {len(f)} file(s): {few(f)})" for sid, f in working.items())
+                + ". Before publishing: publish a copy without them (`corpus/*/text/`), or declare each "
                 f"source's rights ({', '.join(OPEN_RIGHTS)}) with `expertsmith rights`, or pass "
                 "`--allow-text` to take responsibility."
             )

@@ -36,7 +36,7 @@ from expertsmith import routing as _routing
 from expertsmith import split as _split
 from expertsmith import runtime
 from expertsmith.assemble import expert_sources
-from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR, TEXT_DIR
+from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR
 from expertsmith.base import Bundle, ExpertsmithError, read_jsonl, slugify
 from expertsmith.base import log_event
 from expertsmith.corpus import add_source, new_manifest
@@ -703,18 +703,13 @@ def _release(
         [p.relative_to(b.root).as_posix() for p in some]
         for some in _originals.carried(b.root, manifest)
     )
-    texts = {
-        sid: sorted(str(p) for p in (b.source_dir(sid) / TEXT_DIR).rglob("*") if p.is_file())
-        for sid in manifest["sources"]
-        if (b.source_dir(sid) / TEXT_DIR).is_dir()
-    }
     report = _rights.check_release(
         manifest,
         allow_text=allow_text,
         allow_first_person=allow_first_person,
         files=files,
         unnamed=unnamed,
-        texts=texts,
+        texts=b.working_text(),
     )
     inside = _rights.carried_supplements(manifest)
     # A link may have come after its folder was listed.

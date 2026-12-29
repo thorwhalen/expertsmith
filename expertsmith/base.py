@@ -32,6 +32,7 @@ import datetime as dt
 
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -149,6 +150,29 @@ class Bundle:
 
     def text_path(self, source: str, key: str) -> Path:
         return self.source_dir(source) / TEXT_DIR / f"{key}.md"
+
+    def working_text(self) -> dict:
+        """By folder of ``corpus/``, the files of running text it holds (in ``text/`` or a copy of it, ``text*``).
+
+        Every folder of ``corpus/`` counts, also one whose source the manifest no longer has.
+        A link there counts as a file and is not followed: what it points at is not known.
+        """
+        found = {}
+        for source in sorted((self.root / CORPUS_DIR).glob("*")):
+            if not source.is_dir() or source.is_symlink():
+                continue
+            files = []
+            for folder in sorted(source.glob(f"{TEXT_DIR}*")):
+                if folder.is_symlink() or folder.is_file():
+                    files.append(folder.name)
+                    continue
+                for path, dirs, names in os.walk(folder):  # links to folders are listed, not followed
+                    here = Path(path)
+                    files += [(here / n).relative_to(source).as_posix() for n in names]
+                    files += [(here / d).relative_to(source).as_posix() for d in dirs if (here / d).is_symlink()]
+            if files:
+                found[source.name] = sorted(files)
+        return found
 
     def skill_dir(self, slug: str) -> Path:
         return self.root / SKILLS_DIR / slug

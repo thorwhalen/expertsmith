@@ -207,7 +207,7 @@ def test_no_text_bundle_carries_no_text_and_may_be_released(tmp_path):
     )
     assert "safe choice" not in part.read_text(encoding="utf-8")
     # The agents' working text is still in corpus/: held until it is out of the copy published.
-    with pytest.raises(ExpertsmithError, match=r"corpus/convex-notes/text/"):
+    with pytest.raises(ExpertsmithError, match=r"corpus/convex-notes/`, 5 file\(s\): text/"):
         check_release(str(out))
     shutil.rmtree(out / "corpus" / "convex-notes" / "text")
     assert check_release(str(out))["ok"]
@@ -345,3 +345,42 @@ def test_exam_boundary_items_need_no_anchors(bundle):
     )
     problems = [p for p in lint(bundle)["problems"] if p.startswith("exam")]
     assert problems == ["exam item 2: answer has no anchors"]
+
+
+def test_agents_md_of_a_no_text_bundle_says_to_leave_the_working_text_out(tmp_path):
+    out = tmp_path / "b"
+    build(str(BOOK), out=str(out), title="Convex Notes", no_text=True)
+    agents = (out / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Before this bundle is made public" in agents and "corpus/convex-notes/" in agents
+
+
+@pytest.mark.parametrize("where", ["old-source/text/01.md", "convex-notes/text.bak/01.md", "convex-notes/text/sub"])
+def test_working_text_anywhere_in_the_corpus_holds_the_release(tmp_path, where):
+    out = tmp_path / "b"
+    build(str(BOOK), out=str(out), title="Convex Notes", no_text=True)
+    shutil.rmtree(out / "corpus" / "convex-notes" / "text")
+    assert check_release(str(out))["ok"]
+    path = out / "corpus" / where
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if where.endswith("sub"):
+        elsewhere = tmp_path / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "01.md").write_text("the whole chapter", encoding="utf-8")
+        path.symlink_to(elsewhere, target_is_directory=True)
+    else:
+        path.write_text("the whole chapter", encoding="utf-8")
+    with pytest.raises(ExpertsmithError, match="working text"):
+        check_release(str(out))
+
+
+def test_a_citation_in_running_prose_keeps_a_few_words_around_it():
+    from expertsmith.anchors import MAX_QUOTE_WORDS
+    from expertsmith.extract import references
+
+    prose = " ".join(f"w{n}" for n in range(200)) + " see https://example.org/x " + " ".join(f"v{n}" for n in range(200))
+    (ref,) = references(prose, title="Chapter 2")
+    assert ref["url"] == "https://example.org/x" and "https://example.org/x" in ref["text"]
+    assert len(ref["text"].split()) <= MAX_QUOTE_WORDS
+    entry = "[1] " + " ".join(f"a{n}" for n in range(60)) + " doi:10.1000/xyz"
+    (whole,) = references(entry, title="References")
+    assert len(whole["text"].split()) > MAX_QUOTE_WORDS  # a bibliography entry stays whole
