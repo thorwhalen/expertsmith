@@ -33,6 +33,8 @@ from expertsmith.anchors import (
     render_gists,
 )
 from expertsmith.base import (
+    LINKS_FILE,
+    MERGED_DIR,
     AUTHOR_FILE,
     CORPUS_DIR,
     EXAM_DIR,
@@ -66,8 +68,6 @@ FACET_OF_LAYER = {
     "glossary": "glossary",
     "formulas": "formulas",
 }
-LINKS_FILE = "links.jsonl"
-MERGED_DIR = "merged"
 
 
 def _archive(path, folder) -> None:

@@ -47,6 +47,8 @@ OLD_MANIFEST_FILE = "conjure.json"
 VERSION_KEY, OLD_VERSION_KEY = "expertsmith", "conjure"
 CORPUS_DIR = "corpus"
 TEXT_DIR = "text"
+#: What agents write at the top of ``corpus/``, beside the sources' folders, and where merge files it.
+LINKS_FILE, MERGED_DIR = "links.jsonl", "merged"
 EXTRACT_DIR = "extract"
 PARTS_DIR = "parts"
 NOTES_DIR = "notes"
@@ -160,6 +162,8 @@ class Bundle:
         """
         found = {}
         for source in sorted((self.root / CORPUS_DIR).glob("*")):
+            if source.name.startswith(".") or source.name == LINKS_FILE:  # a system's, or the agents' own
+                continue
             if source.is_symlink() or not source.is_dir():  # a copy may follow the link, or carry the file
                 found.setdefault("", []).append(source.name)
                 continue

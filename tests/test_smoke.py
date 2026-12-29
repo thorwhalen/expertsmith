@@ -401,3 +401,12 @@ def test_a_citation_in_running_prose_keeps_a_few_words_around_it():
     assert len(whole["text"].split()) > MAX_QUOTE_WORDS  # a bibliography entry stays whole
     (doi,) = references("as shown in doi:10.1000/abc " + prose, title="Chapter 3")[:1]
     assert "doi:10.1000/abc" in doi["text"]
+
+
+def test_what_belongs_at_the_top_of_the_corpus_holds_nothing(tmp_path):
+    out = tmp_path / "b"
+    build(str(BOOK), out=str(out), title="Convex Notes")
+    rights(str(out), "convex-notes", "public-domain")
+    (out / "corpus" / "links.jsonl").write_text("", encoding="utf-8")
+    (out / "corpus" / ".DS_Store").write_bytes(b"x")
+    assert check_release(str(out))["ok"]
