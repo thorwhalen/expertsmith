@@ -183,6 +183,8 @@ def test_a_copy_that_followed_the_link_stays_and_holds_the_release(made, tmp_pat
     with pytest.raises(ExpertsmithError, match=f"{LINK} is a folder and not a link"):
         tools.check_release(str(copy))
     (copy / LINK).rename(tmp_path / "out")
+    for working in copy.glob("corpus/*/text"):  # as the copy that is published
+        shutil.rmtree(working)
     assert "notes" not in emit(str(copy)) and tools.check_release(str(copy))["ok"]
 
 

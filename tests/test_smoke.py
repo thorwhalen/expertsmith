@@ -1,6 +1,7 @@
 """The one-command test: build an agent from a small book, then use it."""
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -205,6 +206,18 @@ def test_no_text_bundle_carries_no_text_and_may_be_released(tmp_path):
         (out / "skills" / "convex-notes" / "references" / "parts").glob("*gradient*")
     )
     assert "safe choice" not in part.read_text(encoding="utf-8")
+    # The agents' working text is still in corpus/: held until it is out of the copy published.
+    with pytest.raises(ExpertsmithError, match=r"corpus/convex-notes/text/"):
+        check_release(str(out))
+    shutil.rmtree(out / "corpus" / "convex-notes" / "text")
+    assert check_release(str(out))["ok"]
+
+
+def test_the_working_text_of_an_open_source_or_with_allow_text_is_no_hold(tmp_path):
+    out = tmp_path / "b"
+    build(str(BOOK), out=str(out), title="Convex Notes", no_text=True)
+    assert check_release(str(out), allow_text=True)["ok"]
+    rights(str(out), "convex-notes", "public-domain")
     assert check_release(str(out))["ok"]
 
 
@@ -228,6 +241,7 @@ def test_first_person_needs_one_author_and_consent_to_release(tmp_path):
     with pytest.raises(ExpertsmithError, match="voice=first"):
         check_release(out)
     consent(out, "given")
+    shutil.rmtree(Path(out) / "corpus" / "sample-book" / "text")  # as the copy that is published
     assert check_release(out)["ok"]
     assert "simulation" in (tmp_path / "b" / "NOTICE.md").read_text(encoding="utf-8")
 

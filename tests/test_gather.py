@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -360,6 +361,7 @@ def test_a_release_holds_the_files_as_it_holds_the_text(shelf, books, links):  #
         tools.check_release(str(out), allow_text=True)
     # no text, and links that someone made into files by hand
     bare, m = _build(shelf, "bare", no_text=True)
+    _without_working_text(bare)  # as the copy that is published
     assert tools.check_release(str(bare))["ok"]
     _gather(bare, books, "link")
     with pytest.raises(ExpertsmithError, match="4 of the sources' files are links"):
@@ -374,6 +376,7 @@ def test_a_release_holds_the_files_as_it_holds_the_text(shelf, books, links):  #
 
 def test_what_a_system_hides_in_the_folder_holds_no_release(shelf):  # noqa: F811
     out, _ = _build(shelf, no_text=True)
+    _without_working_text(out)
     (out / "sources").mkdir()
     (out / "sources" / ".DS_Store").write_bytes(b"x")
     assert tools.check_release(str(out))["ok"]
@@ -493,6 +496,7 @@ def test_a_copy_made_without_the_files_does_not_speak_of_them(shelf, books, tmp_
 
 def test_status_says_what_a_release_would(shelf, books, links):  # noqa: F811
     out, _ = _build(shelf, no_text=True)
+    _without_working_text(out)
     assert tools.status(str(out))["release"]["ok"]
     _gather(out, books, "link")
     report = tools.status(str(out))["release"]
@@ -609,3 +613,9 @@ def test_a_file_of_the_bundle_that_cannot_be_read_is_named(shelf, books, monkeyp
     monkeypatch.setattr(originals, "sha256_file", refused)
     with pytest.raises(ExpertsmithError, match="sources.* cannot be read"):
         _gather(out, books, "copy")
+
+
+def _without_working_text(root):
+    """A bundle as it is published: the agents' working text left out."""
+    for folder in Path(root).glob("corpus/*/text"):
+        shutil.rmtree(folder)

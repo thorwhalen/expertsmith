@@ -798,7 +798,7 @@ def release_section(manifest: dict) -> str:
         "`expertsmith check-release` holds it. First make a copy of it, and in the copy remove "
         "every copyrighted file: the source files themselves (PDFs, ebooks, `sources/`), the extracted text (`corpus/*/text/`, the skill's "
         "`references/parts/`, `assets/index.sqlite`, and their copy in `.claude/skills/` if that is a folder and not a link) and any long extracts; or rebuild with "
-        "`--no-text`. Then run `expertsmith check-release` again. Making it public is the owner's "
+        "`--no-text` and still leave `corpus/*/text/` out of the copy. Then run `expertsmith check-release` again. Making it public is the owner's "
         "decision, never an agent's.",
         "",
     ]

@@ -36,7 +36,7 @@ from expertsmith import routing as _routing
 from expertsmith import split as _split
 from expertsmith import runtime
 from expertsmith.assemble import expert_sources
-from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR
+from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR, TEXT_DIR
 from expertsmith.base import Bundle, ExpertsmithError, read_jsonl, slugify
 from expertsmith.base import log_event
 from expertsmith.corpus import add_source, new_manifest
@@ -680,8 +680,9 @@ def check_release(
 ) -> dict:
     """Whether the bundle may be published (see :mod:`expertsmith.rights`).
 
-    Holds source text whose rights are not declared open, a file in ``sources/`` that no
-    source names, a first-person voice
+    Holds source text whose rights are not declared open (in the skill, or the agents'
+    working text in ``corpus/<source>/text/``, there even with ``--no-text``), a file in
+    ``sources/`` that no source names, a first-person voice
     without recorded consent, and a link among the supplements or in ``sources/`` that
     works only on this machine. Raises (the command line exits non-zero) when it holds.
     """
@@ -702,12 +703,18 @@ def _release(
         [p.relative_to(b.root).as_posix() for p in some]
         for some in _originals.carried(b.root, manifest)
     )
+    texts = {
+        sid: sorted(str(p) for p in (b.source_dir(sid) / TEXT_DIR).rglob("*") if p.is_file())
+        for sid in manifest["sources"]
+        if (b.source_dir(sid) / TEXT_DIR).is_dir()
+    }
     report = _rights.check_release(
         manifest,
         allow_text=allow_text,
         allow_first_person=allow_first_person,
         files=files,
         unnamed=unnamed,
+        texts=texts,
     )
     inside = _rights.carried_supplements(manifest)
     # A link may have come after its folder was listed.
