@@ -191,7 +191,9 @@ def references(markdown: str, *, title: str = "") -> list:
         in_prose = start is None or line_no <= start
         out.append(
             {
-                "text": _around(text, doi or arxiv or url) if in_prose else " ".join(text.split())[:600],
+                "text": _around(text, doi or arxiv or url)
+                if in_prose
+                else " ".join(text.split())[:600],
                 "doi": doi.group(0) if doi else "",
                 "arxiv": arxiv["id"] if arxiv else "",
                 "url": url.group(0) if url and not doi else "",

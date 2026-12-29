@@ -162,9 +162,13 @@ class Bundle:
         """
         found = {}
         for source in sorted((self.root / CORPUS_DIR).glob("*")):
-            if source.name.startswith(".") or source.name == LINKS_FILE:  # a system's, or the agents' own
+            if (
+                source.name.startswith(".") or source.name == LINKS_FILE
+            ):  # a system's, or the agents' own
                 continue
-            if source.is_symlink() or not source.is_dir():  # a copy may follow the link, or carry the file
+            if (
+                source.is_symlink() or not source.is_dir()
+            ):  # a copy may follow the link, or carry the file
                 found.setdefault("", []).append(source.name)
                 continue
             files = []
@@ -172,10 +176,16 @@ class Bundle:
                 if folder.is_symlink() or folder.is_file():
                     files.append(folder.name)
                     continue
-                for path, dirs, names in os.walk(folder):  # links to folders are listed, not followed
+                for path, dirs, names in os.walk(
+                    folder
+                ):  # links to folders are listed, not followed
                     here = Path(path)
                     files += [(here / n).relative_to(source).as_posix() for n in names]
-                    files += [(here / d).relative_to(source).as_posix() for d in dirs if (here / d).is_symlink()]
+                    files += [
+                        (here / d).relative_to(source).as_posix()
+                        for d in dirs
+                        if (here / d).is_symlink()
+                    ]
             if files:
                 found[source.name] = sorted(files)
         return found

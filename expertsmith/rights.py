@@ -94,18 +94,26 @@ def check_release(
         if nobodys:
             problems.append(
                 "`corpus/` holds what no source of the manifest names, so nothing says its rights: "
-                + ", ".join(f"`corpus/{sid + '/' if sid else ''}` ({few(f)})" for sid, f in nobodys.items())
+                + ", ".join(
+                    f"`corpus/{sid + '/' if sid else ''}` ({few(f)})"
+                    for sid, f in nobodys.items()
+                )
                 + ". Before publishing: move it out of the bundle, or pass `--allow-text` to take responsibility."
             )
         working = {
             sid: f
             for sid, f in texts.items()
-            if f and sid in sources and sources[sid].get("rights", "unknown") not in OPEN_RIGHTS
+            if f
+            and sid in sources
+            and sources[sid].get("rights", "unknown") not in OPEN_RIGHTS
         }
         if working and not manifest.get("include_text", True):
             problems.append(
                 "Built without text, the bundle still holds the agents' working text of "
-                + ", ".join(f"{sid} (`corpus/{sid}/`, {len(f)} file(s): {few(f)})" for sid, f in working.items())
+                + ", ".join(
+                    f"{sid} (`corpus/{sid}/`, {len(f)} file(s): {few(f)})"
+                    for sid, f in working.items()
+                )
                 + ". Before publishing: publish a copy without them (`corpus/*/text/`), or declare each "
                 f"source's rights ({', '.join(OPEN_RIGHTS)}) with `expertsmith rights`, or pass "
                 "`--allow-text` to take responsibility."
