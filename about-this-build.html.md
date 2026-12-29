@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-29 08:30 UTC** from commit 667be7d on branch main, for **expertsmith 0.0.5** (from pyproject.toml).
+This documentation was built on **2026-12-29 08:39 UTC** from commit e09b8f2 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 667be7dd73377ed0137b670a2c9e917380b13dcc  |
+| Commit              | e09b8f2d44cabf278ad407693a709be05ed35a01  |
 | Branch              | main                                      |
-| Tags at this commit | 0.0.5                                     |
+| Tags at this commit | 0.0.6                                     |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52481885588                                                                   |
+| Run          | 52483215090                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 11baea4acc6631da5f0c038288034946f90e446f (in the history of the built commit) |
+| Event commit | 239fd1280ebb681639580d45e3968fc1892cb0ce (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.5, the same as the documented version.
+Latest release: 0.0.6, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 667be7dd73377ed0137b670a2c9e917380b13dcc
+git checkout e09b8f2d44cabf278ad407693a709be05ed35a01
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

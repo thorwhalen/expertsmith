@@ -193,7 +193,10 @@ the model tier and effort it needs. Who runs it is the caller’s choice
 <tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.depth.target" title="expertsmith.depth.target"><code class="xref py py-obj docutils literal notranslate"><span class="pre">target</span></code></a>([depth, facets])</p></td>
 <td><p>The desired state for a preset, with facets added (<code class="docutils literal notranslate"><span class="pre">+x</span></code>), removed (<code class="docutils literal notranslate"><span class="pre">-x</span></code>) or replaced.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.depth.text_tokens" title="expertsmith.depth.text_tokens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_tokens</span></code></a>(text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.depth.task_level" title="expertsmith.depth.task_level"><code class="xref py py-obj docutils literal notranslate"><span class="pre">task_level</span></code></a>(facet, wanted, *[, core])</p></td>
+<td><p>The level a task of <code class="docutils literal notranslate"><span class="pre">facet</span></code> runs at for <code class="docutils literal notranslate"><span class="pre">wanted</span></code> (a chapter's: <code class="docutils literal notranslate"><span class="pre">core</span></code> or not); 0 when it does not run.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.depth.text_tokens" title="expertsmith.depth.text_tokens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_tokens</span></code></a>(text)</p></td>
 <td><p>Tokens of a part's text, for chapter sizing.</p></td>
 </tr>
 </tbody>
@@ -315,9 +318,33 @@ file path), <code class="docutils literal notranslate"><span class="pre">tokens<
 </span><span id="line-5"><span class="go">['extract', 'positions']</span>
 </span></code></pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">raised</span></code> names the facets asked for that the preset’s levels leave out, with the level
+they run at instead (their least):</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">target</span><span class="p">(</span><span class="s1">'light'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'+positions'</span><span class="p">])[</span><span class="s1">'raised'</span><span class="p">]</span>
+</span><span id="line-2"><span class="go">{'positions': 2}</span>
+</span></code></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="expertsmith.depth.task_level">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.depth.</span></span><span class="sig-name descname"><span class="pre">task_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">facet</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wanted</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">core</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/depth.html#task_level"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.depth.task_level" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.depth.task_level'">¶</a></dt>
+<dd><p>The level a task of <code class="docutils literal notranslate"><span class="pre">facet</span></code> runs at for <code class="docutils literal notranslate"><span class="pre">wanted</span></code> (a chapter’s: <code class="docutils literal notranslate"><span class="pre">core</span></code> or not); 0 when it does not run.</p>
+<p>The one rule for planning a task and for recording what it did.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">wanted</span> <span class="o">=</span> <span class="n">target</span><span class="p">(</span><span class="s1">'deep'</span><span class="p">)</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">task_level</span><span class="p">(</span><span class="s1">'topics'</span><span class="p">,</span> <span class="n">wanted</span><span class="p">),</span> <span class="n">task_level</span><span class="p">(</span><span class="s1">'literature'</span><span class="p">,</span> <span class="n">wanted</span><span class="p">),</span> <span class="n">task_level</span><span class="p">(</span><span class="s1">'synopses'</span><span class="p">,</span> <span class="n">wanted</span><span class="p">)</span>
+</span><span id="line-3"><span class="go">(4, 3, 3)</span>
+</span><span id="line-4"><span class="gp">&gt;&gt;&gt; </span><span class="n">task_level</span><span class="p">(</span><span class="s1">'topics'</span><span class="p">,</span> <span class="n">target</span><span class="p">(</span><span class="s1">'medium-deep'</span><span class="p">)),</span> <span class="n">task_level</span><span class="p">(</span><span class="s1">'topics'</span><span class="p">,</span> <span class="n">target</span><span class="p">(</span><span class="s1">'medium-deep'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'+topics'</span><span class="p">]))</span>
+</span><span id="line-5"><span class="go">(0, 4)</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -347,6 +374,7 @@ file path), <code class="docutils literal notranslate"><span class="pre">tokens<
 <li><a :data-current="activeSection === '#expertsmith.depth.inputs_sha'" class="reference internal" href="#expertsmith.depth.inputs_sha"><code class="docutils literal notranslate"><span class="pre">inputs_sha()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.depth.plan'" class="reference internal" href="#expertsmith.depth.plan"><code class="docutils literal notranslate"><span class="pre">plan()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.depth.target'" class="reference internal" href="#expertsmith.depth.target"><code class="docutils literal notranslate"><span class="pre">target()</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.depth.task_level'" class="reference internal" href="#expertsmith.depth.task_level"><code class="docutils literal notranslate"><span class="pre">task_level()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.depth.text_tokens'" class="reference internal" href="#expertsmith.depth.text_tokens"><code class="docutils literal notranslate"><span class="pre">text_tokens()</span></code></a></li>
 </ul>
 </div>
@@ -361,7 +389,7 @@ file path), <code class="docutils literal notranslate"><span class="pre">tokens<
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=282f96c0"></script>
+<script src="../_static/documentation_options.js?v=1fd71caa"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

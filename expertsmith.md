@@ -1,4 +1,4 @@
-> built 2026-12-29 08:30 UTC from 667be7d (main) · expertsmith 0.0.5. Details: build_info.json
+> built 2026-12-29 08:39 UTC from e09b8f2 (main) · expertsmith 0.0.6. Details: build_info.json
 
 # index.html.md
 
@@ -772,6 +772,7 @@ the model tier and effort it needs. Who runs it is the caller’s choice
 | [`inputs_sha`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.inputs_sha)(manifest, source, first, last)    | A hash of the texts of parts `first..last` of `source`: what a chapter task read.                                               |
 | [`plan`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.plan)(manifest, wanted, \*, instructions_dir) | The tasks that take `manifest` to the `wanted` state (see [`target()`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.target)), in order. |
 | [`target`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.target)([depth, facets])                      | The desired state for a preset, with facets added (`+x`), removed (`-x`) or replaced.                                           |
+| [`task_level`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.task_level)(facet, wanted, \*[, core])        | The level a task of `facet` runs at for `wanted` (a chapter's: `core` or not); 0 when it does not run.                          |
 | [`text_tokens`](_autosummary/expertsmith.depth.html.md#expertsmith.depth.text_tokens)(text)                            | Tokens of a part's text, for chapter sizing.                                                                                    |
 
 ### Classes
@@ -866,8 +867,33 @@ The desired state for a preset, with facets added (`+x`), removed (`-x`) or repl
 ['extract', 'positions']
 ```
 
+`raised` names the facets asked for that the preset’s levels leave out, with the level
+they run at instead (their least):
+
+```pycon
+>>> target('light', ['+positions'])['raised']
+{'positions': 2}
+```
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.depth.task_level(facet, wanted, `*`, core=False)
+
+The level a task of `facet` runs at for `wanted` (a chapter’s: `core` or not); 0 when it does not run.
+
+The one rule for planning a task and for recording what it did.
+
+```pycon
+>>> wanted = target('deep')
+>>> task_level('topics', wanted), task_level('literature', wanted), task_level('synopses', wanted)
+(4, 3, 3)
+>>> task_level('topics', target('medium-deep')), task_level('topics', target('medium-deep', ['+topics']))
+(0, 4)
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
 ### expertsmith.depth.text_tokens(text)
 
@@ -2803,7 +2829,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 08:30 UTC** from commit 667be7d on branch main, for **expertsmith 0.0.5** (from pyproject.toml).
+This documentation was built on **2026-12-29 08:39 UTC** from commit e09b8f2 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -2812,9 +2838,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 667be7dd73377ed0137b670a2c9e917380b13dcc  |
+| Commit              | e09b8f2d44cabf278ad407693a709be05ed35a01  |
 | Branch              | main                                      |
-| Tags at this commit | 0.0.5                                     |
+| Tags at this commit | 0.0.6                                     |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -2823,9 +2849,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52481885588                                                                   |
+| Run          | 52483215090                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 11baea4acc6631da5f0c038288034946f90e446f (in the history of the built commit) |
+| Event commit | 239fd1280ebb681639580d45e3968fc1892cb0ce (in the history of the built commit) |
 
 ## Tools
 
@@ -2850,13 +2876,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.5, the same as the documented version.
+Latest release: 0.0.6, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 667be7dd73377ed0137b670a2c9e917380b13dcc
+git checkout e09b8f2d44cabf278ad407693a709be05ed35a01
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

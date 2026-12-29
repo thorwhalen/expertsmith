@@ -24,6 +24,7 @@ expertsmith.depth
       inputs_sha
       plan
       target
+      task_level
       text_tokens
    
    .. rubric:: Classes

@@ -38,6 +38,7 @@ the model tier and effort it needs. Who runs it is the caller’s choice
 | [`inputs_sha`](#expertsmith.depth.inputs_sha)(manifest, source, first, last)    | A hash of the texts of parts `first..last` of `source`: what a chapter task read.                                               |
 | [`plan`](#expertsmith.depth.plan)(manifest, wanted, \*, instructions_dir) | The tasks that take `manifest` to the `wanted` state (see [`target()`](#expertsmith.depth.target)), in order. |
 | [`target`](#expertsmith.depth.target)([depth, facets])                      | The desired state for a preset, with facets added (`+x`), removed (`-x`) or replaced.                                           |
+| [`task_level`](#expertsmith.depth.task_level)(facet, wanted, \*[, core])        | The level a task of `facet` runs at for `wanted` (a chapter's: `core` or not); 0 when it does not run.                          |
 | [`text_tokens`](#expertsmith.depth.text_tokens)(text)                            | Tokens of a part's text, for chapter sizing.                                                                                    |
 
 ### Classes
@@ -132,8 +133,33 @@ The desired state for a preset, with facets added (`+x`), removed (`-x`) or repl
 ['extract', 'positions']
 ```
 
+`raised` names the facets asked for that the preset’s levels leave out, with the level
+they run at instead (their least):
+
+```pycon
+>>> target('light', ['+positions'])['raised']
+{'positions': 2}
+```
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.depth.task_level(facet, wanted, `*`, core=False)
+
+The level a task of `facet` runs at for `wanted` (a chapter’s: `core` or not); 0 when it does not run.
+
+The one rule for planning a task and for recording what it did.
+
+```pycon
+>>> wanted = target('deep')
+>>> task_level('topics', wanted), task_level('literature', wanted), task_level('synopses', wanted)
+(4, 3, 3)
+>>> task_level('topics', target('medium-deep')), task_level('topics', target('medium-deep', ['+topics']))
+(0, 4)
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
 ### expertsmith.depth.text_tokens(text)
 
