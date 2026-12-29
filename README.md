@@ -107,7 +107,7 @@ A chapter over the cap becomes `-part1`, `-part2` files; `parts.json` maps chapt
 
 ## Rights
 
-A bundle carries the source's text unless you build it with `--no-text`. Before you share one, run `expertsmith check-release book-expert`: it refuses a bundle that carries text whose rights are not declared open, and says how to proceed (`expertsmith rights book-expert <source> public-domain`, a rebuild with `--no-text`, or `--allow-text` to take responsibility). It also holds a bundle built with `--voice first` until you record the author's consent (`expertsmith consent book-expert given`). Whether you may share a bundle built from someone else's book is your call; expertsmith does not strip text silently.
+A bundle carries the source's text unless you build it with `--no-text`. Before you share one, run `expertsmith check-release book-expert`: it refuses a bundle that carries text whose rights are not declared open, and says how to proceed (`expertsmith rights book-expert <source> public-domain`, a rebuild with `--no-text` shared as a copy without the agents' working text in `corpus/*/text/`, or `--allow-text` to take responsibility). It also holds a bundle built with `--voice first` until you record the author's consent (`expertsmith consent book-expert given`). Whether you may share a bundle built from someone else's book is your call; expertsmith does not strip text silently.
 
 ## Design
 

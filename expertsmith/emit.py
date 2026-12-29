@@ -739,7 +739,7 @@ def write_agents_md(bundle: Bundle, manifest: dict) -> Path:
         body
         + originals_section(manifest)
         + supplements_section(manifest)
-        + release_section(manifest),
+        + release_section(manifest, texts=bundle.working_text()),
     )
 
 
@@ -780,14 +780,14 @@ def supplements_section(manifest: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def release_section(manifest: dict) -> str:
+def release_section(manifest: dict, *, texts: Optional[dict] = None) -> str:
     """The "before publishing" rules of ``AGENTS.md``, when the bundle may not be published as is.
 
     A bundle carrying text whose rights are not declared open (or an agent
     speaking as the author without consent) gets a section every agent reads
     before making the bundle, or a repository holding it, public. Empty otherwise.
     """
-    held = rights.check_release(manifest)
+    held = rights.check_release(manifest, texts=texts or {})
     if held["ok"]:
         return ""
     lines = [
@@ -798,7 +798,7 @@ def release_section(manifest: dict) -> str:
         "`expertsmith check-release` holds it. First make a copy of it, and in the copy remove "
         "every copyrighted file: the source files themselves (PDFs, ebooks, `sources/`), the extracted text (`corpus/*/text/`, the skill's "
         "`references/parts/`, `assets/index.sqlite`, and their copy in `.claude/skills/` if that is a folder and not a link) and any long extracts; or rebuild with "
-        "`--no-text`. Then run `expertsmith check-release` again. Making it public is the owner's "
+        "`--no-text` and still leave `corpus/*/text/` out of the copy. Then run `expertsmith check-release` again. Making it public is the owner's "
         "decision, never an agent's.",
         "",
     ]

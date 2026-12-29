@@ -78,4 +78,4 @@ Claude Code opened in the bundle finds the skill by itself, through the link `.c
 
 ## Before publishing a bundle
 
-`expertsmith check-release <bundle>` refuses a bundle that carries source text whose rights are not declared open. Declare them (`expertsmith rights <bundle> <source> public-domain`), rebuild with `--no-text`, or pass `--allow-text` to take responsibility. Publishing is the user's decision; never publish a bundle yourself.
+`expertsmith check-release <bundle>` refuses a bundle that carries source text whose rights are not declared open. Declare them (`expertsmith rights <bundle> <source> public-domain`), rebuild with `--no-text` and publish a copy without the working text in `corpus/*/text/` (it holds even then), or pass `--allow-text` to take responsibility. Publishing is the user's decision; never publish a bundle yourself.

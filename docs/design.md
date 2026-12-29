@@ -54,7 +54,7 @@ Surfaces: the command line (`cw` over `expertsmith.tools`), the shipped `experts
 
 ## Rights
 
-A bundle carries the source's extracted text by default, because answers are better when the agent reads the text. `expertsmith check-release` refuses a bundle that carries text whose rights are not declared open (public domain, CC0, CC BY, CC BY-SA, own work), and names the three ways out: declare the rights, rebuild with `--no-text`, or pass `--allow-text` and take responsibility. It never strips text silently. It also holds a bundle whose agent speaks as the author (`voice=first`) until the author's consent, or their death, is recorded (`expertsmith consent`). `NOTICE.md` lists every source with its rights, the attribution, licence link and note of changes that Creative Commons sources require, and the voice.
+A bundle carries the source's extracted text by default, because answers are better when the agent reads the text. `expertsmith check-release` refuses a bundle that carries text whose rights are not declared open (public domain, CC0, CC BY, CC BY-SA, own work), and names the three ways out: declare the rights, rebuild with `--no-text` and publish a copy without the agents' working text (`corpus/*/text/`, which it holds too), or pass `--allow-text` and take responsibility. It never strips text silently. It also holds a bundle whose agent speaks as the author (`voice=first`) until the author's consent, or their death, is recorded (`expertsmith consent`). `NOTICE.md` lists every source with its rights, the attribution, licence link and note of changes that Creative Commons sources require, and the voice.
 
 ## Open questions
 

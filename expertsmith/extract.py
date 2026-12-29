@@ -163,7 +163,7 @@ def references(markdown: str, *, title: str = "") -> list:
 
     In a part titled like a bibliography, every entry is kept whole (a string to
     resolve against a catalogue, not to parse). Elsewhere only DOIs, arXiv ids
-    and URLs are kept. Each record is ``{'text', 'doi', 'arxiv', 'url', 'line'}``.
+    and URLs are kept, each with at most ``MAX_QUOTE_WORDS`` words of its line around it. Each record is ``{'text', 'doi', 'arxiv', 'url', 'line'}``.
 
     >>> md = '[1] A. Author. A paper. 2020. doi:10.1000/xyz123\\n[2] B. Writer. arXiv:2101.00001\\n'
     >>> [(r['doi'], r['arxiv']) for r in references(md, title='References')]
@@ -188,9 +188,10 @@ def references(markdown: str, *, title: str = "") -> list:
     out = []
     for line_no, text in entries:
         doi, arxiv, url = DOI.search(text), ARXIV.search(text), URL.search(text)
+        in_prose = start is None or line_no <= start
         out.append(
             {
-                "text": " ".join(text.split())[:600],
+                "text": _around(text, doi or arxiv or url) if in_prose else " ".join(text.split())[:600],
                 "doi": doi.group(0) if doi else "",
                 "arxiv": arxiv["id"] if arxiv else "",
                 "url": url.group(0) if url and not doi else "",
@@ -198,6 +199,19 @@ def references(markdown: str, *, title: str = "") -> list:
             }
         )
     return out
+
+
+def _around(line: str, match) -> str:
+    """At most :data:`MAX_QUOTE_WORDS` words of a line of prose, around what it cites: never the paragraph."""
+    words = line.split()
+    at, seen = 0, 0
+    for n, word in enumerate(words):  # the word the identifier is in
+        seen = line.index(word, seen) + len(word)
+        if seen > match.start():
+            at = n
+            break
+    first = max(0, min(at - MAX_QUOTE_WORDS // 2, len(words) - MAX_QUOTE_WORDS))
+    return " ".join(words[first : first + MAX_QUOTE_WORDS])
 
 
 def _bibliography_start(lines: list):
