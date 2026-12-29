@@ -9,7 +9,7 @@ has text to anchor to.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Collection, Optional
 
 from expertsmith import extract
 from expertsmith.anchors import render_gists
@@ -56,6 +56,14 @@ def new_manifest(
     }
 
 
+class Unreadable(ExpertsmithError):
+    """A source file that its reader cannot read."""
+
+
+class Taken(ExpertsmithError):
+    """A source id that the bundle has already."""
+
+
 def add_source(
     bundle: Bundle,
     manifest: dict,
@@ -69,18 +77,28 @@ def add_source(
     identifier: str = "",
     rights: str = "unknown",
     reader: Optional[Callable] = None,
+    numbered: Collection[str] = (),
 ) -> str:
     """Read ``path`` into ``bundle`` as a source; returns its id. Mutates ``manifest``.
+
+    :class:`Unreadable` when the reader cannot read it; nothing is written then. An id among
+    ``numbered`` (those of sources added with it, from one folder) is followed by a number
+    (``-2``, ``-3``, ...); one of a source the bundle had before is refused.
 
     Writes ``corpus/<id>/text/<key>.md`` per part, ``map.md`` and ``map.json``,
     ``extract/{formulas,blocks,references}.jsonl`` and the lead ``gists.md``.
     """
     path = Path(path)
     reader = reader or dflt_reader
-    sections = reader(path)
+    try:
+        sections = reader(path)
+    except Exception as e:  # a reader may raise anything for a file it cannot read
+        raise Unreadable(f"{path.name}: {e}") from e
     sid = source_id or slugify(title or path.stem)
+    if sid in numbered and sid in manifest["sources"]:
+        sid = next(f"{sid}-{n}" for n in range(2, len(manifest["sources"]) + 3) if f"{sid}-{n}" not in manifest["sources"])
     if sid in manifest["sources"]:
-        raise ExpertsmithError(
+        raise Taken(
             f"The bundle already has a source {sid!r}; give another with --source-id."
         )
     folder = bundle.source_dir(sid)
