@@ -1,4 +1,4 @@
-> built 2026-12-29 08:27 UTC from 5397be7 (main) · expertsmith 0.0.3. Details: build_info.json
+> built 2026-12-29 08:30 UTC from 667be7d (main) · expertsmith 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -2803,20 +2803,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 08:27 UTC** from commit 5397be7 on branch main, for **expertsmith 0.0.3** (from pyproject.toml).
+This documentation was built on **2026-12-29 08:30 UTC** from commit 667be7d on branch main, for **expertsmith 0.0.5** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.3) is behind the latest release on PyPI (0.0.4): `pip install expertsmith` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 5397be72cc0e39a89a27564cdca271ddddbe0183  |
+| Commit              | 667be7dd73377ed0137b670a2c9e917380b13dcc  |
 | Branch              | main                                      |
-| Tags at this commit | none                                      |
+| Tags at this commit | 0.0.5                                     |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -2825,9 +2823,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52481409378                                                                   |
+| Run          | 52481885588                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 5397be72cc0e39a89a27564cdca271ddddbe0183 (in the history of the built commit) |
+| Event commit | 11baea4acc6631da5f0c038288034946f90e446f (in the history of the built commit) |
 
 ## Tools
 
@@ -2852,13 +2850,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.4, newer than the documented version (0.0.3).
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 5397be72cc0e39a89a27564cdca271ddddbe0183
+git checkout 667be7dd73377ed0137b670a2c9e917380b13dcc
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
