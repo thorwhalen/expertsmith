@@ -117,7 +117,11 @@ def merge(
     target = manifest.get("target", {})
     level = level or target.get("level", 2)
     core_level = target.get("core_level", level)
-    wanted = {"level": level, "core_level": core_level, "raised": target.get("raised", {})}
+    wanted = {
+        "level": level,
+        "core_level": core_level,
+        "raised": target.get("raised", {}),
+    }
     core = {c.scope for c in chapters(manifest) if c.core}
     merged = []
     for sid in manifest["sources"]:
@@ -157,7 +161,9 @@ def merge(
             sha = (
                 bundle_sha(manifest)
                 if scope == "bundle"
-                else inputs_sha(manifest, scope, 0, manifest["sources"][scope]["parts"][-1]["seq"])
+                else inputs_sha(
+                    manifest, scope, 0, manifest["sources"][scope]["parts"][-1]["seq"]
+                )
             )
             if (facet, scope) in did:
                 done_at = did[facet, scope]
@@ -167,7 +173,13 @@ def merge(
                 continue
             if not _recorded(manifest, facet, scope, sha, level=done_at, output=output):
                 _record(
-                    manifest, facet=facet, scope=scope, level=done_at, sha=sha, by=by, output=output
+                    manifest,
+                    facet=facet,
+                    scope=scope,
+                    level=done_at,
+                    sha=sha,
+                    by=by,
+                    output=output,
                 )
                 merged.append(rel if scope == "bundle" else f"{rel} ({scope})")
     if merged or links:
@@ -192,7 +204,12 @@ def _output_sha(path: Path):
         files = sorted(path.glob("*.md"))
         if not files:
             return None
-        return sha256_text("".join(f"{f.name}:{hashlib.sha256(f.read_bytes()).hexdigest()}\n" for f in files))
+        return sha256_text(
+            "".join(
+                f"{f.name}:{hashlib.sha256(f.read_bytes()).hexdigest()}\n"
+                for f in files
+            )
+        )
     if path.is_file() and path.stat().st_size > 0:
         return hashlib.sha256(path.read_bytes()).hexdigest()
     return None

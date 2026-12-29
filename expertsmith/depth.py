@@ -119,7 +119,8 @@ def target(depth: str = DFLT_DEPTH, facets: Optional[Iterable[str]] = None) -> d
         name: FACETS[name][0]
         for name in sorted(asked & chosen, key=ORDER.index)
         if name != "extract"
-        and FACETS[name][0] > (preset["level"] if FACETS[name][1] == "chapter" else preset["core_level"])
+        and FACETS[name][0]
+        > (preset["level"] if FACETS[name][1] == "chapter" else preset["core_level"])
     }
     return {
         "depth": depth,
