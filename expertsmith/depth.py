@@ -89,6 +89,12 @@ def target(depth: str = DFLT_DEPTH, facets: Optional[Iterable[str]] = None) -> d
     (2, ['claims', 'extract', 'formulas', 'persona', 'positions', 'synopses'])
     >>> sorted(target('light', ['positions'])['facets'])
     ['extract', 'positions']
+
+    ``raised`` names the facets asked for that the preset's levels leave out, with the level
+    they run at instead (their least):
+
+    >>> target('light', ['+positions'])['raised']
+    {'positions': 2}
     """
     if depth not in PRESETS:
         raise ExpertsmithError(
@@ -107,12 +113,42 @@ def target(depth: str = DFLT_DEPTH, facets: Optional[Iterable[str]] = None) -> d
                 f"Unknown facet {name!r}; use one of {', '.join(FACETS)}."
             )
         (chosen.discard if f.startswith("-") else chosen.add)(name)
+    # A facet asked for by name runs, at its own level when the preset's is too low for it.
+    asked = {f.lstrip("+-") for f in facets if not f.startswith("-")}
+    raised = {
+        name: FACETS[name][0]
+        for name in sorted(asked & chosen, key=ORDER.index)
+        if name != "extract"
+        and FACETS[name][0] > (preset["level"] if FACETS[name][1] == "chapter" else preset["core_level"])
+    }
     return {
         "depth": depth,
         "level": preset["level"],
         "core_level": preset["core_level"],
         "facets": sorted(chosen, key=ORDER.index),
+        "raised": raised,
     }
+
+
+def task_level(facet: str, wanted: dict, *, core: bool = False) -> int:
+    """The level a task of ``facet`` runs at for ``wanted`` (a chapter's: ``core`` or not); 0 when it does not run.
+
+    The one rule for planning a task and for recording what it did.
+
+    >>> wanted = target('deep')
+    >>> task_level('topics', wanted), task_level('literature', wanted), task_level('synopses', wanted)
+    (4, 3, 3)
+    >>> task_level('topics', target('medium-deep')), task_level('topics', target('medium-deep', ['+topics']))
+    (0, 4)
+    """
+    min_level, scope_kind = FACETS[facet][:2]
+    floor = wanted.get("raised", {}).get(facet, 0)
+    if scope_kind == "chapter":
+        level = max(wanted["core_level"] if core else wanted["level"], floor)
+        return level if level >= min_level else 0
+    if max(wanted["core_level"], floor) < min_level:
+        return 0
+    return max(wanted["level"], min_level, floor)
 
 
 @dataclass(frozen=True)
@@ -206,8 +242,8 @@ def plan(manifest: dict, wanted: dict, *, instructions_dir: Path) -> list:
             continue
         if scope_kind == "chapter":
             for ch in chs:
-                level = wanted["core_level"] if ch.core else wanted["level"]
-                if level < min_level:
+                level = task_level(facet, wanted, core=ch.core)
+                if not level:
                     continue
                 if facet == "formulas" and not _has_math(manifest, ch):
                     continue
@@ -230,8 +266,8 @@ def plan(manifest: dict, wanted: dict, *, instructions_dir: Path) -> list:
                     )
         elif scope_kind == "source":
             for sid, src in manifest["sources"].items():
-                level = max(wanted["level"], min_level)
-                if wanted["core_level"] < min_level:
+                level = task_level(facet, wanted)
+                if not level:
                     continue
                 last = src["parts"][-1]["seq"]
                 sha = inputs_sha(manifest, sid, 0, last)
@@ -253,8 +289,8 @@ def plan(manifest: dict, wanted: dict, *, instructions_dir: Path) -> list:
                         )
                     )
         else:
-            level = max(wanted["level"], min_level)
-            if wanted["core_level"] < min_level:
+            level = task_level(facet, wanted)
+            if not level:
                 continue
             if not _fresh(manifest, facet, "bundle", level, bundle_sha(manifest)):
                 tasks.append(
