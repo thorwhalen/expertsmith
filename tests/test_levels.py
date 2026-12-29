@@ -73,3 +73,22 @@ def test_a_facet_asked_for_runs_at_its_own_level(preset, facet, level):
 def test_a_facet_asked_for_is_planned(bundle, preset, facet, level):
     tasks = plan(bundle, depth=preset, facets=f"+{facet}")["tasks"]
     assert {t["level"] for t in tasks if t["facet"] == facet} == {level}
+
+
+def test_a_task_that_failed_is_not_recorded_whatever_it_wrote(bundle, tmp_path):
+    more = tmp_path / "more.md"
+    more.write_text("# Duality\n\nEvery convex problem has a dual.\n", encoding="utf-8")
+    add(bundle, str(more), title="More Notes")
+
+    def half(briefs, *, bundle, workers):  # literature of the first source and persona write, then fail
+        done = _executor(briefs[:1], bundle=bundle, workers=workers)
+        return done + [{"task": b["task"]["id"], "returncode": 1, "reply": "no"} for b in briefs[1:]]
+
+    def failing(briefs, *, bundle, workers):
+        _executor(briefs, bundle=bundle, workers=workers)
+        return [{"task": b["task"]["id"], "returncode": 1, "reply": "no"} for b in briefs]
+
+    deepen(bundle, depth="medium", facets="literature", executor=half)
+    assert len([t for t in plan(bundle)["tasks"] if t["facet"] == "literature"]) == 1
+    deepen(bundle, depth="medium", facets="persona", executor=failing)
+    assert [t["facet"] for t in plan(bundle)["tasks"]] == ["persona"]

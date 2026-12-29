@@ -25,9 +25,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import datetime
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Iterable, Mapping, Optional
 
 from expertsmith.anchors import (
     number_takeaways,
@@ -98,20 +97,22 @@ def merge(
     *,
     by: str = "",
     level: int = 0,
-    ran: Iterable[Mapping] = (),
+    ran: Optional[Iterable[Mapping]] = None,
 ) -> dict:
     """Fold every part file into its layer, apply links, record artifacts. Mutates ``manifest``.
 
     Bundle-wide work (persona, literature, exam, ...) is recorded for the tasks in ``ran``,
-    at their level. Without a task, it is recorded only when its output is new: one that was
-    there already is no work done for a source added since.
+    at their level, and for nothing else. Without ``ran`` (a merge run by hand), it is recorded
+    when its output is one no record holds: one that was there already is no work done for a
+    source added since.
 
     Args:
         bundle: The bundle.
         manifest: Its manifest (saved by the caller).
         by: Who wrote the parts (a model name), for the record.
         level: The level the work was done at (0: take it from the manifest's target).
-        ran: The tasks that ran and ended well (:func:`expertsmith.depth.plan`'s).
+        ran: The tasks that ran and ended well (:func:`expertsmith.depth.plan`'s); ``None``
+            when nobody says which did.
     """
     target = manifest.get("target", {})
     level = level or target.get("level", 2)
@@ -145,13 +146,13 @@ def merge(
             _archive(path, folder / PARTS_DIR / MERGED_DIR)
             merged.append(path.name)
     links = _apply_links(bundle, manifest)
-    did = {(t["facet"], t["scope"]): t["level"] for t in ran}
+    did = {(t["facet"], t["scope"]): t["level"] for t in ran or ()}
     for facet, rel in BUNDLE_OUTPUTS.items():
         output = _output_sha(bundle.root / rel)
         if output is None:
             continue
         scopes = list(manifest["sources"]) if facet == "literature" else ["bundle"]
-        is_new = _is_new_output(manifest, facet, output, bundle.root / rel)
+        is_new = ran is None and _is_new_output(manifest, facet, output)
         for scope in scopes:
             sha = (
                 bundle_sha(manifest)
@@ -197,23 +198,19 @@ def _output_sha(path: Path):
     return None
 
 
-def _is_new_output(manifest, facet, output, path: Path) -> bool:
+def _is_new_output(manifest, facet, output) -> bool:
     """Whether ``output`` is work that no record of ``facet`` holds yet.
 
-    A record from before outputs were hashed holds an output written before its time.
+    A record from before outputs were hashed cannot say: the output is taken as its own, and
+    as no new work (the task is planned again if its inputs changed since).
     """
     records = [a for a in manifest["artifacts"] if a["facet"] == facet]
     if any(a.get("output_sha") == output for a in records):
         return False
-    older = [a for a in records if "output_sha" not in a and a.get("at")]
-    if older:
-        written = datetime.fromtimestamp(_mtime(path)).astimezone()
-        return written > max(datetime.fromisoformat(a["at"]) for a in older)
-    return True
-
-
-def _mtime(path: Path) -> float:
-    return max(f.stat().st_mtime for f in path.glob("*.md")) if path.is_dir() else path.stat().st_mtime
+    older = [a for a in records if "output_sha" not in a]
+    for a in older:
+        a["output_sha"] = output
+    return not older
 
 
 def _record(manifest, *, facet, scope, level, sha, by, output=None) -> None:
