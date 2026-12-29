@@ -39,8 +39,8 @@ from expertsmith.assemble import expert_sources
 from expertsmith.base import DIST_DIR, OLD_MANIFEST_FILE, ORIGINALS_DIR, SKILLS_DIR
 from expertsmith.base import Bundle, ExpertsmithError, read_jsonl, slugify
 from expertsmith.base import log_event
-from expertsmith.corpus import add_source, new_manifest
-from expertsmith.ingest import expand_sources
+from expertsmith.corpus import Unreadable, add_source, new_manifest
+from expertsmith.ingest import sources_to_read
 from expertsmith.lint import lint as _lint
 from expertsmith.merge import merge as _merge
 from expertsmith.similarity import DFLT_SIMILARITY
@@ -176,7 +176,7 @@ def build(
         "identifier": identifier,
         "rights": rights,
     }
-    built = {}
+    built, passed, of_folders = {}, [], set()
     if plan:
         if source_id or source_title:
             raise ExpertsmithError(
@@ -203,15 +203,13 @@ def build(
             )
         author = authors.pop() if len(authors) == 1 else ""
     else:
-        files = expand_sources(sources)
+        files, passed, of_folders = sources_to_read(sources, reader=reader)
         label = title or (files[0].stem if len(files) == 1 else Path(str(sources)).name)
-        one = len(files) == 1
         items = [
             {
                 **given,
                 "path": f,
-                "title": source_title or (title if one else ""),
-                "source_id": source_id if one else "",
+                **_named(f, files, title=source_title or (title if len(files) == 1 else ""), source_id=source_id),
             }
             for f in files
         ]
@@ -239,10 +237,12 @@ def build(
     if built:
         manifest["expert"] = {k: built[k] for k in ("id", "home", "ref")}
     for item in items:
-        sid = add_source(
+        sid = _added(
             bundle,
             manifest,
-            item["path"],
+            item,
+            of_folders=of_folders,
+            passed=passed,
             title=item["title"],
             source_id=item["source_id"],
             authors=item["author"],
@@ -252,10 +252,14 @@ def build(
             rights=item["rights"],
             reader=reader,
         )
+        if sid is None:
+            continue
         if built:
             manifest["sources"][sid] |= {
                 k: item[k] for k in ("chapter", "role", "book")
             }
+    if not manifest["sources"]:
+        raise ExpertsmithError("No source could be read: " + _said(passed))
     bundle.save(manifest)
     written = _emit.emit(bundle, manifest)
     tasks = _depth.plan(manifest, manifest["target"], instructions_dir=FACETS_DIR)
@@ -264,6 +268,7 @@ def build(
         "bundle": str(bundle.root),
         **({"notes": notes} if notes else {}),
         "sources": list(manifest["sources"]),
+        **({"skipped": passed} if passed else {}),
         "parts": sum(len(s["parts"]) for s in manifest["sources"].values()),
         "written": written,
         "plan": _depth.estimate(tasks),
@@ -288,33 +293,74 @@ def add(
     source_id: str = "",
     reader: Optional[Callable] = None,
 ) -> dict:
-    """Add a source (a book, an article, a folder of them) to an existing bundle, then emit."""
+    """Add a source (a book, an article, a folder of them) to an existing bundle, then emit.
+
+    Of a folder, each file is a source of its own: ``title`` and ``source_id`` then begin
+    each one's title and id, an id the bundle has already gets a number, and a file that no
+    reader takes is passed over and named in ``skipped``.
+    """
     b = _bundle(bundle)
     manifest = b.load()
     reader = resolve(reader)
+    files, passed, of_folders = sources_to_read(source, reader=reader)
     added = [
-        add_source(
-            b,
-            manifest,
-            f,
-            source_id=source_id or None,
-            title=title,
-            authors=author,
-            year=year,
-            edition=edition,
-            identifier=identifier,
-            rights=rights,
-            reader=reader,
+        sid
+        for f in files
+        if (
+            sid := _added(
+                b,
+                manifest,
+                {"path": f},
+                of_folders=of_folders,
+                passed=passed,
+                **_named(f, files, title=title, source_id=source_id),
+                authors=author,
+                year=year,
+                edition=edition,
+                identifier=identifier,
+                rights=rights,
+                reader=reader,
+            )
         )
-        for f in expand_sources(source)
     ]
+    if not added:
+        raise ExpertsmithError("No source could be read: " + _said(passed))
     b.save(manifest)
     notes = _emit.emit(b, manifest).get("notes")
     return {
         "added": added,
+        **({"skipped": passed} if passed else {}),
         **({"notes": notes} if notes else {}),
         "next": f"expertsmith plan {b.root}",
     }
+
+
+def _named(path: Path, files: list, *, title: str = "", source_id: str = "") -> dict:
+    """The title and id a file is added under: the given ones for one file, a start of them for several."""
+    if len(files) == 1:
+        return {"title": title, "source_id": source_id}
+    return {
+        "title": f"{title}: {path.stem}" if title else "",
+        "source_id": f"{source_id}-{slugify(path.stem)}" if source_id else "",
+    }
+
+
+def _added(bundle, manifest, item, *, of_folders, passed, source_id="", **kw):
+    """Add one file; ``None`` when it came from a folder and cannot be read (it is noted in ``passed``)."""
+    of_folder = item["path"] in of_folders
+    try:
+        return add_source(
+            bundle, manifest, item["path"], source_id=source_id or None, numbered=of_folder, **kw
+        )
+    except Unreadable as e:
+        if not of_folder:
+            raise
+        passed.append({"file": item["path"].name, "why": str(e).split(": ", 1)[-1]})
+        return None
+
+
+def _said(passed: list) -> str:
+    return "; ".join(f"{p['file']} ({p['why']})" for p in passed) or "the folder holds no file"
 
 
 def gather(bundle: str, sources, *, how: str = "copy") -> dict:

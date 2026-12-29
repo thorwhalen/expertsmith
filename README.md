@@ -40,7 +40,7 @@ expertsmith build ./papers/ --out topic-expert --title "Topic X"     # one sourc
 expertsmith add topic-expert later-article.pdf --year 2021
 ```
 
-Each source keeps its own anchors (`[paper-a §0003]`), and positions are linked across sources (`disagrees-with`), never merged.
+Each source keeps its own anchors (`[paper-a §0003]`), and positions are linked across sources (`disagrees-with`), never merged. Of a folder, a file that no reader takes (an image, a file with no ending) or that cannot be read is passed over and named in the result's `skipped`; two titles alike in their first 40 letters get ids `-2`, `-3`; `add` with `--title` or `--source-id` on a folder starts each file's title and id with them.
 
 An agent also needs what came after its sources, or beside them. `expertsmith supplement` lists a report, a dataset or a folder of papers in the bundle's `AGENTS.md`, with when to read it; it stays out of the corpus and is cited apart from the authors. Keep it inside the bundle's folder if you will share the bundle:
 

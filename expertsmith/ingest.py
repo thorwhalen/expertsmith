@@ -58,6 +58,10 @@ def dflt_reader(path, *, max_level: int = DFLT_MAX_LEVEL) -> list:
             return _non_empty(dn.markdown_sections(markdown, max_level=1), path)
     if suffix == ".epub":
         return _non_empty(dn.ebook_sections(path, max_level=max_level), path)
+    if not takes(path):
+        raise ExpertsmithError(
+            f"No reader takes {path.name}: convert it (to .md, .pdf, .epub) or pass a reader that does."
+        )
     try:
         markdown = dn.bytes_to_markdown(path.read_bytes(), suffix.lstrip("."))
     except Exception as e:  # dn raises various errors for formats it cannot read
@@ -76,6 +80,49 @@ def _non_empty(sections: list, path: Path) -> list:
             "dn's OCR extra (`pip install 'dn[ocr]'`) or pass a reader that OCRs it."
         )
     return kept
+
+
+def takes(path) -> bool:
+    """Whether :func:`dflt_reader` reads a file of this kind (by its ending).
+
+    >>> takes('notes.md'), takes('paper.PDF'), takes('cover.jpg')
+    (True, True, False)
+    """
+    from dn.src import HTML_ALIASES, dflt_converters
+
+    suffix = Path(path).suffix.lower()
+    known = {*dflt_converters, *HTML_ALIASES, "pdf", "epub"} - {"jpg", "jpeg", "png", "gif", "webp"}
+    return suffix in MARKDOWN_SUFFIXES or suffix.lstrip(".") in known
+
+
+def sources_to_read(sources, *, reader: Callable | None = None) -> tuple:
+    """``(files, passed, of_folders)``: :func:`expand_sources`, less what no reader takes in a folder.
+
+    ``passed`` names each file of a folder that the default reader does not read (``file``,
+    ``why``); a file named on its own is always tried. ``of_folders`` are the files that came
+    from a folder: one of them that cannot be read is passed over, where a file named on its
+    own is an error. With another ``reader``, it decides what it takes.
+    """
+    files, passed, of_folders = [], [], set()
+    for item in [sources] if isinstance(sources, (str, Path)) else sources:
+        path = Path(item).expanduser()
+        inside = expand_sources(path)
+        if not path.is_dir():
+            files += inside
+            continue
+        for f in inside:
+            if reader is None and not takes(f):
+                passed.append({"file": f.name, "why": f"no reader takes {f.suffix or 'files without an ending'}"})
+            else:
+                files.append(f)
+                of_folders.add(f)
+    if not files:
+        raise ExpertsmithError(
+            f"Nothing in {sources} can be read: "
+            + "; ".join(f"{p['file']} ({p['why']})" for p in passed)
+            + ". Convert them (to .md, .pdf, .epub), or pass a reader that takes them."
+        )
+    return files, passed, of_folders
 
 
 def expand_sources(sources) -> list:
