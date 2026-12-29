@@ -410,3 +410,19 @@ def test_what_belongs_at_the_top_of_the_corpus_holds_nothing(tmp_path):
     (out / "corpus" / "links.jsonl").write_text("", encoding="utf-8")
     (out / "corpus" / ".DS_Store").write_bytes(b"x")
     assert check_release(str(out))["ok"]
+
+
+@pytest.mark.parametrize("gap", ["", "\n"])
+def test_a_parts_file_keeps_the_line_right_under_its_heading(tmp_path, gap):
+    book = tmp_path / "tight.md"
+    book.write_text(
+        f"# Rising\n{gap}The dough rises overnight in a cool room.\nThen it is shaped.\n\n"
+        f"# Baking\n{gap}Bake it hot for the crust.\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "b"
+    build(str(book), out=str(out), title="Tight Book")
+    part = next((out / "skills" / "tight-book" / "references" / "parts").glob("*rising*"))
+    text = part.read_text(encoding="utf-8").split("## Text", 1)[1]
+    assert "The dough rises overnight in a cool room." in text and "Then it is shaped." in text
+    assert "# Rising" not in text
