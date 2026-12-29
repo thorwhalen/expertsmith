@@ -409,7 +409,7 @@ def part_file(sid: str, part: dict, v: dict, *, include_text: bool) -> str:
         out.append("")
     if include_text:
         body = v["texts"].get(seq, "")
-        body = body.split("\n", 2)[-1] if body.startswith("# ") else body
+        body = _without_heading(body)  # the title is the file's own heading
         out += ["## Text", "", body.strip(), ""]
     else:
         out += [
