@@ -18,6 +18,7 @@
    emit
    executors
    extract
+   idealist
    ingest
    lint
    mcp

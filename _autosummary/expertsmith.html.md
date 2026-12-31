@@ -31,6 +31,7 @@ Imports are light: the line formats in [`expertsmith.anchors`](expertsmith.ancho
 | [`emit`](expertsmith.emit.html.md#expertsmith.emit)(bundle, \*[, targets])     | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                      |
 | [`executors`](expertsmith.executors.html.md#module-expertsmith.executors)           | Who does the judgement work of a plan: the `executor=` seam of `expertsmith deepen`.              |
 | [`extract`](expertsmith.extract.html.md#module-expertsmith.extract)               | Level 0: what can be extracted from a part's Markdown without judgement.                          |
+| [`idealist`](expertsmith.idealist.html.md#module-expertsmith.idealist)             | What other people's skills on a subject gave us: ideas, kept as data, and no text of theirs.      |
 | [`ingest`](expertsmith.ingest.html.md#module-expertsmith.ingest)                 | Read a source into parts: the `reader` seam and its default, built on `dn`.                       |
 | [`lint`](expertsmith.lint.html.md#expertsmith.lint)(bundle)                    | Check every agent-written layer against the text: anchors, quotes, positions, links.              |
 | [`mcp`](expertsmith.mcp.html.md#module-expertsmith.mcp)                       | A built agent's corpus as an MCP server (`expertsmith serve <bundle>`; needs `expertsmith[mcp]`). |

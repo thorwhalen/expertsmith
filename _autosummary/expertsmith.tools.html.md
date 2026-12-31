@@ -30,6 +30,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 |-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`brief`](#expertsmith.tools.brief)(bundle, task_id)                             | The prompt for one task of the plan: what an agent (or `deepen`'s executor) is told.                                                                     |
 | [`build`](#expertsmith.tools.build)(sources, \*[, out, title, author, ...])      | Build an expert agent from a book, an author's articles, or a folder of papers.                                                                          |
+| [`check_own_words`](#expertsmith.tools.check_own_words)(data, \*ours[, run])               | Compare our files with the skills we read: fails (`ok` false) when they share a run of words.                                                            |
 | [`check_partition`](#expertsmith.tools.check_partition)(shelf)                             | Re-validate a plan after a person edited it; `ready` once every expert is accepted.                                                                      |
 | [`check_references`](#expertsmith.tools.check_references)(data, \*[, older_than_days, ...]) | Open the addresses of a reference list: is the work there, and can an agent read the text?                                                               |
 | [`check_release`](#expertsmith.tools.check_release)(bundle, \*[, allow_text, ...])       | Whether the bundle may be published (see [`expertsmith.rights`](expertsmith.rights.html.md#expertsmith.rights)).                        |
@@ -38,6 +39,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`deepen`](#expertsmith.tools.deepen)(bundle, \*[, depth, facets, executor, ...]) | Do the planned judgement work, then merge, lint and emit: "go deeper".                                                                                   |
 | [`emit`](#expertsmith.tools.emit)(bundle, \*[, targets])                        | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                                                                             |
 | [`gather`](#expertsmith.tools.gather)(bundle, sources, \*[, how])                 | Bring the files the bundle was read from into its `sources/` folder.                                                                                     |
+| [`idea_ledger`](#expertsmith.tools.idea_ledger)(data, \*, out[, title, intro])         | Check a ledger of other people's skills and write its page: ideas in use, open, and what gave nothing.                                                   |
 | [`install_skills`](#expertsmith.tools.install_skills)(\*[, target])                       | Link the `expertsmith` skill and the `expertsmith-worker` subagent into Claude Code.                                                                     |
 | [`label_chapters`](#expertsmith.tools.label_chapters)(shelf, \*[, second, executor, ...]) | Have an agent induce the label set and label every chapter (`labels.jsonl`).                                                                             |
 | [`lint`](#expertsmith.tools.lint)(bundle)                                       | Check every agent-written layer against the text: anchors, quotes, positions, links.                                                                     |
@@ -122,6 +124,20 @@ working skill, and returns the plan of the judgement work the depth asks for.
     Use it for an expert built across works.
   * **plan** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A shelf folder, or its `plan.json`.
   * **expert** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The id of the plan’s expert to build.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.check_own_words(data, \*ours, run=8)
+
+Compare our files with the skills we read: fails (`ok` false) when they share a run of words.
+
+Opens each address again and keeps nothing of it. A skill that did not open is named in `not_opened`:
+nothing was shown about it.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ledger that `idea-ledger` reads.
+  * **ours** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Our files, or folders of Markdown files.
+  * **run** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – So many words in a row are a copy.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -237,6 +253,19 @@ again after a stop, it goes on where it was.
     files of the expert’s home chapters come into the bundle, which then holds the
     only copy, and a link stays in their place, so the other experts still find
     them; the files of chapters it shares are linked.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.idea_ledger(data, `*`, out, title="Ideas from other people's skills", intro='')
+
+Check a ledger of other people’s skills and write its page: ideas in use, open, and what gave nothing.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ledger, one JSON record per skill looked at: `platform`, `url`, `name`, `licence`, `read`
+    (`whole`, `part` or `listing`), `seen`, `good`, `weak`, and `idea` or `rejected`; `used_in` later.
+  * **out** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The Markdown page to write (overwritten).
+  * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Its title.
+  * **intro** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A paragraph to put at its top.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 

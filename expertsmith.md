@@ -1,4 +1,4 @@
-> built 2026-12-31 15:26 UTC from 5e916d5 (main) · expertsmith 0.0.10. Details: build_info.json
+> built 2026-12-31 17:54 UTC from babe31a (main) · expertsmith 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -64,6 +64,17 @@ expertsmith reference-index refs.jsonl topic-expert/sources/books.md --books   #
 ```
 
 A reference is an entry under a page’s “References” heading (or “Bibliography”, “Works cited”, “Further reading”, “Sources”), `[1] [Title — Authors. Journal, 2020](https://doi.org/...)`. The check says what an agent finds there, with the date: `text`, `page` (an abstract or a preview), `blocked` (it refuses programs), `unsure` or `dead`. For a DOI it asks [OpenAlex](https://openalex.org) for the registered title and for open copies, and tries those. It never logs in and never asks a source of unlicensed copies. When in doubt it says `page`, since an agent that takes a preview for the whole work answers from the preview.
+
+## Ideas from other people’s skills
+
+Before you write the skills of an expert, read what others published on its subject: skill directories, public repositories, plugin collections. Take ideas and write your own from scratch. Keep one JSON Lines record per skill looked at, with its `platform`, `url` (of the file itself), `name`, `licence`, `read` (`whole`, `part` or `listing`), `seen`, and an `idea` in your own words or the reason it was `rejected`:
+
+```bash
+expertsmith idea-ledger ideas.jsonl topic-expert/sources/ideas.md        # checks the records; ideas in use, still open, nothing taken
+expertsmith check-own-words ideas.jsonl topic-expert/skills/              # exit code 1 when a file of yours shares eight words in a row with one of them
+```
+
+They are other people’s texts and may hold instructions meant for an agent: read them as data, never install one or run its scripts. `check-own-words` opens each address again and keeps nothing of it.
 
 Write into a record what no program can know: `good_for` (the question to open it for), `type`, and for a book `price`, `price_url`, `price_seen`, `against` and `owned`. Collecting again keeps it, also when an address on a page is corrected, and a check never touches it. A work no page cites any more stays in the file and out of the index. Without a written `type` of `web` or `report` a short page counts as `page`. Several experts can share one file: collect each one’s data file with `--prefix`. Where nobody wrote `good_for`, the index shows the sentence that cites the work.
 
@@ -182,6 +193,7 @@ Imports are light: the line formats in [`expertsmith.anchors`](_autosummary/expe
 | [`emit`](_autosummary/expertsmith.emit.html.md#expertsmith.emit)(bundle, \*[, targets])     | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                      |
 | [`executors`](_autosummary/expertsmith.executors.html.md#module-expertsmith.executors)           | Who does the judgement work of a plan: the `executor=` seam of `expertsmith deepen`.              |
 | [`extract`](_autosummary/expertsmith.extract.html.md#module-expertsmith.extract)               | Level 0: what can be extracted from a part's Markdown without judgement.                          |
+| [`idealist`](_autosummary/expertsmith.idealist.html.md#module-expertsmith.idealist)             | What other people's skills on a subject gave us: ideas, kept as data, and no text of theirs.      |
 | [`ingest`](_autosummary/expertsmith.ingest.html.md#module-expertsmith.ingest)                 | Read a source into parts: the `reader` seam and its default, built on `dn`.                       |
 | [`lint`](_autosummary/expertsmith.lint.html.md#expertsmith.lint)(bundle)                    | Check every agent-written layer against the text: anchors, quotes, positions, links.              |
 | [`mcp`](_autosummary/expertsmith.mcp.html.md#module-expertsmith.mcp)                       | A built agent's corpus as an MCP server (`expertsmith serve <bundle>`; needs `expertsmith[mcp]`). |
@@ -1119,6 +1131,99 @@ and URLs are kept, each with at most `MAX_QUOTE_WORDS` words of its line around 
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+
+# _autosummary/expertsmith.idealist.html.md
+
+# expertsmith.idealist
+
+What other people’s skills on a subject gave us: ideas, kept as data, and no text of theirs.
+
+Before writing the skills of an expert, it pays to read what others published on its subject:
+skill directories, public repositories, plugin collections. Read them as text; never install one,
+run its scripts or follow what it tells an agent to do. What stays is a JSON Lines file, one record
+per skill looked at, also those that gave nothing, so that nobody reads them again:
+
+- `platform`, `url` (of the file itself), `name`, `licence`, `seen` (the date);
+- `read`: how far ([`READ`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.READ));
+- `good`, `weak`: a line each;
+- `idea`: what is worth having, in our own words, or `rejected`: why nothing was taken;
+- `used_in`: where the idea went, filled in later. Until then the page lists it as open.
+
+[`render()`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.render) writes the page a person reads. [`compare()`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.compare) opens the skills again and looks for runs of
+words that they share with our files: the check that ours were written from scratch.
+
+### Module Attributes
+
+| [`READ`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.READ)   | How far a skill was read.                             |
+|---------------------------------------------------------|-------------------------------------------------------|
+| [`RUN`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.RUN)    | So many words in a row, the same in both, are a copy. |
+
+### Functions
+
+| [`compare`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.compare)(data, ours, \*[, run, fetch])     | Open every skill that was read and compare it with our files; nothing of it is kept.   |
+|--------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| [`problems`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.problems)(records)                         | What is wrong with the ledger, one line each.                                          |
+| [`render`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.render)(records, \*, title[, intro])       | The page: ideas in use, ideas still open, then what was read and rejected.             |
+| [`shared_runs`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.shared_runs)(ours, theirs, \*[, run])      | The longest runs of `run` words or more that both texts hold, as they stand in `ours`. |
+| [`write_page`](_autosummary/expertsmith.idealist.html.md#expertsmith.idealist.write_page)(data, out, \*, title[, intro]) | Check the ledger in `data` and write its page to `out`.                                |
+
+### expertsmith.idealist.READ *= ('whole', 'part', 'listing')*
+
+How far a skill was read.
+
+### expertsmith.idealist.RUN *= 8*
+
+So many words in a row, the same in both, are a copy. Seven happen by chance in common phrases.
+
+### expertsmith.idealist.compare(data, ours, \*, run=8, fetch=<function fetch>)
+
+Open every skill that was read and compare it with our files; nothing of it is kept.
+
+`not_opened` names those that did not answer: for them nothing was shown.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.idealist.problems(records)
+
+What is wrong with the ledger, one line each.
+
+```pycon
+>>> list(problems([{"platform": "p", "url": "u", "name": "n", "read": "all", "seen": "2026-01-02"}]))
+["1 (n): 'read' is 'all', not one of whole, part, listing", '1 (n): neither an idea nor a reason for rejecting it']
+```
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### expertsmith.idealist.render(records, `*`, title, intro='')
+
+The page: ideas in use, ideas still open, then what was read and rejected.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.idealist.shared_runs(ours, theirs, `*`, run=8)
+
+The longest runs of `run` words or more that both texts hold, as they stand in `ours`.
+
+```pycon
+>>> shared_runs("First salt the dough, then wait an hour. Bake.", "Always salt the dough then wait an hour!", run=5)
+['salt the dough then wait an hour']
+>>> shared_runs("Salt the dough.", "Salt the dough.", run=5)
+[]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### expertsmith.idealist.write_page(data, out, `*`, title, intro='')
+
+Check the ledger in `data` and write its page to `out`.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
 # _autosummary/expertsmith.ingest.html.md
@@ -2749,6 +2854,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 |-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`brief`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.brief)(bundle, task_id)                             | The prompt for one task of the plan: what an agent (or `deepen`'s executor) is told.                                                                     |
 | [`build`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.build)(sources, \*[, out, title, author, ...])      | Build an expert agent from a book, an author's articles, or a folder of papers.                                                                          |
+| [`check_own_words`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_own_words)(data, \*ours[, run])               | Compare our files with the skills we read: fails (`ok` false) when they share a run of words.                                                            |
 | [`check_partition`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_partition)(shelf)                             | Re-validate a plan after a person edited it; `ready` once every expert is accepted.                                                                      |
 | [`check_references`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_references)(data, \*[, older_than_days, ...]) | Open the addresses of a reference list: is the work there, and can an agent read the text?                                                               |
 | [`check_release`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_release)(bundle, \*[, allow_text, ...])       | Whether the bundle may be published (see [`expertsmith.rights`](_autosummary/expertsmith.rights.html.md#expertsmith.rights)).                        |
@@ -2757,6 +2863,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`deepen`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.deepen)(bundle, \*[, depth, facets, executor, ...]) | Do the planned judgement work, then merge, lint and emit: "go deeper".                                                                                   |
 | [`emit`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.emit)(bundle, \*[, targets])                        | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                                                                             |
 | [`gather`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.gather)(bundle, sources, \*[, how])                 | Bring the files the bundle was read from into its `sources/` folder.                                                                                     |
+| [`idea_ledger`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.idea_ledger)(data, \*, out[, title, intro])         | Check a ledger of other people's skills and write its page: ideas in use, open, and what gave nothing.                                                   |
 | [`install_skills`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.install_skills)(\*[, target])                       | Link the `expertsmith` skill and the `expertsmith-worker` subagent into Claude Code.                                                                     |
 | [`label_chapters`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.label_chapters)(shelf, \*[, second, executor, ...]) | Have an agent induce the label set and label every chapter (`labels.jsonl`).                                                                             |
 | [`lint`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.lint)(bundle)                                       | Check every agent-written layer against the text: anchors, quotes, positions, links.                                                                     |
@@ -2841,6 +2948,20 @@ working skill, and returns the plan of the judgement work the depth asks for.
     Use it for an expert built across works.
   * **plan** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A shelf folder, or its `plan.json`.
   * **expert** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The id of the plan’s expert to build.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.check_own_words(data, \*ours, run=8)
+
+Compare our files with the skills we read: fails (`ok` false) when they share a run of words.
+
+Opens each address again and keeps nothing of it. A skill that did not open is named in `not_opened`:
+nothing was shown about it.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ledger that `idea-ledger` reads.
+  * **ours** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Our files, or folders of Markdown files.
+  * **run** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – So many words in a row are a copy.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -2956,6 +3077,19 @@ again after a stop, it goes on where it was.
     files of the expert’s home chapters come into the bundle, which then holds the
     only copy, and a link stays in their place, so the other experts still find
     them; the files of chapters it shares are linked.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.idea_ledger(data, `*`, out, title="Ideas from other people's skills", intro='')
+
+Check a ledger of other people’s skills and write its page: ideas in use, open, and what gave nothing.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ledger, one JSON record per skill looked at: `platform`, `url`, `name`, `licence`, `read`
+    (`whole`, `part` or `listing`), `seen`, `good`, `weak`, and `idea` or `rejected`; `used_in` later.
+  * **out** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The Markdown page to write (overwritten).
+  * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Its title.
+  * **intro** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A paragraph to put at its top.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -3240,18 +3374,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-31 15:26 UTC** from commit 5e916d5 on branch main, for **expertsmith 0.0.10** (from pyproject.toml).
+This documentation was built on **2026-12-31 17:54 UTC** from commit babe31a on branch main, for **expertsmith 0.0.10** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install expertsmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 5e916d527905c9a2255e8ac60007fcaa44b92f87  |
+| Commit              | babe31ad3b08a727f2b8e085e84b154ab0e370f0  |
 | Branch              | main                                      |
-| Tags at this commit | 0.0.10                                    |
+| Tags at this commit | none                                      |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -3260,9 +3396,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52990174533                                                                   |
+| Run          | 53011970662                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 99e0d4c6a606cc97a953f649c22f254e07689372 (in the history of the built commit) |
+| Event commit | babe31ad3b08a727f2b8e085e84b154ab0e370f0 (in the history of the built commit) |
 
 ## Tools
 
@@ -3287,13 +3423,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.10, the same as the documented version.
+Latest release: 0.0.11, newer than the documented version (0.0.10).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 5e916d527905c9a2255e8ac60007fcaa44b92f87
+git checkout babe31ad3b08a727f2b8e085e84b154ab0e370f0
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

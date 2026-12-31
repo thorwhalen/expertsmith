@@ -92,6 +92,7 @@
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.emit.html">expertsmith.emit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.executors.html">expertsmith.executors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.extract.html">expertsmith.extract</a></li>
+<li class="toctree-l3"><a class="reference internal" href="expertsmith.idealist.html">expertsmith.idealist</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.ingest.html">expertsmith.ingest</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.lint.html">expertsmith.lint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.mcp.html">expertsmith.mcp</a></li>
@@ -177,43 +178,46 @@ planned as tasks (<code class="docutils literal notranslate"><span class="pre">p
 <tr class="row-even"><td><p><a class="reference internal" href="expertsmith.extract.html#module-expertsmith.extract" title="expertsmith.extract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract</span></code></a></p></td>
 <td><p>Level 0: what can be extracted from a part's Markdown without judgement.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.ingest.html#module-expertsmith.ingest" title="expertsmith.ingest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ingest</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.idealist.html#module-expertsmith.idealist" title="expertsmith.idealist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">idealist</span></code></a></p></td>
+<td><p>What other people's skills on a subject gave us: ideas, kept as data, and no text of theirs.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.ingest.html#module-expertsmith.ingest" title="expertsmith.ingest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ingest</span></code></a></p></td>
 <td><p>Read a source into parts: the <code class="docutils literal notranslate"><span class="pre">reader</span></code> seam and its default, built on <code class="docutils literal notranslate"><span class="pre">dn</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.lint.html#expertsmith.lint" title="expertsmith.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(bundle)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.lint.html#expertsmith.lint" title="expertsmith.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(bundle)</p></td>
 <td><p>Check every agent-written layer against the text: anchors, quotes, positions, links.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.mcp.html#module-expertsmith.mcp" title="expertsmith.mcp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mcp</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.mcp.html#module-expertsmith.mcp" title="expertsmith.mcp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mcp</span></code></a></p></td>
 <td><p>A built agent's corpus as an MCP server (<code class="docutils literal notranslate"><span class="pre">expertsmith</span> <span class="pre">serve</span> <span class="pre">&lt;bundle&gt;</span></code>; needs <code class="docutils literal notranslate"><span class="pre">expertsmith[mcp]</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.merge.html#expertsmith.merge" title="expertsmith.merge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge</span></code></a>(bundle, *[, by])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.merge.html#expertsmith.merge" title="expertsmith.merge"><code class="xref py py-obj docutils literal notranslate"><span class="pre">merge</span></code></a>(bundle, *[, by])</p></td>
 <td><p>Fold the part files agents wrote into the bundle's layers and record them.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.originals.html#module-expertsmith.originals" title="expertsmith.originals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">originals</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.originals.html#module-expertsmith.originals" title="expertsmith.originals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">originals</span></code></a></p></td>
 <td><p>The files a bundle was read from, brought into its <code class="docutils literal notranslate"><span class="pre">sources/</span></code> folder.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.partitioning.html#module-expertsmith.partitioning" title="expertsmith.partitioning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partitioning</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.partitioning.html#module-expertsmith.partitioning" title="expertsmith.partitioning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partitioning</span></code></a></p></td>
 <td><p>Propose a set of experts from the chapter notes of several books: the partition step.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.reflist.html#module-expertsmith.reflist" title="expertsmith.reflist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reflist</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.reflist.html#module-expertsmith.reflist" title="expertsmith.reflist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reflist</span></code></a></p></td>
 <td><p>A reference list kept as data: which work answers which question, and can an agent read it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.rights.html#expertsmith.rights" title="expertsmith.rights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rights</span></code></a>(bundle, source, value)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.rights.html#expertsmith.rights" title="expertsmith.rights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rights</span></code></a>(bundle, source, value)</p></td>
 <td><p>Declare a source's rights (<code class="docutils literal notranslate"><span class="pre">public-domain</span></code>, <code class="docutils literal notranslate"><span class="pre">cc-by</span></code>, <code class="docutils literal notranslate"><span class="pre">own-work</span></code>, .</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.routing.html#module-expertsmith.routing" title="expertsmith.routing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">routing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.routing.html#module-expertsmith.routing" title="expertsmith.routing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">routing</span></code></a></p></td>
 <td><p>Which expert to ask: the roster of a partition, and the test of routing by it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.runtime.html#module-expertsmith.runtime" title="expertsmith.runtime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtime</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.runtime.html#module-expertsmith.runtime" title="expertsmith.runtime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtime</span></code></a></p></td>
 <td><p>The built agent's corpus tools: search, open, outline, positions, quote check.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.similarity.html#module-expertsmith.similarity" title="expertsmith.similarity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">similarity</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.similarity.html#module-expertsmith.similarity" title="expertsmith.similarity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">similarity</span></code></a></p></td>
 <td><p>How alike two subjects are: what the partition step groups labels by.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.split.html#module-expertsmith.split" title="expertsmith.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.split.html#module-expertsmith.split" title="expertsmith.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a></p></td>
 <td><p>Split a book's PDF into one PDF per chapter, each under a size cap.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="expertsmith.tools.html#module-expertsmith.tools" title="expertsmith.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="expertsmith.tools.html#module-expertsmith.tools" title="expertsmith.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
 <td><p>The verbs of <code class="docutils literal notranslate"><span class="pre">expertsmith</span></code>: the single list every surface is built from.</p></td>
 </tr>
 </tbody>

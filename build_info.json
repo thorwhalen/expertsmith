@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-31T15:26:51Z",
+  "built_at": "2026-12-31T17:54:31Z",
   "package": {
     "name": "expertsmith",
     "version": "0.0.10",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "5e916d527905c9a2255e8ac60007fcaa44b92f87",
-    "short_commit": "5e916d5",
+    "commit": "babe31ad3b08a727f2b8e085e84b154ab0e370f0",
+    "short_commit": "babe31a",
     "branch": "main",
-    "tags": [
-      "0.0.10"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/expertsmith",
-    "commit_url": "https://github.com/thorwhalen/expertsmith/commit/5e916d527905c9a2255e8ac60007fcaa44b92f87",
+    "commit_url": "https://github.com/thorwhalen/expertsmith/commit/babe31ad3b08a727f2b8e085e84b154ab0e370f0",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/expertsmith",
-    "sha": "99e0d4c6a606cc97a953f649c22f254e07689372",
+    "sha": "babe31ad3b08a727f2b8e085e84b154ab0e370f0",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "52990174533",
-    "run_url": "https://github.com/thorwhalen/expertsmith/actions/runs/52990174533",
+    "run_id": "53011970662",
+    "run_url": "https://github.com/thorwhalen/expertsmith/actions/runs/53011970662",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -57,19 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 22,
-    "objects_documented": 217
+    "modules_documented": 23,
+    "objects_documented": 226
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.10",
-    "relation": "same",
+    "latest": "0.0.11",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/expertsmith && cd expertsmith\ngit checkout 5e916d527905c9a2255e8ac60007fcaa44b92f87\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/expertsmith && cd expertsmith\ngit checkout babe31ad3b08a727f2b8e085e84b154ab0e370f0\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install expertsmith` gives newer code than these docs describe."
+    ]
   }
 }

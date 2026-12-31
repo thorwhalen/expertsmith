@@ -17,6 +17,7 @@ expertsmith.tools
       add
       brief
       build
+      check_own_words
       check_partition
       check_references
       check_release
@@ -25,6 +26,7 @@ expertsmith.tools
       deepen
       emit
       gather
+      idea_ledger
       install_skills
       label_chapters
       lint

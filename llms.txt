@@ -15,6 +15,7 @@
 - [expertsmith.emit](_autosummary/expertsmith.emit.html.md): Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.
 - [expertsmith.executors](_autosummary/expertsmith.executors.html.md): Who does the judgement work of a plan: the executor= seam of expertsmith deepen.
 - [expertsmith.extract](_autosummary/expertsmith.extract.html.md): Level 0: what can be extracted from a part’s Markdown without judgement.
+- [expertsmith.idealist](_autosummary/expertsmith.idealist.html.md): What other people’s skills on a subject gave us: ideas, kept as data, and no text of theirs.
 - [expertsmith.ingest](_autosummary/expertsmith.ingest.html.md): Read a source into parts: the reader seam and its default, built on dn.
 - [expertsmith.lint](_autosummary/expertsmith.lint.html.md): Check every agent-written layer against the text: anchors, quotes, positions, links.
 - [expertsmith.mcp](_autosummary/expertsmith.mcp.html.md): A built agent’s corpus as an MCP server (expertsmith serve &lt;bundle&gt;; needs expertsmith&#91;mcp&#93;).
@@ -29,7 +30,7 @@
 - [expertsmith.split](_autosummary/expertsmith.split.html.md): Split a book’s PDF into one PDF per chapter, each under a size cap.
 - [expertsmith.tools](_autosummary/expertsmith.tools.html.md): The verbs of expertsmith: the single list every surface is built from.
 - [For AI agents](ai-agents.html.md): expertsmith ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-31 15:26 UTC from commit 5e916d5 on branch main, for experts...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-31 17:54 UTC from commit babe31a on branch main, for experts...
 
 ## Optional
 

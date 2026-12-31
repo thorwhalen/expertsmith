@@ -1,0 +1,23 @@
+expertsmith.idealist
+====================
+
+.. automodule:: expertsmith.idealist
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      READ
+      RUN
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      compare
+      problems
+      render
+      shared_runs
+      write_page
+   

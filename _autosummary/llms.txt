@@ -13,6 +13,7 @@
 - [expertsmith.emit](expertsmith.emit.html.md): Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.
 - [expertsmith.executors](expertsmith.executors.html.md): Who does the judgement work of a plan: the executor= seam of expertsmith deepen.
 - [expertsmith.extract](expertsmith.extract.html.md): Level 0: what can be extracted from a part’s Markdown without judgement.
+- [expertsmith.idealist](expertsmith.idealist.html.md): What other people’s skills on a subject gave us: ideas, kept as data, and no text of theirs.
 - [expertsmith.ingest](expertsmith.ingest.html.md): Read a source into parts: the reader seam and its default, built on dn.
 - [expertsmith.lint](expertsmith.lint.html.md): Check every agent-written layer against the text: anchors, quotes, positions, links.
 - [expertsmith.mcp](expertsmith.mcp.html.md): A built agent’s corpus as an MCP server (expertsmith serve &lt;bundle&gt;; needs expertsmith&#91;mcp&#93;).
