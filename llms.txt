@@ -29,7 +29,7 @@
 - [expertsmith.split](_autosummary/expertsmith.split.html.md): Split a book’s PDF into one PDF per chapter, each under a size cap.
 - [expertsmith.tools](_autosummary/expertsmith.tools.html.md): The verbs of expertsmith: the single list every surface is built from.
 - [For AI agents](ai-agents.html.md): expertsmith ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-31 15:15 UTC from commit 38861bc on branch main, for experts...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-31 15:26 UTC from commit 5e916d5 on branch main, for experts...
 
 ## Optional
 

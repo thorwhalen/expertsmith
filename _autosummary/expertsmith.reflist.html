@@ -177,6 +177,9 @@ only the addresses in the records and the open copies that the registry lists.</
 <tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.reflist.RESOLVERS" title="expertsmith.reflist.RESOLVERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESOLVERS</span></code></a></p></td>
 <td><p>Hosts that only point elsewhere, or are made for programs.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.reflist.HIDES_PRIVATE" title="expertsmith.reflist.HIDES_PRIVATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HIDES_PRIVATE</span></code></a></p></td>
+<td><p>Hosts that answer "not found" for what is private, so that nobody learns it exists.</p></td>
+</tr>
 </tbody>
 </table>
 <p class="rubric">Functions</p>
@@ -240,6 +243,11 @@ only the addresses in the records and the open copies that the registry lists.</
 </tr>
 </tbody>
 </table>
+<dl class="py data">
+<dt class="sig sig-object py" id="expertsmith.reflist.HIDES_PRIVATE">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.reflist.</span></span><span class="sig-name descname"><span class="pre">HIDES_PRIVATE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'gist.github.com',</span> <span class="pre">'github.com',</span> <span class="pre">'gitlab.com'})</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.reflist.HIDES_PRIVATE" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.reflist.HIDES_PRIVATE'">¶</a></dt>
+<dd><p>Hosts that answer “not found” for what is private, so that nobody learns it exists.</p>
+</dd></dl>
 <dl class="py data">
 <dt class="sig sig-object py" id="expertsmith.reflist.MIN_WORDS">
 <span class="sig-prename descclassname"><span class="pre">expertsmith.reflist.</span></span><span class="sig-name descname"><span class="pre">MIN_WORDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1800</span></span><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.reflist.MIN_WORDS" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.reflist.MIN_WORDS'">¶</a></dt>
@@ -490,6 +498,7 @@ open, legal copies, best first). <code class="docutils literal notranslate"><spa
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
+<li><a :data-current="activeSection === '#expertsmith.reflist.HIDES_PRIVATE'" class="reference internal" href="#expertsmith.reflist.HIDES_PRIVATE"><code class="docutils literal notranslate"><span class="pre">HIDES_PRIVATE</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.reflist.MIN_WORDS'" class="reference internal" href="#expertsmith.reflist.MIN_WORDS"><code class="docutils literal notranslate"><span class="pre">MIN_WORDS</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.reflist.MIN_WORDS_WEB'" class="reference internal" href="#expertsmith.reflist.MIN_WORDS_WEB"><code class="docutils literal notranslate"><span class="pre">MIN_WORDS_WEB</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.reflist.REACH'" class="reference internal" href="#expertsmith.reflist.REACH"><code class="docutils literal notranslate"><span class="pre">REACH</span></code></a></li>
@@ -525,7 +534,7 @@ open, legal copies, best first). <code class="docutils literal notranslate"><spa
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=53b53b71"></script>
+<script src="../_static/documentation_options.js?v=a83ce22a"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

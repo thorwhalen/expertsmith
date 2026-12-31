@@ -33,6 +33,7 @@ only the addresses in the records and the open copies that the registry lists.
 | [`MIN_WORDS`](#expertsmith.reflist.MIN_WORDS)     | Under this many words before its own reference list, a scholarly page is an abstract or a preview.                               |
 | [`MIN_WORDS_WEB`](#expertsmith.reflist.MIN_WORDS_WEB) | The same for a page that is not a scholarly work (a blog post, a project page).                                                  |
 | [`RESOLVERS`](#expertsmith.reflist.RESOLVERS)     | Hosts that only point elsewhere, or are made for programs.                                                                       |
+| [`HIDES_PRIVATE`](#expertsmith.reflist.HIDES_PRIVATE) | Hosts that answer "not found" for what is private, so that nobody learns it exists.                                              |
 
 ### Functions
 
@@ -58,6 +59,10 @@ only the addresses in the records and the open copies that the registry lists.
 
 | [`RefusedAddress`](#expertsmith.reflist.RefusedAddress)   | An address that is not opened: not http(s), or not on the public internet.   |
 |-------------------------------------------------------------------|------------------------------------------------------------------------------|
+
+### expertsmith.reflist.HIDES_PRIVATE *= frozenset({'gist.github.com', 'github.com', 'gitlab.com'})*
+
+Hosts that answer “not found” for what is private, so that nobody learns it exists.
 
 ### expertsmith.reflist.MIN_WORDS *= 1800*
 

@@ -13,6 +13,7 @@ expertsmith.reflist
       MIN_WORDS
       MIN_WORDS_WEB
       RESOLVERS
+      HIDES_PRIVATE
    
    .. rubric:: Functions
 

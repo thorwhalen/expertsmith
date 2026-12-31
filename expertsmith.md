@@ -1,4 +1,4 @@
-> built 2026-12-31 15:15 UTC from 38861bc (main) · expertsmith 0.0.8. Details: build_info.json
+> built 2026-12-31 15:26 UTC from 5e916d5 (main) · expertsmith 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -1887,6 +1887,7 @@ only the addresses in the records and the open copies that the registry lists.
 | [`MIN_WORDS`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.MIN_WORDS)     | Under this many words before its own reference list, a scholarly page is an abstract or a preview.                               |
 | [`MIN_WORDS_WEB`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.MIN_WORDS_WEB) | The same for a page that is not a scholarly work (a blog post, a project page).                                                  |
 | [`RESOLVERS`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.RESOLVERS)     | Hosts that only point elsewhere, or are made for programs.                                                                       |
+| [`HIDES_PRIVATE`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.HIDES_PRIVATE) | Hosts that answer "not found" for what is private, so that nobody learns it exists.                                              |
 
 ### Functions
 
@@ -1912,6 +1913,10 @@ only the addresses in the records and the open copies that the registry lists.
 
 | [`RefusedAddress`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.RefusedAddress)   | An address that is not opened: not http(s), or not on the public internet.   |
 |-------------------------------------------------------------------|------------------------------------------------------------------------------|
+
+### expertsmith.reflist.HIDES_PRIVATE *= frozenset({'gist.github.com', 'github.com', 'gitlab.com'})*
+
+Hosts that answer “not found” for what is private, so that nobody learns it exists.
 
 ### expertsmith.reflist.MIN_WORDS *= 1800*
 
@@ -3235,7 +3240,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-31 15:15 UTC** from commit 38861bc on branch main, for **expertsmith 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-31 15:26 UTC** from commit 5e916d5 on branch main, for **expertsmith 0.0.10** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3244,9 +3249,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 38861bcdd2ed37b5e26f1f30f7e3783f50f2f9dd  |
+| Commit              | 5e916d527905c9a2255e8ac60007fcaa44b92f87  |
 | Branch              | main                                      |
-| Tags at this commit | none                                      |
+| Tags at this commit | 0.0.10                                    |
 | Working tree        | clean                                     |
 | Remote              | https://github.com/thorwhalen/expertsmith |
 
@@ -3255,9 +3260,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52988457404                                                                   |
+| Run          | 52990174533                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 38861bcdd2ed37b5e26f1f30f7e3783f50f2f9dd (in the history of the built commit) |
+| Event commit | 99e0d4c6a606cc97a953f649c22f254e07689372 (in the history of the built commit) |
 
 ## Tools
 
@@ -3282,13 +3287,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.8, the same as the documented version.
+Latest release: 0.0.10, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 38861bcdd2ed37b5e26f1f30f7e3783f50f2f9dd
+git checkout 5e916d527905c9a2255e8ac60007fcaa44b92f87
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
