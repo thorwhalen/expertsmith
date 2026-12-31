@@ -1,16 +1,18 @@
 """The reference list: pages to records, addresses opened, records to pages. No network."""
 
-import http.client
 import json
+import os
 import socket
 import threading
+import time
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 
-from expertsmith import check_references, collect_references, reference_index, reflist
-from expertsmith.base import ExpertsmithError, read_jsonl, write_jsonl, write_text
+from expertsmith import base, check_references, collect_references, reference_index, reflist
+from expertsmith.base import ExpertsmithError, read_jsonl, replace_text, write_jsonl, write_text
 
 PAGE = """# Bread
 
@@ -27,6 +29,7 @@ Salt slows yeast [1]. Rye needs acid [2].
 [3] Kneading by hand, a book without an address, 1950
 """
 WORDS = b"<p>" + b"word " * 5000 + b"</p>"
+real_sleep = time.sleep
 SALT, RYE = "10.1000/salt", "example.org/rye_(old)"
 
 
@@ -167,7 +170,7 @@ def test_an_odd_line_separator_in_a_title_does_not_break_the_file(tmp_path):
 def test_an_interrupted_write_leaves_the_old_file(tmp_path):
     path = write_text(tmp_path / "f.txt", "old")
     with pytest.raises(UnicodeEncodeError):
-        write_text(path, "new \ud800")
+        replace_text(path, "new \ud800")
     assert path.read_text(encoding="utf-8") == "old" and [p.name for p in tmp_path.iterdir()] == ["f.txt"]
 
 
@@ -207,7 +210,7 @@ def test_what_is_written_during_a_check_stays(data):
     assert by_id(data)[SALT]["found"]["reach"] == "dead"
 
 
-@pytest.mark.parametrize("error", [http.client.IncompleteRead(b""), KeyError("title"), OSError("x")])
+@pytest.mark.parametrize("error", [TypeError("x"), KeyError("title")])
 def test_one_odd_record_never_costs_the_others(data, error):
     def registry(record, *, fetch):
         if record["id"] == SALT:
@@ -369,3 +372,192 @@ def test_records_keep_unknown_fields(data):
     write_in(data, SALT, shelf="top")
     reflist.check(data, fetch=web({}), registry=nothing)
     assert json.loads(data.read_text(encoding="utf-8").splitlines()[0])["shelf"] == "top"
+
+
+# ------------------------------------------------------------------------------ what a second review found
+
+
+def test_replacing_a_file_leaves_links_and_special_files_what_they_are(tmp_path):
+    real = write_text(tmp_path / "real.txt", "old")
+    link = tmp_path / "link.txt"
+    link.symlink_to(real)
+    replace_text(link, "new")
+    assert link.is_symlink() and real.read_text(encoding="utf-8") == "new"
+    replace_text(Path(os.devnull), "x")
+    assert not Path(os.devnull).is_file()
+
+
+def test_an_address_that_holds_a_doi_is_kept_as_written():
+    url = "https://www.frontiersin.org/articles/10.3389/fpsyg.2017.00001/full"
+    assert reflist.parse_entry(f"[1] Baker A. Salt. 2017. {url}")["url"] == url
+
+
+@pytest.mark.parametrize("broken", ["", '{"id": "x"', None])
+def test_a_check_never_writes_over_a_file_that_lost_its_records(data, broken):
+
+    def registry(record, *, fetch):
+        data.unlink() if broken is None else write_text(data, broken)
+        return {}
+
+    with pytest.raises(ExpertsmithError, match="found"):
+        reflist.check(data, fetch=web({}), registry=registry, workers=1)
+    assert (data.read_text(encoding="utf-8") if data.exists() else None) == broken
+    beside = data.with_name(data.name + ".found")
+    assert {r["found"]["reach"] for r in base.read_jsonl(beside)} == {"dead"}
+
+
+def test_a_row_without_id_written_by_hand_is_no_trouble(data):
+    with data.open("a", encoding="utf-8") as f:
+        f.write('{"title": "Rolls", "url": "https://e.org/rolls"}\n')
+    reflist.check(data, fetch=web({}), registry=lambda r, *, fetch: {})
+    assert any(r.get("title") == "Rolls" and r["found"]["reach"] == "dead" for r in by_id(data).values())
+
+
+def test_a_silent_registry_does_not_stop_the_check_and_failures_move_on(data):
+    def silent(record, *, fetch):
+        raise OSError("no route")
+
+    result = reflist.check(data, fetch=web({}), registry=silent)
+    assert result["checked"] == result["registry_silent"] > 0 and not result["failed"]
+
+    def broken(record, *, fetch):
+        raise KeyError("x")
+
+    again = {**{r["id"]: r for r in by_id(data).values()}}
+    base.write_jsonl(data, [{k: v for k, v in r.items() if k != "found"} for r in again.values()])
+    first = reflist.check(data, fetch=web({}), registry=broken, limit=1)["failed"]
+    second = reflist.check(data, fetch=web({}), registry=broken, limit=1)["failed"]
+    assert first and second and first.keys() != second.keys()
+
+
+def test_a_long_web_page_about_a_book_is_not_its_text():
+    record = {"id": "x", "type": "book", "title": "Rolls", "url": "https://shop.org/rolls"}
+    long = {"https://shop.org/rolls": (200, "text/html", WORDS), "https://free.org/rolls": (200, "text/html", WORDS)}
+    assert reflist.check_one(record, fetch=web(long), registry=nothing)["reach"] == "page"
+    free = {**record, "open_url": "https://free.org/rolls"}
+    found = reflist.check_one(free, fetch=web(long), registry=nothing)
+    assert (found["reach"], found["reach_url"]) == ("text", "https://free.org/rolls")
+
+
+@pytest.mark.parametrize("heading", [b"Reference list", b"Notes", b"References"])
+def test_a_list_of_books_is_not_prose(heading):
+    entry = b"<li>Baker, Anna. 2001. A long enough title on salt, yeast and flour. Oxford University Press.</li>"
+    page = b"<li>References</li><p>" + b"word " * 200 + b"</p><h2>" + heading + b"</h2>" + entry * 130
+    assert reflist.judge(200, "text/html", page) == "page"
+
+
+def cite(folder, name, *entries):
+    listed = "\n".join(f"[{n}] {e}" for n, e in enumerate(entries, 1))
+    return write_text(folder / name, f"# Page\n\nIt helps [1].\n\n## REFERENCES\n\n{listed}\n")
+
+
+def annotate(data, **fields):
+    base.write_jsonl(data, [{**r, **fields} for r in base.read_jsonl(data)])
+
+
+def test_notes_go_only_to_the_same_work(tmp_path):
+    data = tmp_path / "refs.jsonl"
+    old = "[Introduction — Baker A. 1990](https://e.org/a)"
+    reflist.collect([cite(tmp_path, "p.md", old)], data)
+    annotate(data, good_for="bread")
+    reflist.collect([cite(tmp_path, "p.md", "[Introduction — Miller B. 2020](https://e.org/b)")], data)
+    records = [reflist.view(r) for r in by_id(data).values()]
+    assert {r["url"]: r.get("good_for") for r in records if r["cited_in"]} == {"https://e.org/b": None}
+    assert [r["good_for"] for r in by_id(data).values() if reflist.is_retired(r)] == ["bread"]
+
+
+def test_an_heir_keeps_its_own_address(tmp_path):
+    data = tmp_path / "refs.jsonl"
+    reflist.collect([cite(tmp_path, "p.md", "[Salt — Baker A. 1990](https://e.org/dead)")], data)
+    annotate(data, good_for="bread", url="https://e.org/dead")
+    reflist.collect([cite(tmp_path, "p.md", "[Salt — Baker A. 1990](https://e.org/live)")], data)
+    (record,) = map(reflist.view, by_id(data).values())
+    assert (record["url"], record["good_for"]) == ("https://e.org/live", "bread")
+
+
+def test_joined_lists_and_whole_folders_forget_what_is_gone(tmp_path):
+    bundle, joined = tmp_path / "bundle.jsonl", tmp_path / "joined.jsonl"
+    entry = "[Salt — Baker A. 1990](https://e.org/salt)"
+    reflist.collect([cite(tmp_path, "p.md", entry)], bundle)
+    annotate(bundle, good_for="old")
+    with pytest.raises(ExpertsmithError, match="prefix"):
+        reflist.collect([bundle], joined)
+    reflist.collect([bundle], joined, prefix="b/")
+    annotate(bundle, good_for="new")
+    reflist.collect([bundle], joined, prefix="b/")
+    assert [r["good_for"] for r in by_id(joined).values()] == ["new"]
+    reflist.collect([cite(tmp_path, "q.md", entry)], bundle, whole=True)
+    reflist.collect([bundle], joined, prefix="b/")
+    (record,) = map(reflist.view, by_id(joined).values())
+    assert record["cited_in"] == ["b/q"]
+
+
+def test_a_title_that_starts_with_sources_is_no_reference_section(tmp_path):
+    page = write_text(tmp_path / "p.md", "# Sources of error in baking\n\n1. Weigh the flour.\n")
+    assert reflist.collect([page], tmp_path / "refs.jsonl")["works"] == 0
+
+
+@pytest.mark.parametrize(
+    "title, is_label",
+    [
+        ("Baker 2019", True),
+        ("Baker, Miller & Cook 2019", True),
+        ("van Baker et al. (2019)", True),
+        ("World Energy Outlook 2019", False),
+        ("Baker A. Salt and bread, 2019", False),
+    ],
+)
+def test_what_is_a_label_and_not_a_title(title, is_label):
+    assert bool(reflist._AUTHOR_YEAR.match(title)) == is_label
+
+
+def test_one_common_word_does_not_make_two_titles_the_same():
+    assert not reflist.same_title("Memory: a contribution to experimental psychology", "Working memory in chess")
+
+
+def test_an_odd_copy_in_the_registry_is_no_problem_of_the_record():
+    record = {"id": "x", "title": "Rolls", "url": "https://e.org/rolls"}
+    found = reflist.check_one(record, fetch=web({}), registry=holds(copies=["ftp://e.org/rolls"]))
+    assert "ftp" not in found.get("problem", "")
+
+
+def test_behind_a_proxy_private_targets_are_refused_too(monkeypatch):
+    monkeypatch.setattr(reflist, "_proxies", lambda: frozenset({"proxy.org"}))
+    with pytest.raises(reflist.RefusedAddress):
+        reflist.fetch("http://169.254.169.254/latest/meta-data/")
+
+
+def test_slow_headers_are_cut_at_the_deadline(monkeypatch):
+    server = socket.create_server(("127.0.0.1", 0))
+
+    def drip():
+        connection, _ = server.accept()
+        try:
+            connection.sendall(b"HTTP/1.1 200 OK\r\n")
+            for n in range(100):
+                connection.sendall(b"X-%d: a\r\n" % n)
+                real_sleep(0.1)
+        except OSError:
+            pass
+
+    threading.Thread(target=drip, daemon=True).start()
+    monkeypatch.setattr(reflist, "DEADLINE", 0.5)
+    monkeypatch.setattr(reflist, "_is_public", lambda address: True)
+    begun = time.monotonic()
+    with pytest.raises(TimeoutError):
+        reflist.fetch(f"http://127.0.0.1:{server.getsockname()[1]}/")
+    assert time.monotonic() - begun < 5
+    server.close()
+
+
+@pytest.mark.parametrize("body", [b"2001/" * 40_000, b"<nav>" * 40_000 + b"</svg>" * 40_000])
+def test_odd_pages_are_read_in_reasonable_time(body):
+    begun = time.monotonic()
+    reflist.judge(200, "text/html", body)
+    assert time.monotonic() - begun < 3
+
+
+def test_a_book_found_free_at_its_own_address_is_under_free():
+    found = {"reach": "text", "reach_url": "https://e.org/b", "open": True, "checked": "2020-01-01"}
+    record = {"id": "x", "type": "book", "title": "Rolls", "url": "https://e.org/b", "cited": {"p": {}}, "found": found}
+    assert "Not free" not in reflist.render_books([record], title="Books")

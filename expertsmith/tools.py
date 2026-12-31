@@ -893,7 +893,9 @@ def install_skills(*, target: str = "~/.claude") -> dict:
 # A list of references kept as data beside a bundle's sources: see :mod:`expertsmith.reflist`.
 
 
-def collect_references(pages, *, data: str, prefix: str = "", topic: str = "") -> dict:
+def collect_references(
+    pages, *, data: str, prefix: str = "", topic: str = "", whole: bool = False
+) -> dict:
     """Read the references of Markdown pages into a data file, one JSON record per work.
 
     Joined by DOI or address. Run it again after the pages change: what they say is read anew, and what
@@ -903,8 +905,10 @@ def collect_references(pages, *, data: str, prefix: str = "", topic: str = "") -
         pages: A Markdown page, a folder of them, a ``.jsonl`` of records (another such data file, or rows
             somebody wrote), or a list of these.
         data: The data file (made when missing).
-        prefix: Put before the names of the citing pages, to tell several experts apart in one file.
+        prefix: Put before the names of the citing pages, to tell several experts apart in one file. Another list's
+            data needs one: each reading of it replaces what the last one brought.
         topic: A topic to put on every work of these pages.
+        whole: These pages are all there is under the prefix: forget the citations by any other page (renamed, deleted).
     """
     given = [pages] if isinstance(pages, (str, Path)) else list(pages)
     files: list = []
@@ -918,7 +922,9 @@ def collect_references(pages, *, data: str, prefix: str = "", topic: str = "") -
             files.append((path, path.stem))
     if missing := [str(f) for f, _ in files if not f.is_file()]:
         raise ExpertsmithError(f"Not a file: {', '.join(missing)}")
-    return _reflist.collect(files, Path(data).expanduser(), prefix=prefix, topic=topic)
+    return _reflist.collect(
+        files, Path(data).expanduser(), prefix=prefix, topic=topic, whole=whole
+    )
 
 
 def check_references(

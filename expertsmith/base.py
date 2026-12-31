@@ -35,10 +35,11 @@ import json
 import os
 import re
 import shutil
+import tempfile
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 MANIFEST_FILE = "expertsmith.json"
 #: What the manifest was called while the package was named ``conjure`` (never released
@@ -229,17 +230,32 @@ class Bundle:
 
 
 def write_text(path: Path, text: str) -> Path:
-    """Write ``text`` to ``path``, creating folders; returns the path.
-
-    Written beside it first, then put in its place: an interruption leaves the old file whole.
-    """
+    """Write ``text`` to ``path``, creating folders; returns the path."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def replace_text(path: Path, text: str) -> Path:
+    """Like :func:`write_text`, for a file somebody also writes in: an interruption leaves the old one whole.
+
+    Written beside it first, then put in its place. What is not a regular file is written directly.
+    """
     real = path.resolve()  # through a link, the file it leads to
-    beside = real.with_name(f".{real.name}.{os.getpid()}.tmp")
+    if real.exists() and not real.is_file():
+        return write_text(path, text)
+    real.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=real.parent, prefix=".tmp-")
+    beside = Path(name)
     try:
-        beside.write_text(text, encoding="utf-8")
+        with os.fdopen(handle, "w", encoding="utf-8") as f:
+            f.write(text)
         if real.exists():
             shutil.copymode(real, beside)
+        else:
+            mask = os.umask(0)
+            os.umask(mask)
+            beside.chmod(0o666 & ~mask)
         os.replace(beside, real)
     finally:
         beside.unlink(missing_ok=True)
@@ -264,9 +280,11 @@ def read_jsonl(path: Path) -> list:
     return out
 
 
-def write_jsonl(path: Path, records: Iterable[dict]) -> Path:
+def write_jsonl(
+    path: Path, records: Iterable[dict], *, write: Callable = write_text
+) -> Path:
     """Write ``records`` as JSON lines."""
-    return write_text(
+    return write(
         path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
     )
 
