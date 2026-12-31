@@ -18,7 +18,9 @@ expertsmith.tools
       brief
       build
       check_partition
+      check_references
       check_release
+      collect_references
       consent
       deepen
       emit
@@ -31,6 +33,7 @@ expertsmith.tools
       partition
       partition_prompt
       plan
+      reference_index
       resolve
       rights
       roster

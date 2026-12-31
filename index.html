@@ -97,6 +97,7 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.merge.html">expertsmith.merge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.originals.html">expertsmith.originals</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.partitioning.html">expertsmith.partitioning</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.reflist.html">expertsmith.reflist</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.rights.html">expertsmith.rights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.routing.html">expertsmith.routing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/expertsmith.runtime.html">expertsmith.runtime</a></li>
@@ -163,6 +164,18 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">expertsmith<span class="w"> </span>supplement<span class="w"> </span>topic-expert<span class="w"> </span>topic-expert/reports/since-2021.md<span class="w"> </span>--when<span class="w"> </span><span class="s2">"for results later than 2021"</span>
 </span></code></pre></div>
 </div>
+</section>
+<section id="its-references-kept-as-data">
+<h2>Its references, kept as data<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#its-references-kept-as-data" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#its-references-kept-as-data'">¶</a></h2>
+<p>An expert should also send its reader to the right work, and know which addresses an agent can read. Keep the references of its pages in one JSON Lines file, and generate the pages from it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">expertsmith<span class="w"> </span>collect-references<span class="w"> </span>topic-expert/sources<span class="w"> </span>refs.jsonl<span class="w">          </span><span class="c1"># one record per work, joined by DOI or address</span>
+</span><span id="line-2">expertsmith<span class="w"> </span>check-references<span class="w"> </span>refs.jsonl<span class="w">                                 </span><span class="c1"># opens each address; exit code 1 on a dead one or a wrong DOI</span>
+</span><span id="line-3">expertsmith<span class="w"> </span>reference-index<span class="w"> </span>refs.jsonl<span class="w"> </span>topic-expert/sources/references.md<span class="w"> </span>--topics<span class="w"> </span>topics.json
+</span><span id="line-4">expertsmith<span class="w"> </span>reference-index<span class="w"> </span>refs.jsonl<span class="w"> </span>topic-expert/sources/books.md<span class="w"> </span>--books<span class="w">   </span><span class="c1"># free ones first, then the others with their price</span>
+</span></code></pre></div>
+</div>
+<p>A reference is an entry under a page’s “References” heading (or “Bibliography”, “Works cited”, “Further reading”, “Sources”), <code class="docutils literal notranslate"><span class="pre">[1]</span> <span class="pre">[Title</span> <span class="pre">—</span> <span class="pre">Authors.</span> <span class="pre">Journal,</span> <span class="pre">2020](https://doi.org/...)</span></code>. The check says what an agent finds there, with the date: <code class="docutils literal notranslate"><span class="pre">text</span></code>, <code class="docutils literal notranslate"><span class="pre">page</span></code> (an abstract or a preview), <code class="docutils literal notranslate"><span class="pre">blocked</span></code> (it refuses programs), <code class="docutils literal notranslate"><span class="pre">unsure</span></code> or <code class="docutils literal notranslate"><span class="pre">dead</span></code>. For a DOI it asks <a class="reference external" href="https://openalex.org" rel="nofollow noopener">OpenAlex<svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a> for the registered title and for open copies, and tries those. It never logs in and never asks a source of unlicensed copies. When in doubt it says <code class="docutils literal notranslate"><span class="pre">page</span></code>, since an agent that takes a preview for the whole work answers from the preview.</p>
+<p>Write into a record what no program can know: <code class="docutils literal notranslate"><span class="pre">good_for</span></code> (the question to open it for), <code class="docutils literal notranslate"><span class="pre">type</span></code>, and for a book <code class="docutils literal notranslate"><span class="pre">price</span></code>, <code class="docutils literal notranslate"><span class="pre">price_url</span></code>, <code class="docutils literal notranslate"><span class="pre">price_seen</span></code>, <code class="docutils literal notranslate"><span class="pre">against</span></code> and <code class="docutils literal notranslate"><span class="pre">owned</span></code>. Collecting again keeps it, also when an address on a page is corrected, and a check never touches it. A work no page cites any more stays in the file and out of the index. Without a written <code class="docutils literal notranslate"><span class="pre">type</span></code> of <code class="docutils literal notranslate"><span class="pre">web</span></code> or <code class="docutils literal notranslate"><span class="pre">report</span></code> a short page counts as <code class="docutils literal notranslate"><span class="pre">page</span></code>. Several experts can share one file: collect each one’s data file with <code class="docutils literal notranslate"><span class="pre">--prefix</span></code>. Where nobody wrote <code class="docutils literal notranslate"><span class="pre">good_for</span></code>, the index shows the sentence that cites the work.</p>
 </section>
 <section id="several-books-experts-by-subject-not-by-book">
 <h2>Several books: experts by subject, not by book<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#several-books-experts-by-subject-not-by-book" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#several-books-experts-by-subject-not-by-book'">¶</a></h2>
@@ -241,13 +254,14 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-29 08:47 UTC from <a href="https://github.com/thorwhalen/expertsmith/commit/30ff9b12009c0d71b1c1c7d46796be9cdecac97f">30ff9b1</a> (main) · expertsmith 0.0.6 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-31 15:00 UTC from <a href="https://github.com/thorwhalen/expertsmith/commit/275b7d1ff616c957df89a83d0d813d50d45db6c0">275b7d1</a> (main) · expertsmith 0.0.7 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
 <li><a :data-current="activeSection === '#go-deeper'" class="reference internal" href="#go-deeper">Go deeper</a></li>
 <li><a :data-current="activeSection === '#use-a-built-agent'" class="reference internal" href="#use-a-built-agent">Use a built agent</a></li>
 <li><a :data-current="activeSection === '#several-sources'" class="reference internal" href="#several-sources">Several sources</a></li>
+<li><a :data-current="activeSection === '#its-references-kept-as-data'" class="reference internal" href="#its-references-kept-as-data">Its references, kept as data</a></li>
 <li><a :data-current="activeSection === '#several-books-experts-by-subject-not-by-book'" class="reference internal" href="#several-books-experts-by-subject-not-by-book">Several books: experts by subject, not by book</a></li>
 <li><a :data-current="activeSection === '#one-file-per-chapter'" class="reference internal" href="#one-file-per-chapter">One file per chapter</a></li>
 <li><a :data-current="activeSection === '#rights'" class="reference internal" href="#rights">Rights</a></li>
@@ -265,7 +279,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=1fd71caa"></script>
+<script src="_static/documentation_options.js?v=bbaf98b3"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

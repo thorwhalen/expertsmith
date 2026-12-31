@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-29 08:47 UTC** from commit 30ff9b1 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-31 15:00 UTC** from commit 275b7d1 on branch main, for **expertsmith 0.0.7** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install expertsmith` gives newer code than these docs describe.
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install expertsmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f  |
+| Commit              | 275b7d1ff616c957df89a83d0d813d50d45db6c0  |
 | Branch              | main                                      |
 | Tags at this commit | none                                      |
 | Working tree        | clean                                     |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52484540920                                                                   |
+| Run          | 52986243717                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f (in the history of the built commit) |
+| Event commit | 275b7d1ff616c957df89a83d0d813d50d45db6c0 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.7, newer than the documented version (0.0.6).
+Latest release: 0.0.8, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 30ff9b12009c0d71b1c1c7d46796be9cdecac97f
+git checkout 275b7d1ff616c957df89a83d0d813d50d45db6c0
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

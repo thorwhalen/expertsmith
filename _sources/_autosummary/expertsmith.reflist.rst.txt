@@ -1,0 +1,43 @@
+expertsmith.reflist
+===================
+
+.. automodule:: expertsmith.reflist
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      REACH
+      WORK_TYPES
+      MIN_WORDS
+      MIN_WORDS_WEB
+      RESOLVERS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check
+      check_one
+      citing_sentences
+      collect
+      fetch
+      guess_type
+      is_retired
+      judge
+      openalex
+      parse_entry
+      record_id
+      render
+      render_books
+      same_title
+      view
+      write_page
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      RefusedAddress
+   

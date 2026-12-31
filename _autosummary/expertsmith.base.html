@@ -98,6 +98,7 @@
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.merge.html">expertsmith.merge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.originals.html">expertsmith.originals</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.partitioning.html">expertsmith.partitioning</a></li>
+<li class="toctree-l3"><a class="reference internal" href="expertsmith.reflist.html">expertsmith.reflist</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.rights.html">expertsmith.rights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.routing.html">expertsmith.routing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="expertsmith.runtime.html">expertsmith.runtime</a></li>
@@ -217,19 +218,22 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.read_manifest" title="expertsmith.base.read_manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_manifest</span></code></a>(path)</p></td>
 <td><p>The manifest in the file <code class="docutils literal notranslate"><span class="pre">path</span></code>, its version under <a class="reference internal" href="#expertsmith.base.VERSION_KEY" title="expertsmith.base.VERSION_KEY"><code class="xref py py-data docutils literal notranslate"><span class="pre">VERSION_KEY</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.sha256_file" title="expertsmith.base.sha256_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_file</span></code></a>(path)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.replace_text" title="expertsmith.base.replace_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">replace_text</span></code></a>(path, text)</p></td>
+<td><p>Like <a class="reference internal" href="#expertsmith.base.write_text" title="expertsmith.base.write_text"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_text()</span></code></a>, for a file somebody also writes in: an interruption leaves the old one whole.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.sha256_file" title="expertsmith.base.sha256_file"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_file</span></code></a>(path)</p></td>
 <td><p>The SHA-256 of a file's bytes, read in chunks.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.sha256_text" title="expertsmith.base.sha256_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_text</span></code></a>(text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.sha256_text" title="expertsmith.base.sha256_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256_text</span></code></a>(text)</p></td>
 <td><p>The SHA-256 of <code class="docutils literal notranslate"><span class="pre">text</span></code> (UTF-8), as hex.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.slugify" title="expertsmith.base.slugify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slugify</span></code></a>(text, *[, max_length])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.slugify" title="expertsmith.base.slugify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">slugify</span></code></a>(text, *[, max_length])</p></td>
 <td><p>A lowercase, hyphenated, ASCII form of <code class="docutils literal notranslate"><span class="pre">text</span></code>, usable as a skill name.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.write_jsonl" title="expertsmith.base.write_jsonl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_jsonl</span></code></a>(path, records)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.write_jsonl" title="expertsmith.base.write_jsonl"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_jsonl</span></code></a>(path, records, *[, write])</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">records</span></code> as JSON lines.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#expertsmith.base.write_text" title="expertsmith.base.write_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_text</span></code></a>(path, text)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#expertsmith.base.write_text" title="expertsmith.base.write_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_text</span></code></a>(path, text)</p></td>
 <td><p>Write <code class="docutils literal notranslate"><span class="pre">text</span></code> to <code class="docutils literal notranslate"><span class="pre">path</span></code>, creating folders; returns the path.</p></td>
 </tr>
 </tbody>
@@ -426,6 +430,17 @@ under that name): such a bundle is read as it is, and its next save writes the n
 </dl>
 </dd></dl>
 <dl class="py function">
+<dt class="sig sig-object py" id="expertsmith.base.replace_text">
+<span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">replace_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/base.html#replace_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.replace_text" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.replace_text'">¶</a></dt>
+<dd><p>Like <a class="reference internal" href="#expertsmith.base.write_text" title="expertsmith.base.write_text"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_text()</span></code></a>, for a file somebody also writes in: an interruption leaves the old one whole.</p>
+<p>Written beside it first, then put in its place. What is not a regular file is written directly.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
 <dt class="sig sig-object py" id="expertsmith.base.sha256_file">
 <span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">sha256_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/base.html#sha256_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.sha256_file" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.sha256_file'">¶</a></dt>
 <dd><p>The SHA-256 of a file’s bytes, read in chunks.</p>
@@ -467,7 +482,7 @@ under that name): such a bundle is read as it is, and its next save writes the n
 </dd></dl>
 <dl class="py function">
 <dt class="sig sig-object py" id="expertsmith.base.write_jsonl">
-<span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">write_jsonl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">records</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/base.html#write_jsonl"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.write_jsonl" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.write_jsonl'">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">expertsmith.base.</span></span><span class="sig-name descname"><span class="pre">write_jsonl</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">records</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">write_text&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/expertsmith/base.html#write_jsonl"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#expertsmith.base.write_jsonl" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#expertsmith.base.write_jsonl'">¶</a></dt>
 <dd><p>Write <code class="docutils literal notranslate"><span class="pre">records</span></code> as JSON lines.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -513,6 +528,7 @@ under that name): such a bundle is read as it is, and its next save writes the n
 <li><a :data-current="activeSection === '#expertsmith.base.parts_of'" class="reference internal" href="#expertsmith.base.parts_of"><code class="docutils literal notranslate"><span class="pre">parts_of()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.read_jsonl'" class="reference internal" href="#expertsmith.base.read_jsonl"><code class="docutils literal notranslate"><span class="pre">read_jsonl()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.read_manifest'" class="reference internal" href="#expertsmith.base.read_manifest"><code class="docutils literal notranslate"><span class="pre">read_manifest()</span></code></a></li>
+<li><a :data-current="activeSection === '#expertsmith.base.replace_text'" class="reference internal" href="#expertsmith.base.replace_text"><code class="docutils literal notranslate"><span class="pre">replace_text()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.sha256_file'" class="reference internal" href="#expertsmith.base.sha256_file"><code class="docutils literal notranslate"><span class="pre">sha256_file()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.sha256_text'" class="reference internal" href="#expertsmith.base.sha256_text"><code class="docutils literal notranslate"><span class="pre">sha256_text()</span></code></a></li>
 <li><a :data-current="activeSection === '#expertsmith.base.slugify'" class="reference internal" href="#expertsmith.base.slugify"><code class="docutils literal notranslate"><span class="pre">slugify()</span></code></a></li>
@@ -531,7 +547,7 @@ under that name): such a bundle is read as it is, and its next save writes the n
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=1fd71caa"></script>
+<script src="../_static/documentation_options.js?v=bbaf98b3"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

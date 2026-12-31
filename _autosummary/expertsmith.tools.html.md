@@ -31,7 +31,9 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`brief`](#expertsmith.tools.brief)(bundle, task_id)                             | The prompt for one task of the plan: what an agent (or `deepen`'s executor) is told.                                                                     |
 | [`build`](#expertsmith.tools.build)(sources, \*[, out, title, author, ...])      | Build an expert agent from a book, an author's articles, or a folder of papers.                                                                          |
 | [`check_partition`](#expertsmith.tools.check_partition)(shelf)                             | Re-validate a plan after a person edited it; `ready` once every expert is accepted.                                                                      |
+| [`check_references`](#expertsmith.tools.check_references)(data, \*[, older_than_days, ...]) | Open the addresses of a reference list: is the work there, and can an agent read the text?                                                               |
 | [`check_release`](#expertsmith.tools.check_release)(bundle, \*[, allow_text, ...])       | Whether the bundle may be published (see [`expertsmith.rights`](expertsmith.rights.html.md#expertsmith.rights)).                        |
+| [`collect_references`](#expertsmith.tools.collect_references)(pages, \*, data[, prefix, ...]) | Read the references of Markdown pages into a data file, one JSON record per work.                                                                        |
 | [`consent`](#expertsmith.tools.consent)(bundle, value)                             | Record the author's consent to a first-person agent: `given` or `deceased`.                                                                              |
 | [`deepen`](#expertsmith.tools.deepen)(bundle, \*[, depth, facets, executor, ...]) | Do the planned judgement work, then merge, lint and emit: "go deeper".                                                                                   |
 | [`emit`](#expertsmith.tools.emit)(bundle, \*[, targets])                        | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                                                                             |
@@ -44,6 +46,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`partition`](#expertsmith.tools.partition)(shelf, \*[, k, min_chapters, ...])       | Propose a set of experts from a shelf of chapter notes; writes `plan.json`.                                                                              |
 | [`partition_prompt`](#expertsmith.tools.partition_prompt)(shelf, step, \*[, out, where])    | The brief for one agent step over a shelf: what to read, what to write, the rules.                                                                       |
 | [`plan`](#expertsmith.tools.plan)(bundle, \*[, depth, facets])                  | The tasks that take the bundle to its target depth (or to `depth`/`facets`), with a cost estimate.                                                       |
+| [`reference_index`](#expertsmith.tools.reference_index)(data, \*, out[, title, ...])       | Write the page a reader uses, from the data: which work to open for which question.                                                                      |
 | [`resolve`](#expertsmith.tools.resolve)(obj)                                       | A callable from itself or from a `"module:attribute"` string (how the CLI names a seam).                                                                 |
 | [`rights`](#expertsmith.tools.rights)(bundle, source, value)                      | Declare a source's rights (`public-domain`, `cc-by`, `own-work`, .                                                                                       |
 | [`roster`](#expertsmith.tools.roster)(shelf, \*[, out, title, bundles])           | Write the skill that says which of the accepted experts to ask.                                                                                          |
@@ -132,6 +135,22 @@ An expert accepted since the last run gets its chapters and labels recorded in
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### expertsmith.tools.check_references(data, `*`, older_than_days=30, workers=12, limit=0, registry='expertsmith.reflist:openalex')
+
+Open the addresses of a reference list: is the work there, and can an agent read the text?
+
+Writes the answer and the date into each record, as it goes. Fails (`ok` false) on a dead address, and on a
+DOI that belongs to another work.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The file that `collect-references` wrote.
+  * **older_than_days** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Leave alone what was checked more recently (0: check all again).
+  * **workers** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Addresses opened at once.
+  * **limit** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – At most this many records in this run, those never checked first (0: all).
+  * **registry** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – What knows titles and open copies: `"module:function"`, see `expertsmith.reflist.openalex`.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### expertsmith.tools.check_release(bundle, `*`, allow_text=False, allow_first_person=False)
 
 Whether the bundle may be published (see [`expertsmith.rights`](expertsmith.rights.html.md#expertsmith.rights)).
@@ -142,6 +161,24 @@ working text in `corpus/<source>/text/`, there even with `--no-text`), a file in
 without recorded consent, and a link among the supplements or in `sources/` that
 works only on this machine. Raises (the command line exits non-zero) when it holds.
 
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.collect_references(pages, `*`, data, prefix='', topic='', whole=False)
+
+Read the references of Markdown pages into a data file, one JSON record per work.
+
+Joined by DOI or address. Run it again after the pages change: what they say is read anew, and what
+somebody wrote in a record (`good_for`, `type`, `price`…) stays.
+
+* **Parameters:**
+  * **pages** – A Markdown page, a folder of them, a `.jsonl` of records (another such data file, or rows
+    somebody wrote), or a list of these.
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The data file (made when missing).
+  * **prefix** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Put before the names of the citing pages, to tell several experts apart in one file. Another list’s
+    data needs one: each reading of it replaces what the last one brought.
+  * **topic** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A topic to put on every work of these pages.
+  * **whole** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – These pages are all there is under the prefix: forget the citations by any other page (renamed, deleted).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -285,6 +322,20 @@ The tasks that take the bundle to its target depth (or to `depth`/`facets`), wit
 
 Giving `depth` or `facets` changes the bundle’s target: that is “go deeper”.
 
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.reference_index(data, `*`, out, title='References', intro='', books=False, topics='')
+
+Write the page a reader uses, from the data: which work to open for which question.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The file that `collect-references` wrote.
+  * **out** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The Markdown page to write (overwritten).
+  * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Its title.
+  * **intro** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A paragraph to put at its top.
+  * **books** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the ledger of books instead: the free ones, then the others with their price.
+  * **topics** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A JSON file `{topic or citing page: heading}`: the sections, in order.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 

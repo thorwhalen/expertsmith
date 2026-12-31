@@ -128,6 +128,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.merge.html">expertsmith.merge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.originals.html">expertsmith.originals</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.partitioning.html">expertsmith.partitioning</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.reflist.html">expertsmith.reflist</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.rights.html">expertsmith.rights</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.routing.html">expertsmith.routing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/expertsmith.runtime.html">expertsmith.runtime</a></li>
@@ -304,90 +305,97 @@
 </span><span id="line-113">        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
 </span><span id="line-114">            <span class="n">files</span> <span class="o">+=</span> <span class="n">expand_sources</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 </span><span id="line-115">            <span class="k">continue</span>
-</span><span id="line-116">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)):</span>
-</span><span id="line-117">            <span class="k">if</span> <span class="n">reader</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">takes</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
-</span><span id="line-118">                <span class="n">passed</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"no reader takes </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">suffix</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'files without an ending'</span><span class="si">}</span><span class="s2">"</span><span class="p">})</span>
-</span><span id="line-119">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-120">                <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-</span><span id="line-121">                <span class="n">of_folders</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-</span><span id="line-122">    <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
-</span><span id="line-123">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
-</span><span id="line-124">            <span class="sa">f</span><span class="s2">"Nothing in </span><span class="si">{</span><span class="n">sources</span><span class="si">}</span><span class="s2"> can be read: "</span>
-</span><span id="line-125">            <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'file'</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'why'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">passed</span><span class="p">)</span>
-</span><span id="line-126">            <span class="o">+</span> <span class="s2">". Convert them (to .md, .pdf, .epub), or pass a reader that takes them."</span>
-</span><span id="line-127">        <span class="p">)</span>
-</span><span id="line-128">    <span class="k">return</span> <span class="n">files</span><span class="p">,</span> <span class="n">passed</span><span class="p">,</span> <span class="n">of_folders</span></div>
+</span><span id="line-116">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span>
+</span><span id="line-117">            <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+</span><span id="line-118">        <span class="p">):</span>
+</span><span id="line-119">            <span class="k">if</span> <span class="n">reader</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">takes</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+</span><span id="line-120">                <span class="n">passed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="line-121">                    <span class="p">{</span>
+</span><span id="line-122">                        <span class="s2">"file"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span id="line-123">                        <span class="s2">"why"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"no reader takes </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">suffix</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'files without an ending'</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="line-124">                    <span class="p">}</span>
+</span><span id="line-125">                <span class="p">)</span>
+</span><span id="line-126">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-127">                <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+</span><span id="line-128">                <span class="n">of_folders</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+</span><span id="line-129">    <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
+</span><span id="line-130">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span>
+</span><span id="line-131">            <span class="sa">f</span><span class="s2">"Nothing in </span><span class="si">{</span><span class="n">sources</span><span class="si">}</span><span class="s2"> can be read: "</span>
+</span><span id="line-132">            <span class="o">+</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'file'</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'why'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">passed</span><span class="p">)</span>
+</span><span id="line-133">            <span class="o">+</span> <span class="s2">". Convert them (to .md, .pdf, .epub), or pass a reader that takes them."</span>
+</span><span id="line-134">        <span class="p">)</span>
+</span><span id="line-135">    <span class="k">return</span> <span class="n">files</span><span class="p">,</span> <span class="n">passed</span><span class="p">,</span> <span class="n">of_folders</span></div>
 
-</span><span id="line-129">
-</span><span id="line-130">
+</span><span id="line-136">
+</span><span id="line-137">
 <div class="viewcode-block" id="expand_sources">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.ingest.html#expertsmith.ingest.expand_sources">[docs]</a>
-</span><span id="line-131"><span class="k">def</span><span class="w"> </span><span class="nf">expand_sources</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-</span><span id="line-132"><span class="w">    </span><span class="sd">"""The files a list of paths names: a folder stands for its readable files.</span>
-</span><span id="line-133">
-</span><span id="line-134"><span class="sd">    A folder of articles becomes one source per file, in name order.</span>
-</span><span id="line-135"><span class="sd">    """</span>
-</span><span id="line-136">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-137">    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="n">sources</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">))</span> <span class="k">else</span> <span class="n">sources</span><span class="p">:</span>
-</span><span id="line-138">        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-</span><span id="line-139">        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span id="line-140">            <span class="n">out</span> <span class="o">+=</span> <span class="nb">sorted</span><span class="p">(</span>
-</span><span id="line-141">                <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
-</span><span id="line-142">            <span class="p">)</span>
-</span><span id="line-143">        <span class="k">elif</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span id="line-144">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-145">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-146">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No such file or folder: </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-147">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="p">:</span>
-</span><span id="line-148">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No files found in </span><span class="si">{</span><span class="n">sources</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-</span><span id="line-149">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span id="line-138"><span class="k">def</span><span class="w"> </span><span class="nf">expand_sources</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="line-139"><span class="w">    </span><span class="sd">"""The files a list of paths names: a folder stands for its readable files.</span>
+</span><span id="line-140">
+</span><span id="line-141"><span class="sd">    A folder of articles becomes one source per file, in name order.</span>
+</span><span id="line-142"><span class="sd">    """</span>
+</span><span id="line-143">    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-144">    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="n">sources</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">))</span> <span class="k">else</span> <span class="n">sources</span><span class="p">:</span>
+</span><span id="line-145">        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">item</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+</span><span id="line-146">        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span id="line-147">            <span class="n">out</span> <span class="o">+=</span> <span class="nb">sorted</span><span class="p">(</span>
+</span><span id="line-148">                <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+</span><span id="line-149">            <span class="p">)</span>
+</span><span id="line-150">        <span class="k">elif</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span id="line-151">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-152">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-153">            <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No such file or folder: </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-154">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="p">:</span>
+</span><span id="line-155">        <span class="k">raise</span> <span class="n">ExpertsmithError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No files found in </span><span class="si">{</span><span class="n">sources</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+</span><span id="line-156">    <span class="k">return</span> <span class="n">out</span></div>
 
-</span><span id="line-150">
-</span><span id="line-151">
+</span><span id="line-157">
+</span><span id="line-158">
 <div class="viewcode-block" id="part_record">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.ingest.html#expertsmith.ingest.part_record">[docs]</a>
-</span><span id="line-152"><span class="k">def</span><span class="w"> </span><span class="nf">part_record</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-153"><span class="w">    </span><span class="sd">"""The manifest's record of one part (everything but its text)."""</span>
-</span><span id="line-154">    <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="line-155">        <span class="s2">"seq"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span>
-</span><span id="line-156">        <span class="s2">"key"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
-</span><span id="line-157">        <span class="s2">"title"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
-</span><span id="line-158">        <span class="s2">"level"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">level</span><span class="p">,</span>
-</span><span id="line-159">        <span class="s2">"path"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">path</span><span class="p">),</span>
-</span><span id="line-160">    <span class="p">}</span>
-</span><span id="line-161">    <span class="k">if</span> <span class="n">section</span><span class="o">.</span><span class="n">page_start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-162">        <span class="n">record</span><span class="p">[</span><span class="s2">"pages"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_span</span><span class="p">(</span>
-</span><span id="line-163">            <span class="n">section</span><span class="o">.</span><span class="n">label_start</span> <span class="ow">or</span> <span class="n">section</span><span class="o">.</span><span class="n">page_start</span><span class="p">,</span>
-</span><span id="line-164">            <span class="n">section</span><span class="o">.</span><span class="n">label_end</span> <span class="ow">or</span> <span class="n">section</span><span class="o">.</span><span class="n">page_end</span><span class="p">,</span>
-</span><span id="line-165">        <span class="p">)</span>
-</span><span id="line-166">    <span class="k">elif</span> <span class="n">section</span><span class="o">.</span><span class="n">line_start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-167">        <span class="n">record</span><span class="p">[</span><span class="s2">"lines"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_span</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">line_start</span><span class="p">,</span> <span class="n">section</span><span class="o">.</span><span class="n">line_end</span><span class="p">)</span>
-</span><span id="line-168">    <span class="k">return</span> <span class="n">record</span></div>
+</span><span id="line-159"><span class="k">def</span><span class="w"> </span><span class="nf">part_record</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-160"><span class="w">    </span><span class="sd">"""The manifest's record of one part (everything but its text)."""</span>
+</span><span id="line-161">    <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-162">        <span class="s2">"seq"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span>
+</span><span id="line-163">        <span class="s2">"key"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">key</span><span class="p">,</span>
+</span><span id="line-164">        <span class="s2">"title"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">title</span><span class="p">,</span>
+</span><span id="line-165">        <span class="s2">"level"</span><span class="p">:</span> <span class="n">section</span><span class="o">.</span><span class="n">level</span><span class="p">,</span>
+</span><span id="line-166">        <span class="s2">"path"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">path</span><span class="p">),</span>
+</span><span id="line-167">    <span class="p">}</span>
+</span><span id="line-168">    <span class="k">if</span> <span class="n">section</span><span class="o">.</span><span class="n">page_start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-169">        <span class="n">record</span><span class="p">[</span><span class="s2">"pages"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_span</span><span class="p">(</span>
+</span><span id="line-170">            <span class="n">section</span><span class="o">.</span><span class="n">label_start</span> <span class="ow">or</span> <span class="n">section</span><span class="o">.</span><span class="n">page_start</span><span class="p">,</span>
+</span><span id="line-171">            <span class="n">section</span><span class="o">.</span><span class="n">label_end</span> <span class="ow">or</span> <span class="n">section</span><span class="o">.</span><span class="n">page_end</span><span class="p">,</span>
+</span><span id="line-172">        <span class="p">)</span>
+</span><span id="line-173">    <span class="k">elif</span> <span class="n">section</span><span class="o">.</span><span class="n">line_start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-174">        <span class="n">record</span><span class="p">[</span><span class="s2">"lines"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_span</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">line_start</span><span class="p">,</span> <span class="n">section</span><span class="o">.</span><span class="n">line_end</span><span class="p">)</span>
+</span><span id="line-175">    <span class="k">return</span> <span class="n">record</span></div>
 
-</span><span id="line-169">
-</span><span id="line-170">
-</span><span id="line-171"><span class="k">def</span><span class="w"> </span><span class="nf">_span</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-172"><span class="w">    </span><span class="sd">"""``'12-14'``, or ``'12'`` when the span is one unit.</span>
-</span><span id="line-173">
-</span><span id="line-174"><span class="sd">    &gt;&gt;&gt; _span(3, 3), _span('ix', 'xi')</span>
-</span><span id="line-175"><span class="sd">    ('3', 'ix-xi')</span>
-</span><span id="line-176"><span class="sd">    """</span>
-</span><span id="line-177">    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-178">
-</span><span id="line-179">
+</span><span id="line-176">
+</span><span id="line-177">
+</span><span id="line-178"><span class="k">def</span><span class="w"> </span><span class="nf">_span</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-179"><span class="w">    </span><span class="sd">"""``'12-14'``, or ``'12'`` when the span is one unit.</span>
+</span><span id="line-180">
+</span><span id="line-181"><span class="sd">    &gt;&gt;&gt; _span(3, 3), _span('ix', 'xi')</span>
+</span><span id="line-182"><span class="sd">    ('3', 'ix-xi')</span>
+</span><span id="line-183"><span class="sd">    """</span>
+</span><span id="line-184">    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-185">
+</span><span id="line-186">
 <div class="viewcode-block" id="locator">
 <a class="viewcode-back" href="../../_autosummary/expertsmith.ingest.html#expertsmith.ingest.locator">[docs]</a>
-</span><span id="line-180"><span class="k">def</span><span class="w"> </span><span class="nf">locator</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-181"><span class="w">    </span><span class="sd">"""What follows the section number in an anchor: ``p.12-14``, ``l.3-9`` or nothing.</span>
-</span><span id="line-182">
-</span><span id="line-183"><span class="sd">    &gt;&gt;&gt; locator({'pages': '12-14'}), locator({'lines': '3'}), locator({})</span>
-</span><span id="line-184"><span class="sd">    ('p.12-14', 'l.3', '')</span>
-</span><span id="line-185"><span class="sd">    """</span>
-</span><span id="line-186">    <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pages"</span><span class="p">):</span>
-</span><span id="line-187">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"p.</span><span class="si">{</span><span class="n">part</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-188">    <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lines"</span><span class="p">):</span>
-</span><span id="line-189">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"l.</span><span class="si">{</span><span class="n">part</span><span class="p">[</span><span class="s1">'lines'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-190">    <span class="k">return</span> <span class="s2">""</span></div>
+</span><span id="line-187"><span class="k">def</span><span class="w"> </span><span class="nf">locator</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-188"><span class="w">    </span><span class="sd">"""What follows the section number in an anchor: ``p.12-14``, ``l.3-9`` or nothing.</span>
+</span><span id="line-189">
+</span><span id="line-190"><span class="sd">    &gt;&gt;&gt; locator({'pages': '12-14'}), locator({'lines': '3'}), locator({})</span>
+</span><span id="line-191"><span class="sd">    ('p.12-14', 'l.3', '')</span>
+</span><span id="line-192"><span class="sd">    """</span>
+</span><span id="line-193">    <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pages"</span><span class="p">):</span>
+</span><span id="line-194">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"p.</span><span class="si">{</span><span class="n">part</span><span class="p">[</span><span class="s1">'pages'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-195">    <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lines"</span><span class="p">):</span>
+</span><span id="line-196">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"l.</span><span class="si">{</span><span class="n">part</span><span class="p">[</span><span class="s1">'lines'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-197">    <span class="k">return</span> <span class="s2">""</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -402,7 +410,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

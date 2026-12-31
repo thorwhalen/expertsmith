@@ -37,6 +37,7 @@ Imports are light: the line formats in [`expertsmith.anchors`](expertsmith.ancho
 | [`merge`](expertsmith.merge.html.md#expertsmith.merge)(bundle, \*[, by])        | Fold the part files agents wrote into the bundle's layers and record them.                        |
 | [`originals`](expertsmith.originals.html.md#module-expertsmith.originals)           | The files a bundle was read from, brought into its `sources/` folder.                             |
 | [`partitioning`](expertsmith.partitioning.html.md#module-expertsmith.partitioning)     | Propose a set of experts from the chapter notes of several books: the partition step.             |
+| [`reflist`](expertsmith.reflist.html.md#module-expertsmith.reflist)               | A reference list kept as data: which work answers which question, and can an agent read it.       |
 | [`rights`](expertsmith.rights.html.md#expertsmith.rights)(bundle, source, value) | Declare a source's rights (`public-domain`, `cc-by`, `own-work`, .                                |
 | [`routing`](expertsmith.routing.html.md#module-expertsmith.routing)               | Which expert to ask: the roster of a partition, and the test of routing by it.                    |
 | [`runtime`](expertsmith.runtime.html.md#module-expertsmith.runtime)               | The built agent's corpus tools: search, open, outline, positions, quote check.                    |

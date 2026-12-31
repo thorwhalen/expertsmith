@@ -41,20 +41,21 @@ A **bundle** is the agent `expertsmith` builds: one plain folder. Its machine la
 
 ### Functions
 
-| [`approx_tokens`](#expertsmith.base.approx_tokens)(text)             | A rough token count (four characters a token), for plans and estimates.                                          |
-|----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| [`known_sections`](#expertsmith.base.known_sections)(manifest)        | `{source id: set of part numbers}`, for anchor checks.                                                           |
-| [`log_event`](#expertsmith.base.log_event)(manifest, what)       | Append a timestamped line to the manifest's log.                                                                 |
-| [`manifest_in`](#expertsmith.base.manifest_in)(folder)             | The manifest file of the bundle at `folder` (its old name counts), or `None`.                                    |
-| [`now`](#expertsmith.base.now)()                           | The current UTC time, ISO format, to the second.                                                                 |
-| [`parts_of`](#expertsmith.base.parts_of)(manifest[, source])    | `(source id, part record)` pairs in reading order, for one source or all.                                        |
-| [`read_jsonl`](#expertsmith.base.read_jsonl)(path)                | The records of a JSON-lines file; an absent file has none.                                                       |
-| [`read_manifest`](#expertsmith.base.read_manifest)(path)             | The manifest in the file `path`, its version under [`VERSION_KEY`](#expertsmith.base.VERSION_KEY). |
-| [`sha256_file`](#expertsmith.base.sha256_file)(path)               | The SHA-256 of a file's bytes, read in chunks.                                                                   |
-| [`sha256_text`](#expertsmith.base.sha256_text)(text)               | The SHA-256 of `text` (UTF-8), as hex.                                                                           |
-| [`slugify`](#expertsmith.base.slugify)(text, \*[, max_length]) | A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.                                           |
-| [`write_jsonl`](#expertsmith.base.write_jsonl)(path, records)      | Write `records` as JSON lines.                                                                                   |
-| [`write_text`](#expertsmith.base.write_text)(path, text)          | Write `text` to `path`, creating folders; returns the path.                                                      |
+| [`approx_tokens`](#expertsmith.base.approx_tokens)(text)                     | A rough token count (four characters a token), for plans and estimates.                                                                           |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`known_sections`](#expertsmith.base.known_sections)(manifest)                | `{source id: set of part numbers}`, for anchor checks.                                                                                            |
+| [`log_event`](#expertsmith.base.log_event)(manifest, what)               | Append a timestamped line to the manifest's log.                                                                                                  |
+| [`manifest_in`](#expertsmith.base.manifest_in)(folder)                     | The manifest file of the bundle at `folder` (its old name counts), or `None`.                                                                     |
+| [`now`](#expertsmith.base.now)()                                   | The current UTC time, ISO format, to the second.                                                                                                  |
+| [`parts_of`](#expertsmith.base.parts_of)(manifest[, source])            | `(source id, part record)` pairs in reading order, for one source or all.                                                                         |
+| [`read_jsonl`](#expertsmith.base.read_jsonl)(path)                        | The records of a JSON-lines file; an absent file has none.                                                                                        |
+| [`read_manifest`](#expertsmith.base.read_manifest)(path)                     | The manifest in the file `path`, its version under [`VERSION_KEY`](#expertsmith.base.VERSION_KEY).                                  |
+| [`replace_text`](#expertsmith.base.replace_text)(path, text)                | Like [`write_text()`](#expertsmith.base.write_text), for a file somebody also writes in: an interruption leaves the old one whole. |
+| [`sha256_file`](#expertsmith.base.sha256_file)(path)                       | The SHA-256 of a file's bytes, read in chunks.                                                                                                    |
+| [`sha256_text`](#expertsmith.base.sha256_text)(text)                       | The SHA-256 of `text` (UTF-8), as hex.                                                                                                            |
+| [`slugify`](#expertsmith.base.slugify)(text, \*[, max_length])         | A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.                                                                            |
+| [`write_jsonl`](#expertsmith.base.write_jsonl)(path, records, \*[, write]) | Write `records` as JSON lines.                                                                                                                    |
+| [`write_text`](#expertsmith.base.write_text)(path, text)                  | Write `text` to `path`, creating folders; returns the path.                                                                                       |
 
 ### Classes
 
@@ -199,6 +200,15 @@ The manifest in the file `path`, its version under [`VERSION_KEY`](#expertsmith.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### expertsmith.base.replace_text(path, text)
+
+Like [`write_text()`](#expertsmith.base.write_text), for a file somebody also writes in: an interruption leaves the old one whole.
+
+Written beside it first, then put in its place. What is not a regular file is written directly.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
 ### expertsmith.base.sha256_file(path)
 
 The SHA-256 of a file’s bytes, read in chunks.
@@ -232,7 +242,7 @@ A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### expertsmith.base.write_jsonl(path, records)
+### expertsmith.base.write_jsonl(path, records, \*, write=<function write_text>)
 
 Write `records` as JSON lines.
 

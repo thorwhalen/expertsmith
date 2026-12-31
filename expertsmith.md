@@ -1,4 +1,4 @@
-> built 2026-12-29 08:47 UTC from 30ff9b1 (main) · expertsmith 0.0.6. Details: build_info.json
+> built 2026-12-31 15:00 UTC from 275b7d1 (main) · expertsmith 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -51,6 +51,21 @@ An agent also needs what came after its sources, or beside them. `expertsmith su
 ```bash
 expertsmith supplement topic-expert topic-expert/reports/since-2021.md --when "for results later than 2021"
 ```
+
+## Its references, kept as data
+
+An expert should also send its reader to the right work, and know which addresses an agent can read. Keep the references of its pages in one JSON Lines file, and generate the pages from it:
+
+```bash
+expertsmith collect-references topic-expert/sources refs.jsonl          # one record per work, joined by DOI or address
+expertsmith check-references refs.jsonl                                 # opens each address; exit code 1 on a dead one or a wrong DOI
+expertsmith reference-index refs.jsonl topic-expert/sources/references.md --topics topics.json
+expertsmith reference-index refs.jsonl topic-expert/sources/books.md --books   # free ones first, then the others with their price
+```
+
+A reference is an entry under a page’s “References” heading (or “Bibliography”, “Works cited”, “Further reading”, “Sources”), `[1] [Title — Authors. Journal, 2020](https://doi.org/...)`. The check says what an agent finds there, with the date: `text`, `page` (an abstract or a preview), `blocked` (it refuses programs), `unsure` or `dead`. For a DOI it asks [OpenAlex](https://openalex.org) for the registered title and for open copies, and tries those. It never logs in and never asks a source of unlicensed copies. When in doubt it says `page`, since an agent that takes a preview for the whole work answers from the preview.
+
+Write into a record what no program can know: `good_for` (the question to open it for), `type`, and for a book `price`, `price_url`, `price_seen`, `against` and `owned`. Collecting again keeps it, also when an address on a page is corrected, and a check never touches it. A work no page cites any more stays in the file and out of the index. Without a written `type` of `web` or `report` a short page counts as `page`. Several experts can share one file: collect each one’s data file with `--prefix`. Where nobody wrote `good_for`, the index shows the sentence that cites the work.
 
 ## Several books: experts by subject, not by book
 
@@ -173,6 +188,7 @@ Imports are light: the line formats in [`expertsmith.anchors`](_autosummary/expe
 | [`merge`](_autosummary/expertsmith.merge.html.md#expertsmith.merge)(bundle, \*[, by])        | Fold the part files agents wrote into the bundle's layers and record them.                        |
 | [`originals`](_autosummary/expertsmith.originals.html.md#module-expertsmith.originals)           | The files a bundle was read from, brought into its `sources/` folder.                             |
 | [`partitioning`](_autosummary/expertsmith.partitioning.html.md#module-expertsmith.partitioning)     | Propose a set of experts from the chapter notes of several books: the partition step.             |
+| [`reflist`](_autosummary/expertsmith.reflist.html.md#module-expertsmith.reflist)               | A reference list kept as data: which work answers which question, and can an agent read it.       |
 | [`rights`](_autosummary/expertsmith.rights.html.md#expertsmith.rights)(bundle, source, value) | Declare a source's rights (`public-domain`, `cc-by`, `own-work`, .                                |
 | [`routing`](_autosummary/expertsmith.routing.html.md#module-expertsmith.routing)               | Which expert to ask: the roster of a partition, and the test of routing by it.                    |
 | [`runtime`](_autosummary/expertsmith.runtime.html.md#module-expertsmith.runtime)               | The built agent's corpus tools: search, open, outline, positions, quote check.                    |
@@ -490,20 +506,21 @@ A **bundle** is the agent `expertsmith` builds: one plain folder. Its machine la
 
 ### Functions
 
-| [`approx_tokens`](_autosummary/expertsmith.base.html.md#expertsmith.base.approx_tokens)(text)             | A rough token count (four characters a token), for plans and estimates.                                          |
-|----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| [`known_sections`](_autosummary/expertsmith.base.html.md#expertsmith.base.known_sections)(manifest)        | `{source id: set of part numbers}`, for anchor checks.                                                           |
-| [`log_event`](_autosummary/expertsmith.base.html.md#expertsmith.base.log_event)(manifest, what)       | Append a timestamped line to the manifest's log.                                                                 |
-| [`manifest_in`](_autosummary/expertsmith.base.html.md#expertsmith.base.manifest_in)(folder)             | The manifest file of the bundle at `folder` (its old name counts), or `None`.                                    |
-| [`now`](_autosummary/expertsmith.base.html.md#expertsmith.base.now)()                           | The current UTC time, ISO format, to the second.                                                                 |
-| [`parts_of`](_autosummary/expertsmith.base.html.md#expertsmith.base.parts_of)(manifest[, source])    | `(source id, part record)` pairs in reading order, for one source or all.                                        |
-| [`read_jsonl`](_autosummary/expertsmith.base.html.md#expertsmith.base.read_jsonl)(path)                | The records of a JSON-lines file; an absent file has none.                                                       |
-| [`read_manifest`](_autosummary/expertsmith.base.html.md#expertsmith.base.read_manifest)(path)             | The manifest in the file `path`, its version under [`VERSION_KEY`](_autosummary/expertsmith.base.html.md#expertsmith.base.VERSION_KEY). |
-| [`sha256_file`](_autosummary/expertsmith.base.html.md#expertsmith.base.sha256_file)(path)               | The SHA-256 of a file's bytes, read in chunks.                                                                   |
-| [`sha256_text`](_autosummary/expertsmith.base.html.md#expertsmith.base.sha256_text)(text)               | The SHA-256 of `text` (UTF-8), as hex.                                                                           |
-| [`slugify`](_autosummary/expertsmith.base.html.md#expertsmith.base.slugify)(text, \*[, max_length]) | A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.                                           |
-| [`write_jsonl`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_jsonl)(path, records)      | Write `records` as JSON lines.                                                                                   |
-| [`write_text`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_text)(path, text)          | Write `text` to `path`, creating folders; returns the path.                                                      |
+| [`approx_tokens`](_autosummary/expertsmith.base.html.md#expertsmith.base.approx_tokens)(text)                     | A rough token count (four characters a token), for plans and estimates.                                                                           |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`known_sections`](_autosummary/expertsmith.base.html.md#expertsmith.base.known_sections)(manifest)                | `{source id: set of part numbers}`, for anchor checks.                                                                                            |
+| [`log_event`](_autosummary/expertsmith.base.html.md#expertsmith.base.log_event)(manifest, what)               | Append a timestamped line to the manifest's log.                                                                                                  |
+| [`manifest_in`](_autosummary/expertsmith.base.html.md#expertsmith.base.manifest_in)(folder)                     | The manifest file of the bundle at `folder` (its old name counts), or `None`.                                                                     |
+| [`now`](_autosummary/expertsmith.base.html.md#expertsmith.base.now)()                                   | The current UTC time, ISO format, to the second.                                                                                                  |
+| [`parts_of`](_autosummary/expertsmith.base.html.md#expertsmith.base.parts_of)(manifest[, source])            | `(source id, part record)` pairs in reading order, for one source or all.                                                                         |
+| [`read_jsonl`](_autosummary/expertsmith.base.html.md#expertsmith.base.read_jsonl)(path)                        | The records of a JSON-lines file; an absent file has none.                                                                                        |
+| [`read_manifest`](_autosummary/expertsmith.base.html.md#expertsmith.base.read_manifest)(path)                     | The manifest in the file `path`, its version under [`VERSION_KEY`](_autosummary/expertsmith.base.html.md#expertsmith.base.VERSION_KEY).                                  |
+| [`replace_text`](_autosummary/expertsmith.base.html.md#expertsmith.base.replace_text)(path, text)                | Like [`write_text()`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_text), for a file somebody also writes in: an interruption leaves the old one whole. |
+| [`sha256_file`](_autosummary/expertsmith.base.html.md#expertsmith.base.sha256_file)(path)                       | The SHA-256 of a file's bytes, read in chunks.                                                                                                    |
+| [`sha256_text`](_autosummary/expertsmith.base.html.md#expertsmith.base.sha256_text)(text)                       | The SHA-256 of `text` (UTF-8), as hex.                                                                                                            |
+| [`slugify`](_autosummary/expertsmith.base.html.md#expertsmith.base.slugify)(text, \*[, max_length])         | A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.                                                                            |
+| [`write_jsonl`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_jsonl)(path, records, \*[, write]) | Write `records` as JSON lines.                                                                                                                    |
+| [`write_text`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_text)(path, text)                  | Write `text` to `path`, creating folders; returns the path.                                                                                       |
 
 ### Classes
 
@@ -648,6 +665,15 @@ The manifest in the file `path`, its version under [`VERSION_KEY`](_autosummary/
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### expertsmith.base.replace_text(path, text)
+
+Like [`write_text()`](_autosummary/expertsmith.base.html.md#expertsmith.base.write_text), for a file somebody also writes in: an interruption leaves the old one whole.
+
+Written beside it first, then put in its place. What is not a regular file is written directly.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
 ### expertsmith.base.sha256_file(path)
 
 The SHA-256 of a file’s bytes, read in chunks.
@@ -681,7 +707,7 @@ A lowercase, hyphenated, ASCII form of `text`, usable as a skill name.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### expertsmith.base.write_jsonl(path, records)
+### expertsmith.base.write_jsonl(path, records, \*, write=<function write_text>)
 
 Write `records` as JSON lines.
 
@@ -1824,6 +1850,271 @@ Write `experts.json`, indented so a person can edit and diff it.
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
 
+# _autosummary/expertsmith.reflist.html.md
+
+# expertsmith.reflist
+
+A reference list kept as data: which work answers which question, and can an agent read it.
+
+An expert that cites its sources should also send its reader to them. A bibliography in
+prose does not say whether the address opens, whether the text is behind it, or what the work is
+good for, and it goes stale in silence. Here the list is a JSON Lines file, one record per
+work, and everything a person reads is generated from it:
+
+1. [`collect()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.collect): read the reference entries of Markdown pages into records, joined by DOI or
+   address. What a person or an agent wrote in a record is never overwritten.
+2. [`check()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.check): open every address and note what came back ([`REACH`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.REACH)), with the
+   date. For a DOI it asks OpenAlex for the registered title and for open copies.
+3. [`render()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.render): the index as a Markdown page; [`render_books()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.render_books): the ledger of books, the free
+   ones apart from the ones to buy or borrow.
+
+A record keeps apart what comes from three places, so that none can erase another:
+
+- at its top level, what somebody **wrote**: `good_for` (the question a reader would open it for), `type`,
+  `topics`, `open_url`, and for a book `price`, `price_url`, `price_seen`, `against` (what a critic says),
+  `owned`, `rank`. `title`, `authors`, `year`, `venue`, `url` and `doi` too, for a work no page cites;
+- `cited`: `{page: what the entry on that page says, and the sentence that cites it}`, replaced by [`collect()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.collect);
+- `found`: what [`check()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.check) saw, and when, replaced as a whole.
+
+[`view()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.view) flattens a record, the written values first. Nothing here logs in, pays, or asks a source of unlicensed copies:
+only the addresses in the records and the open copies that the registry lists.
+
+### Module Attributes
+
+| [`REACH`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.REACH)         | What an agent finds at an address, best first.                                                                                   |
+|----------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| [`WORK_TYPES`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.WORK_TYPES)    | The types [`guess_type()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.guess_type) gives and the index sorts by; a record may have another. |
+| [`MIN_WORDS`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.MIN_WORDS)     | Under this many words before its own reference list, a scholarly page is an abstract or a preview.                               |
+| [`MIN_WORDS_WEB`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.MIN_WORDS_WEB) | The same for a page that is not a scholarly work (a blog post, a project page).                                                  |
+| [`RESOLVERS`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.RESOLVERS)     | Hosts that only point elsewhere, or are made for programs.                                                                       |
+
+### Functions
+
+| [`check`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.check)(data, \*[, older_than_days, workers, ...])   | Check the records that are due, and write what was found into `data` as it goes.                     |
+|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| [`check_one`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.check_one)(record, \*[, fetch, registry])           | What is at the addresses of one work today: the `found` of its record.                               |
+| [`citing_sentences`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.citing_sentences)(body)                             | The first sentence, or table row, that cites each number: what the work was used for.                |
+| [`collect`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.collect)(pages, data, \*[, prefix, topic, whole])   | Add the references of Markdown pages, or of record files (`.jsonl`), to `data`.                      |
+| [`fetch`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.fetch)(url)                                         | `(status, content type, body)` of a public address; an HTTP error is a status too.                   |
+| [`guess_type`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.guess_type)(title[, registered])                    | The type of work, from its title and the type it is registered as; `""` when nothing says it.        |
+| [`is_retired`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.is_retired)(record)                                 | Whether pages cited it once and none does now.                                                       |
+| [`judge`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.judge)(status, kind, body, \*[, scholarly, ...])    | Which of [`REACH`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.REACH) an answer is.                        |
+| [`openalex`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.openalex)(record, \*[, fetch])                      | What a registry holds on a work; this one asks OpenAlex, by DOI.                                     |
+| [`parse_entry`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.parse_entry)(text)                                  | One bibliography entry as a record; what cannot be told apart stays in the title.                    |
+| [`record_id`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.record_id)(record)                                  | What makes two records the same work: the DOI, else the address, else title and year.                |
+| [`render`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.render)(records, \*, title[, intro, topics])        | The index page: a row per work, the ones to open first at the top of each topic.                     |
+| [`render_books`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.render_books)(records, \*, title[, intro])          | The ledger of books: free ones with their link, then the ones to buy or borrow, then the owned.      |
+| [`same_title`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.same_title)(registered, written)                    | Whether two titles name one work, a subtitle left out or not.                                        |
+| [`view`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.view)(record)                                       | The record flattened: what somebody wrote, else what the citing pages say, else what was registered. |
+| [`write_page`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.write_page)(data, out, \*, title[, intro, ...])     | Write the index, or with `books` the ledger of books, from the records in `data`.                    |
+
+### Exceptions
+
+| [`RefusedAddress`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.RefusedAddress)   | An address that is not opened: not http(s), or not on the public internet.   |
+|-------------------------------------------------------------------|------------------------------------------------------------------------------|
+
+### expertsmith.reflist.MIN_WORDS *= 1800*
+
+Under this many words before its own reference list, a scholarly page is an abstract or a preview.
+
+### expertsmith.reflist.MIN_WORDS_WEB *= 150*
+
+The same for a page that is not a scholarly work (a blog post, a project page).
+
+### expertsmith.reflist.REACH *= {'blocked': "it refuses programs; a person's browser may open it", 'dead': 'nothing is there', 'page': 'it opens, but shows an abstract, a preview or a catalogue page', 'text': 'an agent can open it and read the text', 'unsure': 'no clear answer that day'}*
+
+What an agent finds at an address, best first.
+
+### expertsmith.reflist.RESOLVERS *= {'api.openalex.org': 6, 'doi.org': 8, 'dx.doi.org': 8}*
+
+Hosts that only point elsewhere, or are made for programs.
+
+### *exception* expertsmith.reflist.RefusedAddress
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+An address that is not opened: not http(s), or not on the public internet.
+
+### expertsmith.reflist.WORK_TYPES *= ['meta-analysis', 'review', 'trial', 'study', 'book', 'chapter', 'report', 'web', 'critique']*
+
+The types [`guess_type()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.guess_type) gives and the index sorts by; a record may have another.
+
+### expertsmith.reflist.check(data, \*, older_than_days=30, workers=12, limit=0, fetch=<function fetch>, registry=<function openalex>)
+
+Check the records that are due, and write what was found into `data` as it goes.
+
+`ok` is false when an address is dead or a DOI belongs to another work.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.check_one(record, \*, fetch=<function fetch>, registry=<function openalex>)
+
+What is at the addresses of one work today: the `found` of its record.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.citing_sentences(body)
+
+The first sentence, or table row, that cites each number: what the work was used for.
+
+```pycon
+>>> citing_sentences("Salt slows yeast [1]. Rye needs acid [2, 3].")[3]
+'Rye needs acid.'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.collect(pages, data, `*`, prefix='', topic='', whole=False)
+
+Add the references of Markdown pages, or of record files (`.jsonl`), to `data`.
+
+`pages` holds paths, or `(path, name)` pairs. Run it again after the pages change: what they say is read
+anew, what somebody wrote stays. A work that no page cites any more is kept, marked by an empty `cited`,
+and left out of the index and of the check’s verdict; when its address was corrected on a page, what was written
+about it goes to the new record.
+
+A record file may be the data of another expert’s list. It is the source for its works: what it says replaces what
+an earlier join brought under the same `prefix`, which such a file needs.
+
+* **Parameters:**
+  * **prefix** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Put before the names of the citing pages: tells apart the lists of several experts in one file.
+  * **topic** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A topic for every work of these pages.
+  * **whole** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – These pages are all there is under `prefix`: forget the citations by any other (renamed, deleted).
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.fetch(url)
+
+`(status, content type, body)` of a public address; an HTTP error is a status too.
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]
+
+### expertsmith.reflist.guess_type(title, registered='')
+
+The type of work, from its title and the type it is registered as; `""` when nothing says it.
+
+```pycon
+>>> guess_type("Spacing: a meta-analysis", "article"), guess_type("On bread", "book"), guess_type("x")
+('meta-analysis', 'book', '')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.reflist.is_retired(record)
+
+Whether pages cited it once and none does now.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### expertsmith.reflist.judge(status, kind, body, `*`, scholarly=True, is_book=False)
+
+Which of [`REACH`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.REACH) an answer is.
+
+A mistake costs more one way: an agent told “text” that finds a preview may answer from
+the preview, while one told “page” only looks for another copy. So doubt means “page”.
+
+```pycon
+>>> judge(404, "text/html", b""), judge(403, "text/html", b""), judge(503, "text/html", b"")
+('dead', 'blocked', 'unsure')
+>>> judge(200, "text/html", b"<p>" + b"word " * 5000 + b"</p>")
+'text'
+>>> judge(200, "text/html", b"<p>Buy this article</p><p>" + b"word " * 5000 + b"</p>")
+'page'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.reflist.openalex(record, \*, fetch=<function fetch>)
+
+What a registry holds on a work; this one asks OpenAlex, by DOI.
+
+Another registry is a function of the same shape. It gets the flattened record ([`view()`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.view)) and answers with any of:
+`title`, `type` (one of [`WORK_TYPES`](_autosummary/expertsmith.reflist.html.md#expertsmith.reflist.WORK_TYPES), or `article`), `year`, `open` (true or false), and `copies` (addresses of
+open, legal copies, best first). `{}` when it does not know the work or does not answer.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.parse_entry(text)
+
+One bibliography entry as a record; what cannot be told apart stays in the title.
+
+```pycon
+>>> r = parse_entry("[On rising dough — Baker A, Miller B. J Bread, 2019;3:1-9](https://doi.org/10.1000/x1) (read)")
+>>> r["title"], r["authors"], r["venue"], r["year"], r["doi"], r["mark"]
+('On rising dough', 'Baker A, Miller B', 'J Bread', 2019, '10.1000/x1', 'read')
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.record_id(record)
+
+What makes two records the same work: the DOI, else the address, else title and year.
+
+```pycon
+>>> record_id({"url": "https://www.example.org/a/"}), record_id({"title": "On Bread", "year": 1990})
+('example.org/a', 'on bread 1990')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.reflist.render(records, `*`, title, intro='', topics=None)
+
+The index page: a row per work, the ones to open first at the top of each topic.
+
+* **Parameters:**
+  **topics** ([`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `{topic or citing page: heading}`, in the order wanted; a work goes under the first that fits.
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.reflist.render_books(records, `*`, title, intro='')
+
+The ledger of books: free ones with their link, then the ones to buy or borrow, then the owned.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### expertsmith.reflist.same_title(registered, written)
+
+Whether two titles name one work, a subtitle left out or not.
+
+```pycon
+>>> same_title("On rising dough: a study of <i>yeast</i>", "On Rising Dough"), same_title("On salt", "On rye bread")
+(True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### expertsmith.reflist.view(record)
+
+The record flattened: what somebody wrote, else what the citing pages say, else what was registered.
+
+```pycon
+>>> view({"id": "x", "cited": {"p": {"title": "Baker 2019", "year": 2019}}, "found": {"title": "On salt"}})["title"]
+'On salt'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.reflist.write_page(data, out, `*`, title, intro='', books=False, topics=None)
+
+Write the index, or with `books` the ledger of books, from the records in `data`.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+
 # _autosummary/expertsmith.rights.html.md
 
 # expertsmith.rights
@@ -2454,7 +2745,9 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`brief`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.brief)(bundle, task_id)                             | The prompt for one task of the plan: what an agent (or `deepen`'s executor) is told.                                                                     |
 | [`build`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.build)(sources, \*[, out, title, author, ...])      | Build an expert agent from a book, an author's articles, or a folder of papers.                                                                          |
 | [`check_partition`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_partition)(shelf)                             | Re-validate a plan after a person edited it; `ready` once every expert is accepted.                                                                      |
+| [`check_references`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_references)(data, \*[, older_than_days, ...]) | Open the addresses of a reference list: is the work there, and can an agent read the text?                                                               |
 | [`check_release`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.check_release)(bundle, \*[, allow_text, ...])       | Whether the bundle may be published (see [`expertsmith.rights`](_autosummary/expertsmith.rights.html.md#expertsmith.rights)).                        |
+| [`collect_references`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.collect_references)(pages, \*, data[, prefix, ...]) | Read the references of Markdown pages into a data file, one JSON record per work.                                                                        |
 | [`consent`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.consent)(bundle, value)                             | Record the author's consent to a first-person agent: `given` or `deceased`.                                                                              |
 | [`deepen`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.deepen)(bundle, \*[, depth, facets, executor, ...]) | Do the planned judgement work, then merge, lint and emit: "go deeper".                                                                                   |
 | [`emit`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.emit)(bundle, \*[, targets])                        | Regenerate the skill, AGENTS.md, NOTICE.md and the adapters from the corpus.                                                                             |
@@ -2467,6 +2760,7 @@ depth asks for, then `merge`, `lint` and `emit` fold it in.
 | [`partition`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.partition)(shelf, \*[, k, min_chapters, ...])       | Propose a set of experts from a shelf of chapter notes; writes `plan.json`.                                                                              |
 | [`partition_prompt`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.partition_prompt)(shelf, step, \*[, out, where])    | The brief for one agent step over a shelf: what to read, what to write, the rules.                                                                       |
 | [`plan`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.plan)(bundle, \*[, depth, facets])                  | The tasks that take the bundle to its target depth (or to `depth`/`facets`), with a cost estimate.                                                       |
+| [`reference_index`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.reference_index)(data, \*, out[, title, ...])       | Write the page a reader uses, from the data: which work to open for which question.                                                                      |
 | [`resolve`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.resolve)(obj)                                       | A callable from itself or from a `"module:attribute"` string (how the CLI names a seam).                                                                 |
 | [`rights`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.rights)(bundle, source, value)                      | Declare a source's rights (`public-domain`, `cc-by`, `own-work`, .                                                                                       |
 | [`roster`](_autosummary/expertsmith.tools.html.md#expertsmith.tools.roster)(shelf, \*[, out, title, bundles])           | Write the skill that says which of the accepted experts to ask.                                                                                          |
@@ -2555,6 +2849,22 @@ An expert accepted since the last run gets its chapters and labels recorded in
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### expertsmith.tools.check_references(data, `*`, older_than_days=30, workers=12, limit=0, registry='expertsmith.reflist:openalex')
+
+Open the addresses of a reference list: is the work there, and can an agent read the text?
+
+Writes the answer and the date into each record, as it goes. Fails (`ok` false) on a dead address, and on a
+DOI that belongs to another work.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The file that `collect-references` wrote.
+  * **older_than_days** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Leave alone what was checked more recently (0: check all again).
+  * **workers** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Addresses opened at once.
+  * **limit** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – At most this many records in this run, those never checked first (0: all).
+  * **registry** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – What knows titles and open copies: `"module:function"`, see `expertsmith.reflist.openalex`.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### expertsmith.tools.check_release(bundle, `*`, allow_text=False, allow_first_person=False)
 
 Whether the bundle may be published (see [`expertsmith.rights`](_autosummary/expertsmith.rights.html.md#expertsmith.rights)).
@@ -2565,6 +2875,24 @@ working text in `corpus/<source>/text/`, there even with `--no-text`), a file in
 without recorded consent, and a link among the supplements or in `sources/` that
 works only on this machine. Raises (the command line exits non-zero) when it holds.
 
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.collect_references(pages, `*`, data, prefix='', topic='', whole=False)
+
+Read the references of Markdown pages into a data file, one JSON record per work.
+
+Joined by DOI or address. Run it again after the pages change: what they say is read anew, and what
+somebody wrote in a record (`good_for`, `type`, `price`…) stays.
+
+* **Parameters:**
+  * **pages** – A Markdown page, a folder of them, a `.jsonl` of records (another such data file, or rows
+    somebody wrote), or a list of these.
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The data file (made when missing).
+  * **prefix** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Put before the names of the citing pages, to tell several experts apart in one file. Another list’s
+    data needs one: each reading of it replaces what the last one brought.
+  * **topic** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A topic to put on every work of these pages.
+  * **whole** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – These pages are all there is under the prefix: forget the citations by any other page (renamed, deleted).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -2708,6 +3036,20 @@ The tasks that take the bundle to its target depth (or to `depth`/`facets`), wit
 
 Giving `depth` or `facets` changes the bundle’s target: that is “go deeper”.
 
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### expertsmith.tools.reference_index(data, `*`, out, title='References', intro='', books=False, topics='')
+
+Write the page a reader uses, from the data: which work to open for which question.
+
+* **Parameters:**
+  * **data** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The file that `collect-references` wrote.
+  * **out** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The Markdown page to write (overwritten).
+  * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Its title.
+  * **intro** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A paragraph to put at its top.
+  * **books** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the ledger of books instead: the free ones, then the others with their price.
+  * **topics** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A JSON file `{topic or citing page: heading}`: the sections, in order.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
@@ -2893,18 +3235,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 08:47 UTC** from commit 30ff9b1 on branch main, for **expertsmith 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-31 15:00 UTC** from commit 275b7d1 on branch main, for **expertsmith 0.0.7** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install expertsmith` gives newer code than these docs describe.
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install expertsmith` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                           |
 |---------------------|-------------------------------------------|
-| Commit              | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f  |
+| Commit              | 275b7d1ff616c957df89a83d0d813d50d45db6c0  |
 | Branch              | main                                      |
 | Tags at this commit | none                                      |
 | Working tree        | clean                                     |
@@ -2915,9 +3257,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/expertsmith                                                        |
-| Run          | 52484540920                                                                   |
+| Run          | 52986243717                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 30ff9b12009c0d71b1c1c7d46796be9cdecac97f (in the history of the built commit) |
+| Event commit | 275b7d1ff616c957df89a83d0d813d50d45db6c0 (in the history of the built commit) |
 
 ## Tools
 
@@ -2942,13 +3284,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.7, newer than the documented version (0.0.6).
+Latest release: 0.0.8, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/expertsmith && cd expertsmith
-git checkout 30ff9b12009c0d71b1c1c7d46796be9cdecac97f
+git checkout 275b7d1ff616c957df89a83d0d813d50d45db6c0
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -19,6 +19,7 @@
 - [expertsmith.merge](expertsmith.merge.html.md): Fold the part files agents wrote into the bundle’s layers and record them.
 - [expertsmith.originals](expertsmith.originals.html.md): The files a bundle was read from, brought into its sources/ folder.
 - [expertsmith.partitioning](expertsmith.partitioning.html.md): Propose a set of experts from the chapter notes of several books: the partition step.
+- [expertsmith.reflist](expertsmith.reflist.html.md): A reference list kept as data: which work answers which question, and can an agent read it.
 - [expertsmith.rights](expertsmith.rights.html.md): Declare a source’s rights (public-domain, cc-by, own-work, … or a description).
 - [expertsmith.routing](expertsmith.routing.html.md): Which expert to ask: the roster of a partition, and the test of routing by it.
 - [expertsmith.runtime](expertsmith.runtime.html.md): The built agent’s corpus tools: search, open, outline, positions, quote check.
