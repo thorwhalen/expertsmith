@@ -65,6 +65,18 @@ Reports, datasets or newer papers that belong beside an expert: `expertsmith sup
 
 To store sources as one PDF per chapter under a size cap: `expertsmith split-chapters <pdf> --out <dir>` (add `--outline-from <original.pdf>` for an OCR copy, or `--chapters <chapters.jsonl> --source <id>` for a PDF without bookmarks). If it stops because a page is in several places (a PDF of several works), open the PDF at the pages it names and pass `--first-page` with the one where this book starts. A PDF without page labels (most scans) needs physical pages in the table. Check `uncovered_pages` and `notes` in the result, and open the first page of a chapter or two.
 
+## References: which work to open for which question
+
+An expert with many sources needs an index that says what each is good for and whether an agent can read it. Keep it as data and generate the page:
+
+```bash
+expertsmith collect-references <folder of pages> <refs.jsonl>    # again after the pages change; your fields stay
+expertsmith check-references <refs.jsonl>                        # minutes for hundreds: run it in the background
+expertsmith reference-index <refs.jsonl> <page.md>               # --books for the ledger of books, --topics <json> for sections
+```
+
+Then write `good_for` in the records (one line: the question a reader would open it for); until then the page shows the sentence that cites the work. For a book, add `type: book`, `price`, `price_url`, `price_seen` and `against`; `open_url` only for a copy that is free and legal. `check-references` fails on a dead address or a DOI registered to another work: fix the page that cites it, then collect again: what you wrote moves with it. Write `type: web` or `report` for a page that is short by nature, or it reads as `page`, the word for a preview. You may write in the file while a check runs. `blocked` means that programs are refused, not that the work is gone.
+
 ## Use a built agent
 
 ```bash

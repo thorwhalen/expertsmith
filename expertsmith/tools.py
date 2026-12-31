@@ -19,6 +19,7 @@ depth asks for, then ``merge``, ``lint`` and ``emit`` fold it in.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -32,6 +33,7 @@ from expertsmith import rights as _rights
 from expertsmith import emit as _emit
 from expertsmith import originals as _originals
 from expertsmith import partitioning as _partition
+from expertsmith import reflist as _reflist
 from expertsmith import routing as _routing
 from expertsmith import split as _split
 from expertsmith import runtime
@@ -887,6 +889,107 @@ def install_skills(*, target: str = "~/.claude") -> dict:
     return {"linked": done}
 
 
+# ------------------------------------------------------------------------- references
+# A list of references kept as data beside a bundle's sources: see :mod:`expertsmith.reflist`.
+
+
+def collect_references(
+    pages, *, data: str, prefix: str = "", topic: str = "", whole: bool = False
+) -> dict:
+    """Read the references of Markdown pages into a data file, one JSON record per work.
+
+    Joined by DOI or address. Run it again after the pages change: what they say is read anew, and what
+    somebody wrote in a record (``good_for``, ``type``, ``price``...) stays.
+
+    Args:
+        pages: A Markdown page, a folder of them, a ``.jsonl`` of records (another such data file, or rows
+            somebody wrote), or a list of these.
+        data: The data file (made when missing).
+        prefix: Put before the names of the citing pages, to tell several experts apart in one file. Another list's
+            data needs one: each reading of it replaces what the last one brought.
+        topic: A topic to put on every work of these pages.
+        whole: These pages are all there is under the prefix: forget the citations by any other page (renamed, deleted).
+    """
+    given = [pages] if isinstance(pages, (str, Path)) else list(pages)
+    files: list = []
+    for path in (Path(p).expanduser() for p in given):
+        if path.is_dir():
+            files += [
+                (f, f.relative_to(path).with_suffix("").as_posix())
+                for f in sorted(path.rglob("*.md"))
+            ]
+        else:
+            files.append((path, path.stem))
+    if missing := [str(f) for f, _ in files if not f.is_file()]:
+        raise ExpertsmithError(f"Not a file: {', '.join(missing)}")
+    return _reflist.collect(
+        files, Path(data).expanduser(), prefix=prefix, topic=topic, whole=whole
+    )
+
+
+def check_references(
+    data: str,
+    *,
+    older_than_days: int = _reflist.RECHECK_DAYS,
+    workers: int = _reflist.WORKERS,
+    limit: int = 0,
+    registry: str = "expertsmith.reflist:openalex",
+) -> dict:
+    """Open the addresses of a reference list: is the work there, and can an agent read the text?
+
+    Writes the answer and the date into each record, as it goes. Fails (``ok`` false) on a dead address, and on a
+    DOI that belongs to another work.
+
+    Args:
+        data: The file that ``collect-references`` wrote.
+        older_than_days: Leave alone what was checked more recently (0: check all again).
+        workers: Addresses opened at once.
+        limit: At most this many records in this run, those never checked first (0: all).
+        registry: What knows titles and open copies: ``"module:function"``, see ``expertsmith.reflist.openalex``.
+    """
+    return _reflist.check(
+        Path(data).expanduser(),
+        older_than_days=older_than_days,
+        workers=workers,
+        limit=limit,
+        registry=resolve(registry),
+    )
+
+
+def reference_index(
+    data: str,
+    *,
+    out: str,
+    title: str = "References",
+    intro: str = "",
+    books: bool = False,
+    topics: str = "",
+) -> dict:
+    """Write the page a reader uses, from the data: which work to open for which question.
+
+    Args:
+        data: The file that ``collect-references`` wrote.
+        out: The Markdown page to write (overwritten).
+        title: Its title.
+        intro: A paragraph to put at its top.
+        books: Write the ledger of books instead: the free ones, then the others with their price.
+        topics: A JSON file ``{topic or citing page: heading}``: the sections, in order.
+    """
+    sections = (
+        json.loads(Path(topics).expanduser().read_text(encoding="utf-8"))
+        if topics
+        else None
+    )
+    return _reflist.write_page(
+        Path(data).expanduser(),
+        Path(out).expanduser(),
+        title=title,
+        intro=intro,
+        books=books,
+        topics=sections,
+    )
+
+
 # --------------------------------------------------------------------------- partition
 # Shelf steps (over a folder of several books' chapter notes), not bundle facets:
 # their instructions are files in data/partition/. ``where`` is the folder the agent
@@ -1282,6 +1385,9 @@ _dispatch_funcs = [
     route,
     routing_report,
     split_chapters,
+    collect_references,
+    check_references,
+    reference_index,
     *QUERY_VERBS,
     serve,
     install_skills,
