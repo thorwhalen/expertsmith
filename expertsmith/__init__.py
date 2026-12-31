@@ -46,6 +46,8 @@ from expertsmith.tools import (  # noqa: F401
     collect_references,
     check_references,
     reference_index,
+    idea_ledger,
+    check_own_words,
     status,
     verify_quote,
     write_questions,

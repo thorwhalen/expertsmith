@@ -33,6 +33,7 @@ from expertsmith import rights as _rights
 from expertsmith import emit as _emit
 from expertsmith import originals as _originals
 from expertsmith import partitioning as _partition
+from expertsmith import idealist as _idealist
 from expertsmith import reflist as _reflist
 from expertsmith import routing as _routing
 from expertsmith import split as _split
@@ -990,6 +991,47 @@ def reference_index(
     )
 
 
+# ------------------------------------------------------------------------------ ideas
+# What other people's skills on the subject gave us, kept as data: see :mod:`expertsmith.idealist`.
+
+
+def idea_ledger(
+    data: str,
+    *,
+    out: str,
+    title: str = "Ideas from other people's skills",
+    intro: str = "",
+) -> dict:
+    """Check a ledger of other people's skills and write its page: ideas in use, open, and what gave nothing.
+
+    Args:
+        data: The ledger, one JSON record per skill looked at: ``platform``, ``url``, ``name``, ``licence``, ``read``
+            (``whole``, ``part`` or ``listing``), ``seen``, ``good``, ``weak``, and ``idea`` or ``rejected``; ``used_in`` later.
+        out: The Markdown page to write (overwritten).
+        title: Its title.
+        intro: A paragraph to put at its top.
+    """
+    return _idealist.write_page(
+        Path(data).expanduser(), Path(out).expanduser(), title=title, intro=intro
+    )
+
+
+def check_own_words(data: str, *ours: str, run: int = _idealist.RUN) -> dict:
+    """Compare our files with the skills we read: fails (``ok`` false) when they share a run of words.
+
+    Opens each address again and keeps nothing of it. A skill that did not open is named in ``not_opened``:
+    nothing was shown about it.
+
+    Args:
+        data: The ledger that ``idea-ledger`` reads.
+        ours: Our files, or folders of Markdown files.
+        run: So many words in a row are a copy.
+    """
+    files = [Path(path).expanduser() for path in ours]
+    result = _idealist.compare(Path(data).expanduser(), files, run=run)
+    return {"ok": not result["shared"], **result}
+
+
 # --------------------------------------------------------------------------- partition
 # Shelf steps (over a folder of several books' chapter notes), not bundle facets:
 # their instructions are files in data/partition/. ``where`` is the folder the agent
@@ -1388,6 +1430,8 @@ _dispatch_funcs = [
     collect_references,
     check_references,
     reference_index,
+    idea_ledger,
+    check_own_words,
     *QUERY_VERBS,
     serve,
     install_skills,
