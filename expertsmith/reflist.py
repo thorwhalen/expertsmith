@@ -958,6 +958,10 @@ def check_one(
     return {**out, "problem": problem} if problem else out
 
 
+#: Hosts that answer "not found" for what is private, so that nobody learns it exists.
+HIDES_PRIVATE = frozenset({"github.com", "gist.github.com", "gitlab.com"})
+
+
 def _reach(address: str, *, fetch: Callable, **how) -> tuple[str, str]:
     """``(one of REACH, a problem to report or "")``."""
     found = "unsure"
@@ -977,6 +981,9 @@ def _reach(address: str, *, fetch: Callable, **how) -> tuple[str, str]:
         if found not in ("dead", "unsure"):
             break
         time.sleep(1 + attempt)  # one failure proves nothing
+    host = urllib.parse.urlsplit(address).hostname
+    if found == "dead" and host in HIDES_PRIVATE:
+        return "unsure", f"gone or private, {host} does not say which: {address}"
     return found, ""
 
 

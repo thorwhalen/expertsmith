@@ -200,6 +200,13 @@ def test_a_dead_address_is_reported_though_a_copy_can_be_read(data):
     assert {p["id"] for p in result["problems"]} >= {SALT} and not result["ok"]
 
 
+def test_a_repository_that_may_be_private_is_not_called_dead(monkeypatch):
+    monkeypatch.setattr(reflist.time, "sleep", lambda seconds: None)
+    reach, why = reflist._reach("https://github.com/owner/repo/blob/main/a.md", fetch=web({}))
+    assert reach == "unsure" and "private" in why
+    assert reflist._reach("https://example.org/a.md", fetch=web({})) == ("dead", "")
+
+
 def test_what_is_written_during_a_check_stays(data):
     def registry(record, *, fetch):
         write_in(data, SALT, good_for="written meanwhile")
