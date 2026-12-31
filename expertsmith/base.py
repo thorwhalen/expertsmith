@@ -34,6 +34,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -228,9 +229,20 @@ class Bundle:
 
 
 def write_text(path: Path, text: str) -> Path:
-    """Write ``text`` to ``path``, creating folders; returns the path."""
+    """Write ``text`` to ``path``, creating folders; returns the path.
+
+    Written beside it first, then put in its place: an interruption leaves the old file whole.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    real = path.resolve()  # through a link, the file it leads to
+    beside = real.with_name(f".{real.name}.{os.getpid()}.tmp")
+    try:
+        beside.write_text(text, encoding="utf-8")
+        if real.exists():
+            shutil.copymode(real, beside)
+        os.replace(beside, real)
+    finally:
+        beside.unlink(missing_ok=True)
     return path
 
 
@@ -243,7 +255,7 @@ def read_jsonl(path: Path) -> list:
     if not path.is_file():
         return []
     out = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if line.strip():
             try:
                 out.append(json.loads(line))

@@ -893,26 +893,32 @@ def install_skills(*, target: str = "~/.claude") -> dict:
 # A list of references kept as data beside a bundle's sources: see :mod:`expertsmith.reflist`.
 
 
-def collect_references(pages, *, data: str, root: str = "", topic: str = "") -> dict:
+def collect_references(pages, *, data: str, prefix: str = "", topic: str = "") -> dict:
     """Read the references of Markdown pages into a data file, one JSON record per work.
 
-    Joined by DOI or address. Run it again after the pages change: what was written by hand in a
-    record (``good_for``, ``type``, ``price``...) stays.
+    Joined by DOI or address. Run it again after the pages change: what they say is read anew, and what
+    somebody wrote in a record (``good_for``, ``type``, ``price``...) stays.
 
     Args:
-        pages: A Markdown page, a folder of them, a ``.jsonl`` of records, or a list of these.
+        pages: A Markdown page, a folder of them, a ``.jsonl`` of records (another such data file, or rows
+            somebody wrote), or a list of these.
         data: The data file (made when missing).
-        root: The folder that the names of the citing pages are written from (default: file names).
+        prefix: Put before the names of the citing pages, to tell several experts apart in one file.
         topic: A topic to put on every work of these pages.
     """
     given = [pages] if isinstance(pages, (str, Path)) else list(pages)
     files: list = []
     for path in (Path(p).expanduser() for p in given):
-        files += sorted(path.rglob("*.md")) if path.is_dir() else [path]
-    if missing := [str(f) for f in files if not f.is_file()]:
+        if path.is_dir():
+            files += [
+                (f, f.relative_to(path).with_suffix("").as_posix())
+                for f in sorted(path.rglob("*.md"))
+            ]
+        else:
+            files.append((path, path.stem))
+    if missing := [str(f) for f, _ in files if not f.is_file()]:
         raise ExpertsmithError(f"Not a file: {', '.join(missing)}")
-    folder = Path(root).expanduser() if root else None
-    return _reflist.collect(files, Path(data).expanduser(), root=folder, topic=topic)
+    return _reflist.collect(files, Path(data).expanduser(), prefix=prefix, topic=topic)
 
 
 def check_references(
@@ -921,23 +927,26 @@ def check_references(
     older_than_days: int = _reflist.RECHECK_DAYS,
     workers: int = _reflist.WORKERS,
     limit: int = 0,
+    registry: str = "expertsmith.reflist:openalex",
 ) -> dict:
-    """Open every address of a reference list: is it there, and can an agent read the text?
+    """Open the addresses of a reference list: is the work there, and can an agent read the text?
 
-    Writes the answer and the date into each record. Fails (``ok`` false) on a dead address, and on a DOI
-    that belongs to another work.
+    Writes the answer and the date into each record, as it goes. Fails (``ok`` false) on a dead address, and on a
+    DOI that belongs to another work.
 
     Args:
         data: The file that ``collect-references`` wrote.
         older_than_days: Leave alone what was checked more recently (0: check all again).
         workers: Addresses opened at once.
-        limit: At most this many records in this run (0: all).
+        limit: At most this many records in this run, those never checked first (0: all).
+        registry: What knows titles and open copies: ``"module:function"``, see ``expertsmith.reflist.openalex``.
     """
     return _reflist.check(
         Path(data).expanduser(),
         older_than_days=older_than_days,
         workers=workers,
         limit=limit,
+        registry=resolve(registry),
     )
 
 

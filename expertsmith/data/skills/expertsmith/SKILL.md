@@ -75,7 +75,7 @@ expertsmith check-references <refs.jsonl>                        # minutes for h
 expertsmith reference-index <refs.jsonl> <page.md>               # --books for the ledger of books, --topics <json> for sections
 ```
 
-Then write `good_for` in the records (one line: the question a reader would open it for); until then the page shows the sentence that cites the work. For a book, add `type: book`, `price`, `price_url`, `price_seen` and `against`; `open_url` only for a copy that is free and legal. `check-references` fails on a dead address or a DOI registered to another work: fix the page that cites it, not only the record. `blocked` means that programs are refused, not that the work is gone.
+Then write `good_for` in the records (one line: the question a reader would open it for); until then the page shows the sentence that cites the work. For a book, add `type: book`, `price`, `price_url`, `price_seen` and `against`; `open_url` only for a copy that is free and legal. `check-references` fails on a dead address or a DOI registered to another work: fix the page that cites it, then collect again: what you wrote moves with it. Write `type: web` or `report` for a page that is short by nature, or it reads as `page`, the word for a preview. You may write in the file while a check runs. `blocked` means that programs are refused, not that the work is gone.
 
 ## Use a built agent
 

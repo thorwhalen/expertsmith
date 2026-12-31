@@ -13,19 +13,22 @@ work, and everything a person reads is generated from it:
 3. :func:`render`: the index as a Markdown page; :func:`render_books`: the ledger of books, the free
    ones apart from the ones to buy or borrow.
 
-A record: ``id``, ``title``, ``authors``, ``year``, ``venue``, ``type``, ``doi``, ``url``, ``open_url``,
-``good_for`` (the question a reader would open it for), ``cited_for`` (the sentence that cites it, found by
-code), ``topics``, ``cited_in``, ``mark`` (how the citing page says it knows the work), and what :func:`check` found:
-``reach``, ``reach_url``, ``checked``, ``open``, ``problem``. A book may also have ``price``, ``price_url``,
-``price_seen``, ``against`` (what a critic says) and ``owned``.
+A record keeps apart what comes from three places, so that none can erase another:
 
-Nothing here logs in, pays, or asks a source of unlicensed copies: only the addresses in the records and the
-open copies that OpenAlex lists.
+- at its top level, what somebody **wrote**: ``good_for`` (the question a reader would open it for), ``type``,
+  ``topics``, ``open_url``, and for a book ``price``, ``price_url``, ``price_seen``, ``against`` (what a critic says),
+  ``owned``, ``rank``. ``title``, ``authors``, ``year``, ``venue``, ``url`` and ``doi`` too, for a work no page cites;
+- ``cited``: ``{page: what the entry on that page says, and the sentence that cites it}``, replaced by :func:`collect`;
+- ``found``: what :func:`check` saw, and when, replaced as a whole.
+
+:func:`view` flattens a record, the written values first. Nothing here logs in, pays, or asks a source of unlicensed copies:
+only the addresses in the records and the open copies that the registry lists.
 """
 
 from __future__ import annotations
 
 import html
+import http.client
 import io
 import ipaddress
 import json
@@ -39,12 +42,14 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, timedelta
+from functools import lru_cache
+from html.parser import HTMLParser
 from pathlib import Path
 
 from expertsmith.base import ExpertsmithError, read_jsonl, write_jsonl, write_text
-from expertsmith.extract import REFERENCE_TITLES
+from expertsmith.extract import ARXIV, DOI, REFERENCE_TITLES, URL
 
 #: What an agent finds at an address, best first.
 REACH = {
@@ -54,9 +59,8 @@ REACH = {
     "unsure": "no clear answer that day",
     "dead": "nothing is there",
 }
-#: Fields that :func:`collect` and :func:`check` find; every other one is the author's.
-_FOUND = "cited_in cited_for reach reach_url checked open problem".split()
 BOOKS = ("book",)
+#: The types :func:`guess_type` gives and the index sorts by; a record may have another.
 WORK_TYPES = "meta-analysis review trial study book chapter report web critique".split()
 
 #: Under this many words before its own reference list, a scholarly page is an abstract or a preview.
@@ -65,13 +69,14 @@ MIN_WORDS = 1800
 MIN_WORDS_WEB = 150
 MAX_BYTES = 40_000_000
 MAX_PDF_PAGES = 12  # read to decide whether a PDF has text
-TIMEOUT = 15
+TIMEOUT = 15  # seconds without an answer
+DEADLINE = 45  # seconds for one address, however slowly it sends
+MAX_HTML = 3_000_000  # characters of a web page that are read
 WORKERS = 12  # they wait on the network, not on the machine
 PER_HOST = 2  # addresses of one host opened at once
 #: Hosts that only point elsewhere, or are made for programs.
-RESOLVERS = {"doi.org": WORKERS, "dx.doi.org": WORKERS, "api.openalex.org": 6}
+RESOLVERS = {"doi.org": 8, "dx.doi.org": 8, "api.openalex.org": 6}
 RECHECK_DAYS = 30
-MIN_TITLE_WORDS = 4  # "Baker 2019" says nothing about the title
 SAME_TITLE = 0.6  # share of the registered title's words that the written one must have
 CITED_FOR_WORDS = 30
 HEADERS = {
@@ -86,9 +91,13 @@ _ADDRESS = r"https?://[^\s()]*(?:\([^\s()]*\)[^\s()]*)*"  # may hold balanced br
 _ENTRY = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\[(?P<a>\d+)\]|(?P<b>\d+)\.)\s+(?P<text>\S.*)$"
 )
-_LINK = re.compile(rf"\[(?P<text>.+?)\]\((?P<url>{_ADDRESS})\)")
+_LINK = re.compile(
+    rf"\[(?P<text>.+?)\]\((?P<url>{_ADDRESS})(?:\s+[\"'][^\"']*[\"'])?\)"
+)
 _MARK = re.compile(r"\((?P<mark>[^()]*)\)\s*$")
-_HEADING = re.compile(r"^#{1,6}\s+(?P<title>.+?)\s*#*$")
+_HEADING = re.compile(r"^(?P<level>#{1,6})\s+(?P<title>.+?)\s*#*$")
+#: "Baker 2019", "Baker & Miller, 2019a": a label, which says nothing about the title.
+_AUTHOR_YEAR = re.compile(r"^[^:]{2,60}?[\s,(]+(?:1[6-9]|20)\d\d[a-z]?\)?$")
 _DOI_URL = re.compile(r"doi\.org/(?P<doi>10\.\d{4,9}/[^\s?#]+)", re.IGNORECASE)
 _YEAR = re.compile(r"\b(1[6-9]\d\d|20\d\d)\b")
 _PMC = re.compile(r"\bPMC\d+\b", re.IGNORECASE)
@@ -104,6 +113,19 @@ _CHALLENGE = re.compile(
     r"checking your browser|captcha|unusual traffic|access denied",
     re.IGNORECASE,
 )
+
+
+#: A reference list's heading on a web page, and a line that is one of its entries.
+_WEB_REFERENCES = re.compile(
+    r"^(?:\d+\.?\s*)?(?:references|bibliography|literature cited|works cited)\b.{0,14}$",
+    re.IGNORECASE,
+)
+_WEB_ENTRY = re.compile(
+    r"\b(?:1[89]|20)\d\d\b.*(?:doi|scholar|crossref|pubmed|\bpp?\.|\d\s*[:(]\s*\d|\d[-–]\d)"
+    r"|(?:doi|scholar|\bpp?\.|\d\s*[:(]\s*\d|\d[-–]\d).*\b(?:1[89]|20)\d\d\b",
+    re.IGNORECASE,
+)
+_WEB_ENTRY_WORDS = 70  # a paragraph longer than this is prose, whatever it cites
 
 
 # --------------------------------------------------------------------------------------
@@ -130,7 +152,8 @@ def record_id(record: dict) -> str:
         return doi
     if record.get("url"):
         bare = re.sub(r"^https?://(www\.)?", "", record["url"].strip())
-        return bare.split("#")[0].rstrip("/")
+        # "#/a" is a page of an app; "#a" is a place in a page.
+        return re.sub(r"#(?!/).*$", "", bare).rstrip("/")
     words = " ".join(re.findall(r"\w+", record.get("title", "").lower()))
     return f"{words} {record.get('year') or ''}".strip()
 
@@ -144,7 +167,14 @@ def parse_entry(text: str) -> dict:
     """
     link = _LINK.search(text)
     mark = _MARK.search(text[link.end() :] if link else text)
-    label = link["text"] if link else text
+    bare, arxiv = DOI.search(text) or URL.search(text), ARXIV.search(text)
+    if link:
+        label, url = link["text"], link["url"]
+    elif bare:
+        label = text[: bare.start()]
+        url = bare[0] if bare[0].startswith("http") else f"https://doi.org/{bare[0]}"
+    else:
+        label, url = text, f"https://arxiv.org/abs/{arxiv['id']}" if arxiv else ""
     title, _, rest = label.partition(" — ")
     authors, _, where = rest.partition(". ")
     if not where:
@@ -152,9 +182,8 @@ def parse_entry(text: str) -> dict:
             (authors, "") if rest and not _YEAR.search(rest) else ("", rest)
         )
     years = _YEAR.findall(where) or _YEAR.findall(label)
-    url = link["url"] if link else ""
     return {
-        "title": title.strip(),
+        "title": re.sub(r"\s*(?:https?://\S*|doi:?)?\s*$", "", title).strip(),
         "authors": authors.strip(" ."),
         "year": int(years[0]) if years else None,
         "venue": re.split(r",?\s*\b(?:1[6-9]|20)\d\d\b", where)[0].strip(" .,"),
@@ -164,24 +193,28 @@ def parse_entry(text: str) -> dict:
     }
 
 
-def _body_and_entries(markdown: str) -> tuple[str, list[tuple[int, str]]]:
-    """The text before the last reference heading, and the numbered entries under it."""
-    lines = markdown.splitlines()
-    start = None
-    for n, line in enumerate(lines):
+def _body_and_entries(markdown: str) -> tuple[str, list[tuple[int, str]], bool]:
+    """The text outside the reference sections, their numbered entries, and whether there is such a section.
+
+    >>> page = "Yes [1].\\n# References\\n## Books\\n[1] A\\n# Further reading\\n[2] B\\n# Notes\\n[3] C"
+    >>> [n for n, text in _body_and_entries(page)[1]]
+    [1, 2]
+    """
+    body, entries, level = [], [], 0
+    seen = False
+    for line in markdown.splitlines():
         heading = _HEADING.match(line)
-        if heading and REFERENCE_TITLES.match(heading["title"]):
-            start = n
-    if start is None:
-        return markdown, []
-    entries = []
-    for line in lines[start + 1 :]:
-        if _HEADING.match(line):
-            break
-        found = _ENTRY.match(line)
+        if heading:
+            if REFERENCE_TITLES.match(heading["title"]):
+                level, seen = len(heading["level"]), True
+            elif level and len(heading["level"]) <= level:
+                level = 0
+        found = _ENTRY.match(line) if level else None
         if found:
             entries.append((int(found["a"] or found["b"]), found["text"]))
-    return "\n".join(lines[:start]), entries
+        elif not level:
+            body.append(line)
+    return "\n".join(body), entries, seen
 
 
 def _numbers(cited: str) -> Iterator[int]:
@@ -219,96 +252,242 @@ def _read(path: Path) -> list:
     return read_jsonl(path) if path.exists() else []
 
 
-def _merged(old: dict, new: dict) -> dict:
-    """``old`` completed with ``new``: a value already there stays, lists are joined."""
+def view(record: dict) -> dict:
+    """The record flattened: what somebody wrote, else what the citing pages say, else what was registered.
+
+    >>> view({"id": "x", "cited": {"p": {"title": "Baker 2019", "year": 2019}}, "found": {"title": "On salt"}})["title"]
+    'On salt'
+    """
+    found, cited = record.get("found") or {}, record.get("cited") or {}
+    out = {k: v for k, v in record.items() if k not in ("found", "cited")}
+    for entry in cited.values():
+        for key, value in entry.items():
+            if out.get(key) in (None, "") and value not in (None, ""):
+                out[key] = value
+    label = out.get("title") or ""
+    registered = found.get("title") or ""
+    if registered and (not label or _AUTHOR_YEAR.match(label)):
+        out["title"] = registered
+    kept = ("reach", "reach_url", "checked", "open", "problem")
+    out.update({k: found[k] for k in kept if k in found})
+    out["type"] = record.get("type") or guess_type(
+        f"{label} {registered}", found.get("type", "")
+    )
+    out["year"] = _whole(out.get("year")) or found.get("year")
+    out["cited_in"] = list(cited)
+    return out
+
+
+def _whole(year) -> int | None:
+    return int(year) if str(year or "").strip().isdigit() else None
+
+
+def is_retired(record: dict) -> bool:
+    """Whether pages cited it once and none does now."""
+    return record.get("cited") == {}
+
+
+def _join(old: dict, new: dict) -> dict:
+    """Two records of one work. Written values of ``old`` stand; the newest check wins whole."""
     out = dict(old)
     for key, value in new.items():
-        if isinstance(value, list):
-            out[key] = list(dict.fromkeys([*(out.get(key) or []), *value]))
-        elif out.get(key) in (None, "") and value not in (None, ""):
+        if key == "cited":
+            out["cited"] = {**(old.get("cited") or {}), **value}
+        elif key == "found":
+            dates = [(r.get("found") or {}).get("checked", "") for r in (old, new)]
+            out["found"] = value if dates[1] >= dates[0] else old["found"]
+        elif isinstance(value, list) and isinstance(out.get(key), list):
+            out[key] = list(dict.fromkeys([*out[key], *value]))
+        elif out.get(key) in (None, "", []) and value not in (None, "", []):
             out[key] = value
     return out
 
 
-def collect(
-    pages: Iterable[Path], data: Path, *, root: Path | None = None, topic: str = ""
-) -> dict:
-    """Add the references of Markdown ``pages`` (or of record files, ``.jsonl``) to ``data``.
+def _from_page(page: Path, name: str) -> tuple[list, bool]:
+    """The records of a Markdown page's entries, and whether a reference section had none."""
+    body, entries, has_section = _body_and_entries(page.read_text(encoding="utf-8"))
+    uses = citing_sentences(body)
+    some = []
+    for number, text in entries:
+        entry = {**parse_entry(text), "cited_for": uses.get(number, "")}
+        some.append({"id": record_id(entry), "cited": {name: entry}})
+    return some, has_section and not entries
 
-    Run it again after the pages change: the citing pages are worked out anew, what was
-    written by hand stays, and a record that no page cites any more is reported, not deleted.
+
+def _from_data(file: Path, prefix: str) -> list:
+    """The records of a data file: another list of this kind, or plain rows somebody wrote."""
+    some = []
+    for row in read_jsonl(file):
+        record = {k: v for k, v in row.items() if k != "n"}
+        if "cited" in record:
+            record["cited"] = {prefix + k: v for k, v in record["cited"].items()}
+        some.append({**record, "id": record.get("id") or record_id(record)})
+    return some
+
+
+def _hand_over(known: dict, new: set) -> None:
+    """Give what was written about a work no page cites any more to the new record of the same title."""
+    heirs = {_words(view(known[k]).get("title", "")): k for k in new}
+    for record in [r for r in known.values() if is_retired(r)]:
+        heir = heirs.get(_words(record.get("was", "")))
+        if heir and record.get("was"):
+            written = {
+                k: v
+                for k, v in record.items()
+                if k not in ("id", "cited", "found", "was")
+            }
+            known[heir] = _join(known[heir], written)
+            del known[record["id"]]
+
+
+def _words(text: str) -> str:
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
+def collect(pages: Iterable, data: Path, *, prefix: str = "", topic: str = "") -> dict:
+    """Add the references of Markdown pages, or of record files (``.jsonl``), to ``data``.
+
+    ``pages`` holds paths, or ``(path, name)`` pairs. Run it again after the pages change: what they say is read
+    anew, what somebody wrote stays. A work that no page cites any more is kept, marked by an empty ``cited``,
+    and left out of the index and of the check's verdict; when its address was corrected, what was written about it
+    goes to the new record.
+
+    Args:
+        prefix: Put before the names of the citing pages: tells apart the lists of several experts in one file.
+        topic: A topic for every work of these pages.
     """
-    pages = [Path(p) for p in pages]
-    known = {r["id"]: r for r in _read(data)}
+    known = {r["id"]: r for r in _read(Path(data))}
     before = set(known)
-    names = {_name(p, root) for p in pages}
-    for record in known.values():
-        gone = names & set(record.get("cited_in") or [])
-        if gone:
-            record["cited_in"] = [c for c in record["cited_in"] if c not in gone]
-            record.pop("cited_for", None)
-    for page in pages:
-        if page.suffix == ".jsonl":
-            fresh = [{k: v for k, v in r.items() if k != "n"} for r in read_jsonl(page)]
+    named = [p if isinstance(p, tuple) else (Path(p), Path(p).stem) for p in pages]
+    fresh, empty = [], []
+    for path, name in named:
+        if Path(path).suffix == ".jsonl":
+            fresh += _from_data(Path(path), prefix)
         else:
-            body, entries = _body_and_entries(page.read_text(encoding="utf-8"))
-            uses = citing_sentences(body)
-            fresh = [
-                {
-                    **parse_entry(text),
-                    "cited_in": [_name(page, root)],
-                    "cited_for": uses.get(number, ""),
-                }
-                for number, text in entries
-            ]
-        for record in fresh:
-            record["doi"] = (
-                record.get("doi") or _doi_of(record.get("url", ""))
-            ).lower()
-            if topic:
-                record["topics"] = [topic]
-            key = record_id(record)
-            if key:
-                known[key] = _merged(known.get(key, {"id": key}), record)
-    write_jsonl(data, known.values())
+            some, is_empty = _from_page(Path(path), prefix + name)
+            fresh += some
+            empty += [name] if is_empty else []
+    again = {prefix + name for path, name in named if Path(path).suffix != ".jsonl"}
+    for record in known.values():
+        if again & set(record.get("cited") or {}):
+            was = view(record).get("title", "")
+            record["cited"] = {
+                k: v for k, v in record["cited"].items() if k not in again
+            }
+            if not record["cited"]:
+                record["was"] = was
+    for record in filter(lambda r: r["id"], fresh):
+        if topic:
+            record["topics"] = [topic]
+        known[record["id"]] = _join(known.get(record["id"], {}), record)
+        if known[record["id"]].get("cited"):
+            known[record["id"]].pop("was", None)
+    _hand_over(known, set(known) - before)
+    write_jsonl(Path(data), known.values())
+    seen = [view(r) for r in known.values()]
     return {
         "works": len(known),
         "new": len(set(known) - before),
-        "no_address": sum(not r.get("url") for r in known.values()),
-        "no_good_for": sum(not r.get("good_for") for r in known.values()),
-        "cited_nowhere": [k for k, r in known.items() if not r.get("cited_in")],
+        "no_address": sum(not r.get("url") for r in seen),
+        "no_good_for": sum(not r.get("good_for") for r in seen),
+        "retired": [k for k, r in known.items() if is_retired(r)],
+        "pages_with_a_reference_heading_and_no_entry": empty,
         "data": str(data),
     }
-
-
-def _name(page: Path, root: Path | None) -> str:
-    page = page.resolve()
-    if root and page.is_relative_to(Path(root).resolve()):
-        page = page.relative_to(Path(root).resolve())
-        return page.with_suffix("").as_posix()
-    return page.stem
 
 
 # --------------------------------------------------------------------------------------
 # is it there, and can an agent read it
 
 
-class _OnlyPublic(urllib.request.HTTPRedirectHandler):
-    """Follows a redirect only to a public http(s) address."""
+class RefusedAddress(ValueError):
+    """An address that is not opened: not http(s), or not on the public internet."""
 
+
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
+def _is_public(address: str) -> bool:
+    """
+    >>> [_is_public(a) for a in ("93.184.216.34", "127.0.0.1", "224.0.0.1", "64:ff9b::7f00:1")]
+    [True, False, False, False]
+    """
+    ip = ipaddress.ip_address(address.split("%")[0])
+    if ip.version == 6 and ip in _NAT64:
+        ip = ipaddress.ip_address(int(ip) & 0xFFFFFFFF)
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return ip.is_global and not ip.is_multicast
+
+
+@lru_cache(maxsize=1)
+def _proxies() -> frozenset:
+    """Hosts of the machine's own proxies, which may well be private."""
+    found = urllib.request.getproxies().values()
+    return frozenset(filter(None, (urllib.parse.urlsplit(p).hostname for p in found)))
+
+
+def _connect_public(address, timeout=TIMEOUT, source_address=None):
+    """Connect to the very address that was checked: a name looked up twice may answer twice."""
+    host, port = address
+    if host in _proxies():
+        return socket.create_connection(address, timeout, source_address)
+    places = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not all(_is_public(place[4][0]) for place in places):
+        raise RefusedAddress(f"not a public address: {host}")
+    problem = OSError(f"no address for {host}")
+    for *_, place in places:
+        try:
+            return socket.create_connection(place[:2], timeout, source_address)
+        except OSError as e:
+            problem = e
+    raise problem
+
+
+class _Http(http.client.HTTPConnection):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect_public
+
+
+class _Https(http.client.HTTPSConnection):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect_public
+
+
+class _HttpHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_Http, req)
+
+
+class _HttpsHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_Https, req, context=self._context)
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        _refuse_private(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        return super().redirect_request(req, fp, code, msg, headers, _ascii(newurl))
 
 
-def _refuse_private(url: str) -> None:
-    """Raise unless ``url`` is http(s) on a public host: a list may come from someone else."""
+def _ascii(url: str) -> str:
+    """An http(s) address as it is sent.
+
+    >>> _ascii("https://münchen.de/straße")
+    'https://xn--mnchen-3ya.de/stra%C3%9Fe'
+    """
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise ValueError(f"not a web address: {url[:80]}")
-    for *_, address in socket.getaddrinfo(parts.hostname, parts.port or 443):
-        if not ipaddress.ip_address(address[0].split("%")[0]).is_global:
-            raise ValueError(f"not a public address: {parts.hostname}")
+        raise RefusedAddress(f"not a web address: {url[:80]}")
+    host = parts.hostname
+    if not host.isascii():
+        host = host.encode("idna").decode("ascii")
+    host = f"[{host}]" if ":" in host else host
+    host += f":{parts.port}" if parts.port else ""
+    rest = urllib.parse.urlunsplit(("", "", *parts[2:4], ""))
+    return f"{parts.scheme}://{host}" + urllib.parse.quote(
+        rest, safe="/?=&!$'()*+,;:@%~[]"
+    )
 
 
 _host_turn: dict = defaultdict(lambda: threading.Semaphore(PER_HOST))
@@ -317,45 +496,86 @@ _host_turn.update({h: threading.Semaphore(n) for h, n in RESOLVERS.items()})
 
 def fetch(url: str) -> tuple[int, str, bytes]:
     """``(status, content type, body)`` of a public address; an HTTP error is a status too."""
-    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
-    _refuse_private(url)
+    url = _ascii(url)
+    opener = urllib.request.build_opener(_HttpHandler, _HttpsHandler, _Redirects)
+    asked = urllib.request.Request(url, headers=HEADERS)
     with _host_turn[urllib.parse.urlsplit(url).hostname]:
-        return _get(url)
+        try:
+            with opener.open(asked, timeout=TIMEOUT) as answer:
+                kind = answer.headers.get_content_type()
+                return answer.status, kind, _read_in_time(answer)
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get_content_type() if e.headers else "", b""
 
 
-def _get(url: str) -> tuple[int, str, bytes]:
-    opener = urllib.request.build_opener(_OnlyPublic)
+def _read_in_time(answer) -> bytes:
+    """The body, up to :data:`MAX_BYTES`, within :data:`DEADLINE`."""
+    end, parts, size = time.monotonic() + DEADLINE, [], 0
+    while size < MAX_BYTES:
+        part = answer.read1(1 << 16)
+        if not part:
+            break
+        parts.append(part)
+        size += len(part)
+        if time.monotonic() > end:
+            raise TimeoutError("too slow")
+    return b"".join(parts)
+
+
+@lru_cache(maxsize=1)
+def _is_online() -> bool:
+    """Whether names resolve here at all: else no address can be called dead."""
     try:
-        with opener.open(
-            urllib.request.Request(url, headers=HEADERS), timeout=TIMEOUT
-        ) as answer:
-            kind = answer.headers.get_content_type()
-            return answer.status, kind, answer.read(MAX_BYTES)
-    except urllib.error.HTTPError as e:
-        return (
-            e.code,
-            e.headers.get_content_type() if e.headers else "",
-            e.read(200_000),
-        )
+        return bool(socket.getaddrinfo("doi.org", 443))
+    except OSError:
+        return False
 
 
-def _html_words(body: bytes) -> tuple[int, str]:
-    """Words before the page's own reference list, and its plain text."""
-    text = body.decode("utf-8", errors="replace")
-    text = re.sub(
-        r"(?is)<(script|style|nav|footer|noscript|template)\b.*?</\1>", " ", text
+class _Text(HTMLParser):
+    """The lines of a page as a reader sees them, without scripts, menus and footers."""
+
+    SKIPPED = frozenset("script style nav footer noscript template svg".split())
+    BREAKS = frozenset(
+        "p div h1 h2 h3 h4 h5 h6 li td th tr section article title br".split()
     )
-    text = re.sub(r"(?i)</(p|div|h\d|li|td|section|title)>|<br\s*/?>", "\n", text)
-    text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
-    lines = [" ".join(line.split()) for line in text.splitlines()]
-    end = len(lines)
-    for n, line in enumerate(lines):
-        # The last heading of that name: a table of contents may name it at the top.
-        if line.lower() in ("references", "bibliography", "literature cited"):
-            end = n
-    # Prose only: menus and lists of links are made of short lines.
-    prose = [x for x in lines[:end] if len(x.split()) >= 12]
-    return sum(len(x.split()) for x in prose), "\n".join(lines)
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.skipping = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIPPED:
+            self.skipping.append(tag)
+        elif tag in self.BREAKS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.skipping:
+            del self.skipping[self.skipping.index(tag) :]
+        elif tag in self.BREAKS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.skipping:
+            self.parts.append(data)
+
+
+def _html_words(body: bytes, enough: int) -> tuple[int, str]:
+    """Words of prose before the page's own reference list, and its plain text."""
+    reader = _Text()
+    reader.feed(body[:MAX_HTML].decode("utf-8", errors="replace"))
+    lines = [" ".join(line.split()) for line in "".join(reader.parts).splitlines()]
+    count, ends = 0, []
+    for line in lines:
+        size = len(line.split())
+        if _WEB_REFERENCES.match(line):
+            ends.append(count)
+        # Menus and lists of links are short lines; entries of a reference list have a year and numbers.
+        elif size >= 12 and (size > _WEB_ENTRY_WORDS or not _WEB_ENTRY.search(line)):
+            count += size
+    # A table of contents may name the list at the top: the first one after enough prose is the list.
+    words = next((n for n in ends if n >= enough), max(ends, default=count))
+    return words, "\n".join(lines)
 
 
 def _pdf_words(body: bytes) -> int:
@@ -398,19 +618,32 @@ def judge(status: int, kind: str, body: bytes, *, scholarly: bool = True) -> str
             return "page"
     if kind and not re.search(r"html|xml|text/", kind):
         return "page"
-    words, text = _html_words(body)
+    words, text = _html_words(body, least)
     if words < MIN_WORDS_WEB and _CHALLENGE.search(text):
         return "blocked"
-    if scholarly and _WALL.search(text):
+    if _WALL.search(text):
         return "page"
     return "text" if words >= least else "page"
 
 
-def openalex(doi: str, *, fetch: Callable = fetch) -> dict:
-    """What OpenAlex holds on a DOI: registered title, type, year, whether it is open, and its open copies.
+_OPENALEX_TYPES = {
+    "book": "book",
+    "book-chapter": "chapter",
+    "report": "report",
+    "review": "review",
+}
 
-    ``{}`` when it does not know the DOI or does not answer.
+
+def openalex(record: dict, *, fetch: Callable = fetch) -> dict:
+    """What a registry holds on a work; this one asks OpenAlex, by DOI.
+
+    Another registry is a function of the same shape. It gets the flattened record (:func:`view`) and answers with any of:
+    ``title``, ``type`` (one of :data:`WORK_TYPES`, or ``article``), ``year``, ``open`` (true or false), and ``copies`` (addresses of
+    open, legal copies, best first). ``{}`` when it does not know the work or does not answer.
     """
+    doi = record.get("doi")
+    if not doi:
+        return {}
     address = f"{OPENALEX}{urllib.parse.quote(doi, safe='/')}?select={OPENALEX_FIELDS}"
     for pause in (0, 2, 6):
         time.sleep(pause)
@@ -427,7 +660,7 @@ def openalex(doi: str, *, fetch: Callable = fetch) -> dict:
             copies += [place.get("pdf_url"), place.get("landing_page_url")]
     return {
         "title": work.get("title") or "",
-        "type": work.get("type") or "",
+        "type": _OPENALEX_TYPES.get(work.get("type"), "article"),
         "year": work.get("publication_year"),
         "open": (work.get("open_access") or {}).get("is_oa"),
         "copies": list(dict.fromkeys(filter(None, copies))),
@@ -471,98 +704,117 @@ def same_title(registered: str, written: str) -> bool:
 
 
 def guess_type(title: str, registered: str = "") -> str:
-    """The type of work, from its title and the type it is registered as.
+    """The type of work, from its title and the type it is registered as; ``""`` when nothing says it.
 
-    >>> guess_type("Spacing: a meta-analysis", "article"), guess_type("On bread", "book"), guess_type("x", "article")
-    ('meta-analysis', 'book', 'study')
+    >>> guess_type("Spacing: a meta-analysis", "article"), guess_type("On bread", "book"), guess_type("x")
+    ('meta-analysis', 'book', '')
     """
     low = title.lower()
+    if registered in ("book", "chapter", "report"):
+        return registered
     if re.search(r"meta-?\s?analy", low):
         return "meta-analysis"
     if registered == "review" or re.search(r"\breview\b|\bsynthesis\b", low):
         return "review"
     if re.search(r"randomi[sz]ed|controlled trial|field experiment", low):
         return "trial"
-    names = {"book": "book", "book-chapter": "chapter", "report": "report"}
-    return names.get(registered, "study" if registered else "web")
+    return "study" if registered else ""
+
+
+def _title_problem(record: dict, registered: str) -> str:
+    """Why the DOI may belong to another work, or ``""``."""
+    title = record.get("title") or ""
+    fields = " ".join(str(record.get(f) or "") for f in ("title", "authors", "venue"))
+    told = re.search(r"\w", fields) and not _AUTHOR_YEAR.match(title)
+    if not registered or not told or same_title(registered, fields):
+        return ""
+    if _words(title) and f" {_words(title)} " in f" {_words(registered)} ":
+        return ""  # shortened
+    return f"another title is registered at this DOI: {registered}"
 
 
 def check_one(
     record: dict, *, fetch: Callable = fetch, registry: Callable = openalex
 ) -> dict:
-    """``record`` with what is at its addresses today: the best answer among them is kept."""
-    out = {k: v for k, v in record.items() if k not in _FOUND[2:]}
-    problem, copies = "", []
-    if record.get("doi"):
-        try:
-            facts = registry(record["doi"], fetch=fetch)
-        except (OSError, ValueError):
-            facts = {}
-        copies = facts.get("copies", [])
-        if facts:
-            out["open"] = facts["open"]
-            out["year"] = out.get("year") or facts["year"]
-            out["type"] = out.get("type") or guess_type(
-                f"{record.get('title', '')} {facts['title']}", facts["type"]
-            )
-            fields = ("title", "authors", "venue")
-            written = " ".join(str(record.get(f) or "") for f in fields)
-            told = len(re.findall(r"\w+", written)) >= MIN_TITLE_WORDS
-            if facts["title"] and told and not same_title(facts["title"], written):
-                problem = f"another title is registered at this DOI: {facts['title']}"
-            elif facts["title"] and not same_title(facts["title"], record["title"]):
-                # Written "Baker 2019 — On salt": the title went into another field.
-                out["title"] = facts["title"]
-    out["type"] = out.get("type") or guess_type(record.get("title", ""))
-    scholarly = out["type"] not in ("web", "report")
-    wanted = [record.get("open_url"), *copies[:4], record.get("url")]
+    """What is at the addresses of one work today: the ``found`` of its record."""
+    seen = view(record)
+    facts = registry(seen, fetch=fetch)
+    problem = _title_problem(seen, facts.get("title", "")) if seen.get("doi") else ""
+    # Strict unless somebody wrote that it is a web page or a report: see :func:`judge`.
+    scholarly = record.get("type") not in ("web", "report")
+    url = seen.get("url") or (
+        f"https://doi.org/{seen['doi']}" if seen.get("doi") else ""
+    )
+    wanted = [url, seen.get("open_url"), *(facts.get("copies") or [])[:4]]
     addresses = [a for u in filter(None, wanted) for a in _readable_forms(u)]
-    order = list(REACH)
-    best, where = "unsure" if addresses else "", ""
-    dead = []
-    for address in dict.fromkeys(addresses):
-        found = _reach(address, scholarly=scholarly, fetch=fetch)
-        if found == "dead":
-            dead.append(address)
-        if not where or order.index(found) < order.index(best):
-            best, where = found, address
+    order, best, where = list(REACH), "unsure", ""
+    # The address the page gives always comes first: a reader follows it, whatever copies exist.
+    for address in dict.fromkeys([url, *addresses] if url else addresses):
+        reach, why = _reach(address, scholarly=scholarly, fetch=fetch)
+        if address == url and reach == "dead":
+            problem = problem or f"the address given is dead: {url}"
+        elif why and not problem:
+            problem = why
+        if not where or order.index(reach) < order.index(best):
+            best, where = reach, address
         if best == "text":
             break
-    # The written address matters by itself: a reader follows it, whatever copy exists.
-    if record.get("url") in dead and best != "dead":
-        problem = problem or f"the address given is dead: {record['url']}"
-    if best:
-        out.update(reach=best, reach_url=where, checked=date.today().isoformat())
-        out["open"] = True if best == "text" else out.get("open")
-    if problem:
-        out["problem"] = problem
-    return out
+    out = {
+        k: facts[k]
+        for k in ("title", "type", "year", "open")
+        if facts.get(k) not in (None, "")
+    }
+    out.update(reach=best, reach_url=where, checked=date.today().isoformat())
+    if best == "text" and "open" not in out:
+        out["open"] = True
+    return {**out, "problem": problem} if problem else out
 
 
-def _reach(address: str, *, scholarly: bool, fetch: Callable) -> str:
+def _reach(address: str, *, scholarly: bool, fetch: Callable) -> tuple[str, str]:
+    """``(one of REACH, a problem to report or "")``."""
+    found = "unsure"
     for attempt in range(2):
         try:
             found = judge(*fetch(address), scholarly=scholarly)
-        except socket.gaierror as e:
-            found = "unsure" if e.errno == socket.EAI_AGAIN else "dead"
-        except ValueError:
-            return "dead"
-        except (OSError, EOFError, RuntimeError):
-            found = "unsure"
-        except Exception:  # noqa: BLE001 (http.client raises its own kinds: one address never stops the run)
-            found = "unsure"
+        except RefusedAddress as e:
+            return "unsure", str(e)
+        except Exception as e:  # noqa: BLE001 (http.client and ssl raise kinds of their own)
+            reason = getattr(e, "reason", e)
+            gone = (
+                isinstance(reason, socket.gaierror) and reason.errno != socket.EAI_AGAIN
+            )
+            if isinstance(reason, RefusedAddress):
+                return "unsure", str(reason)
+            found = "dead" if gone and _is_online() else "unsure"
         if found not in ("dead", "unsure"):
             break
         time.sleep(1 + attempt)  # one failure proves nothing
-    return found
+    return found, ""
 
 
-def _is_due(record: dict, older_than_days: int, today: date) -> bool:
-    if not (record.get("url") or record.get("open_url") or record.get("doi")):
-        return False
-    seen = record.get("checked")
+def _due(records: list, older_than_days: int) -> list:
+    """The ids to check: never checked first, then the oldest; a dead one is tried again the next day."""
+    today = date.today()
     limit = (today - timedelta(days=older_than_days)).isoformat()
-    return not seen or seen <= limit or record.get("reach") in ("unsure", "dead")
+    due = []
+    for record in records:
+        seen, found = view(record), record.get("found") or {}
+        checked = found.get("checked", "")
+        shaky = found.get("reach") in ("unsure", "dead") and checked < today.isoformat()
+        has_address = seen.get("url") or seen.get("open_url") or seen.get("doi")
+        if has_address and not is_retired(record) and (checked <= limit or shaky):
+            due.append((checked, record["id"]))
+    return [key for _, key in sorted(due, key=lambda d: d[0])]
+
+
+def _save_found(data: Path, results: dict) -> list:
+    """Put check results into the file as it is now: somebody may have written in it since."""
+    records = read_jsonl(data)
+    for record in records:
+        if record["id"] in results:
+            record["found"] = results[record["id"]]
+    write_jsonl(data, records)
+    return records
 
 
 def check(
@@ -578,31 +830,45 @@ def check(
 
     ``ok`` is false when an address is dead or a DOI belongs to another work.
     """
-    records = _read(Path(data))
+    data = Path(data)
+    records = _read(data)
     if not records:
         raise ExpertsmithError(f"No records in {data}: run collect-references first.")
-    today = date.today()
-    due = [n for n, r in enumerate(records) if _is_due(r, older_than_days, today)]
-    due = due[:limit] if limit else due
+    by_id = {r["id"]: r for r in records}
+    due = _due(records, older_than_days)[: limit or None]
+    results, failed = {}, {}
 
-    def one(n):
-        return n, check_one(records[n], fetch=fetch, registry=registry)
+    def one(key):
+        try:
+            return key, check_one(by_id[key], fetch=fetch, registry=registry), ""
+        except Exception as e:  # noqa: BLE001 (one odd record never costs the others)
+            return key, None, f"{type(e).__name__}: {e}"
 
-    with ThreadPoolExecutor(workers) as pool:
-        for done, (n, record) in enumerate(pool.map(one, due), 1):
-            records[n] = record
+    pool = ThreadPoolExecutor(workers)
+    try:
+        waiting = [pool.submit(one, key) for key in due]
+        for done, future in enumerate(as_completed(waiting), 1):
+            key, found, why = future.result()
+            if why:
+                failed[key] = why
+            else:
+                results[key] = found
             if done % 25 == 0:
-                write_jsonl(Path(data), records)
-    write_jsonl(Path(data), records)
-    dead = [r for r in records if r.get("reach") == "dead"]
-    wrong = [r for r in records if r.get("problem")]
+                _save_found(data, results)
+    finally:
+        pool.shutdown(cancel_futures=True)
+        records = _save_found(data, results)
+    seen = [{**view(r), "id": r["id"]} for r in records if not is_retired(r)]
+    dead = [r for r in seen if r.get("reach") == "dead"]
+    wrong = [r for r in seen if r.get("problem")]
     return {
-        "ok": not (dead or wrong),
-        "checked": len(due),
-        "reach": {k: sum(r.get("reach") == k for r in records) for k in REACH},
-        "never_checked": sum(not r.get("reach") for r in records),
-        "dead": [{"id": r["id"], "cited_in": r.get("cited_in", [])} for r in dead],
+        "ok": not (dead or wrong or failed),
+        "checked": len(results),
+        "reach": {k: sum(r.get("reach") == k for r in seen) for k in REACH},
+        "never_checked": sum(not r.get("reach") for r in seen),
+        "dead": [{"id": r["id"], "cited_in": r["cited_in"]} for r in dead],
         "problems": [{"id": r["id"], "problem": r["problem"]} for r in wrong],
+        "failed": failed,
     }
 
 
@@ -655,6 +921,7 @@ def render(
     Args:
         topics: ``{topic or citing page: heading}``, in the order wanted; a work goes under the first that fits.
     """
+    records = [view(r) for r in records if not is_retired(r)]
     seen = sorted({r["checked"] for r in records if r.get("checked")})
     when = f" Links tested {seen[0]}" if seen else " Links not tested yet"
     when += f" to {seen[-1]}." if seen and seen[0] != seen[-1] else "."
@@ -686,7 +953,7 @@ def render(
             )
             row = (
                 f"{_linked(r)}{who}",
-                f"{_cell(r.get('type'))}, {r.get('year') or 'n.d.'}",
+                f"{_cell(r['type']) or 'not said'}, {r.get('year') or 'n.d.'}",
                 _cell(use),
                 _read_at(r),
                 _open(r),
@@ -699,7 +966,15 @@ def render(
 
 def render_books(records: list, *, title: str, intro: str = "") -> str:
     """The ledger of books: free ones with their link, then the ones to buy or borrow, then the owned."""
-    books = [r for r in records if r.get("type") in BOOKS]
+    books = [view(r) for r in records if not is_retired(r)]
+    books = [r for r in books if r["type"] in BOOKS]
+    for r in books:  # an open copy the check read, beside the address given
+        if (
+            r.get("open")
+            and r.get("reach") == "text"
+            and r["reach_url"] != r.get("url")
+        ):
+            r["open_url"] = r.get("open_url") or r["reach_url"]
     owned = [r for r in books if r.get("owned")]
     free = [r for r in books if r.get("open_url") and r not in owned]
     rest = [r for r in books if r not in owned and r not in free]

@@ -1,11 +1,16 @@
 """The reference list: pages to records, addresses opened, records to pages. No network."""
 
+import http.client
 import json
+import socket
+import threading
+from datetime import date
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
 from expertsmith import check_references, collect_references, reference_index, reflist
-from expertsmith.base import ExpertsmithError, read_jsonl
+from expertsmith.base import ExpertsmithError, read_jsonl, write_jsonl, write_text
 
 PAGE = """# Bread
 
@@ -21,7 +26,8 @@ Salt slows yeast [1]. Rye needs acid [2].
 [2] [Rye notes — Miller B. 2001](https://example.org/rye_(old)) (abstract)
 [3] Kneading by hand, a book without an address, 1950
 """
-LONG = b"<p>" + b"word " * 5000 + b"</p>"
+WORDS = b"<p>" + b"word " * 5000 + b"</p>"
+SALT, RYE = "10.1000/salt", "example.org/rye_(old)"
 
 
 def web(answers):
@@ -38,16 +44,30 @@ def web(answers):
     return fetch
 
 
+def holds(**facts):
+    return lambda record, *, fetch: facts
+
+
+nothing = holds()
+
+
 @pytest.fixture(autouse=True)
 def no_waiting(monkeypatch):
     monkeypatch.setattr(reflist.time, "sleep", lambda s: None)
 
 
 @pytest.fixture
-def data(tmp_path):
-    (tmp_path / "bread.md").write_text(PAGE, encoding="utf-8")
+def pages(tmp_path):
+    folder = tmp_path / "pages"
+    folder.mkdir()
+    (folder / "bread.md").write_text(PAGE, encoding="utf-8")
+    return folder
+
+
+@pytest.fixture
+def data(tmp_path, pages):
     out = tmp_path / "refs.jsonl"
-    collect_references(str(tmp_path / "bread.md"), data=str(out))
+    collect_references(str(pages), data=str(out))
     return out
 
 
@@ -55,109 +75,287 @@ def by_id(data):
     return {r["id"]: r for r in read_jsonl(data)}
 
 
+def write_in(data, key, **fields):
+    write_jsonl(data, [{**r, **fields} if r["id"] == key else r for r in read_jsonl(data)])
+
+
+# ---------------------------------------------------------------------------- collect
+
+
 def test_collect_reads_entries_and_what_they_are_cited_for(data):
-    known = by_id(data)
+    known = {k: reflist.view(r) for k, r in by_id(data).items()}
     assert len(known) == 3
-    salt = known["10.1000/salt"]
+    salt = known[SALT]
     assert (salt["year"], salt["mark"], salt["cited_for"]) == (2019, "read", "Salt slows yeast.")
-    assert known["example.org/rye_(old)"]["cited_in"] == ["bread"]
+    assert known[RYE]["cited_in"] == ["bread"]
 
 
-def test_collect_again_keeps_what_was_written_by_hand(data, tmp_path):
-    records = read_jsonl(data)
-    records[0]["good_for"] = "how much salt"
-    data.write_text("\n".join(json.dumps(r) for r in records), encoding="utf-8")
-    (tmp_path / "bread.md").write_text(PAGE.replace(" Rye needs acid [2].", "").replace("[2] [Rye", "[x] [Rye"))
-    result = collect_references(str(tmp_path / "bread.md"), data=str(data))
-    assert by_id(data)["10.1000/salt"]["good_for"] == "how much salt"
-    assert result["works"] == 3 and result["new"] == 0
-    assert result["cited_nowhere"] == ["example.org/rye_(old)"]
+def test_collect_again_takes_the_pages_corrections_and_keeps_what_was_written(data, pages):
+    write_in(data, SALT, good_for="how much salt")
+    (pages / "bread.md").write_text(PAGE.replace("J Bread, 2019", "J Bread, 2020"), encoding="utf-8")
+    result = collect_references(str(pages), data=str(data))
+    salt = reflist.view(by_id(data)[SALT])
+    assert (salt["good_for"], salt["year"]) == ("how much salt", 2020)
+    assert (result["works"], result["new"], result["retired"]) == (3, 0, [])
 
 
-def test_check_prefers_an_open_copy_and_reports_what_is_dead(data):
-    fetch = web(
-        {
-            "https://doi.org/10.1000/salt": (403, "text/html", b""),
-            "https://repo.example.org/salt.html": (200, "text/html", LONG),
-        }
+def test_a_corrected_address_keeps_what_was_written_and_frees_the_verdict(data, pages):
+    write_in(data, RYE, good_for="sour rye")
+    reflist.check(data, fetch=web({"https://doi.org/10.1000/salt": (200, "", WORDS)}), registry=nothing)
+    (pages / "bread.md").write_text(PAGE.replace("rye_(old)", "rye"), encoding="utf-8")
+    collect_references(str(pages), data=str(data))
+    assert RYE not in by_id(data)
+    assert by_id(data)["example.org/rye"]["good_for"] == "sour rye"
+
+
+def test_a_work_no_page_cites_any_more_is_kept_but_does_not_count(data, pages):
+    write_in(data, RYE, good_for="sour rye")
+    (pages / "bread.md").write_text(
+        "\n".join(x for x in PAGE.replace(" Rye needs acid [2].", "").splitlines() if "[2]" not in x),
+        encoding="utf-8",
     )
+    assert collect_references(str(pages), data=str(data))["retired"] == [RYE]
+    assert by_id(data)[RYE]["good_for"] == "sour rye"
+    result = reflist.check(data, fetch=web({"https://doi.org/10.1000/salt": (200, "", WORDS)}), registry=nothing)
+    assert result["ok"] and result["dead"] == []
+    reference_index(str(data), out=str(data.with_suffix(".md")))
+    assert "Rye" not in data.with_suffix(".md").read_text(encoding="utf-8")
 
-    def registry(doi, *, fetch):
-        return {
-            "title": "Salt and yeast",
-            "type": "article",
-            "year": 2019,
-            "open": True,
-            "copies": ["https://repo.example.org/salt.html"],
-        }
+
+def test_two_experts_in_one_file_keep_their_pages_apart_and_the_newest_check(data, tmp_path):
+    joined = tmp_path / "all.jsonl"
+    write_in(data, SALT, found={"reach": "dead", "checked": "2020-01-01", "problem": "gone"})
+    collect_references(str(data), data=str(joined), prefix="bread-expert/")
+    write_in(data, SALT, found={"reach": "text", "checked": "2020-02-01"})
+    collect_references(str(data), data=str(joined), prefix="bread-expert/")
+    collect_references(str(data), data=str(joined), prefix="other/")
+    salt = by_id(joined)[SALT]
+    assert salt["found"] == {"reach": "text", "checked": "2020-02-01"}
+    assert set(salt["cited"]) == {"bread-expert/bread", "other/bread"}
+
+
+@pytest.mark.parametrize(
+    "entry, url",
+    [
+        ("[1] Baker A. Salt. 2019. https://doi.org/10.1000/salt", "https://doi.org/10.1000/salt"),
+        ("[1] Baker A. Salt. 2019. doi:10.1000/salt", "https://doi.org/10.1000/salt"),
+        ("1. Baker A. Salt. arXiv:2101.00001", "https://arxiv.org/abs/2101.00001"),
+        ('[1] [Salt — Baker A](https://e.org/s "hover")', "https://e.org/s"),
+    ],
+)
+def test_an_address_is_found_in_each_shape_of_entry(tmp_path, entry, url):
+    (tmp_path / "p.md").write_text(f"So [1].\n\n# References\n\n### Papers\n\n{entry}\n", encoding="utf-8")
+    out = tmp_path / "r.jsonl"
+    collect_references(str(tmp_path / "p.md"), data=str(out))
+    (record,) = read_jsonl(out)
+    assert reflist.view(record)["url"] == url and "Salt" in reflist.view(record)["title"]
+
+
+def test_all_reference_sections_are_read_and_an_unread_one_is_named(tmp_path):
+    (tmp_path / "a.md").write_text(PAGE + "\n## Further reading\n\n[4] [More — C](https://e.org/m)\n", encoding="utf-8")
+    (tmp_path / "b.md").write_text("# References\n\nBaker (2019), Salt.\n", encoding="utf-8")
+    result = collect_references(str(tmp_path), data=str(tmp_path / "r.jsonl"))
+    assert result["works"] == 4
+    assert result["pages_with_a_reference_heading_and_no_entry"] == ["b"]
+
+
+def test_an_odd_line_separator_in_a_title_does_not_break_the_file(tmp_path):
+    write_jsonl(tmp_path / "r.jsonl", [{"id": "a", "title": "Salt\u2028and yeast\x85"}])
+    assert len(read_jsonl(tmp_path / "r.jsonl")) == 1
+
+
+def test_an_interrupted_write_leaves_the_old_file(tmp_path):
+    path = write_text(tmp_path / "f.txt", "old")
+    with pytest.raises(UnicodeEncodeError):
+        write_text(path, "new \ud800")
+    assert path.read_text(encoding="utf-8") == "old" and [p.name for p in tmp_path.iterdir()] == ["f.txt"]
+
+
+# ------------------------------------------------------------------------------ check
+
+
+def test_check_finds_an_open_copy_and_reports_what_is_dead(data):
+    copy = "https://repo.example.org/salt.html"
+    fetch = web({"https://doi.org/10.1000/salt": (403, "text/html", b""), copy: (200, "text/html", WORDS)})
+    facts = {"title": "Salt and yeast", "type": "article", "year": 2019, "open": True, "copies": [copy]}
+
+    def registry(record, *, fetch):
+        return facts if record.get("doi") else {}
 
     result = reflist.check(data, fetch=fetch, registry=registry)
-    salt = by_id(data)["10.1000/salt"]
-    assert (salt["reach"], salt["reach_url"]) == ("text", "https://repo.example.org/salt.html")
-    assert salt["type"] == "meta-analysis" and "problem" not in salt
-    assert not result["ok"]
-    assert [d["id"] for d in result["dead"]] == ["example.org/rye_(old)"]
+    salt = reflist.view(by_id(data)[SALT])
+    assert (salt["reach"], salt["reach_url"], salt["type"]) == ("text", copy, "meta-analysis")
+    assert "problem" not in salt
+    assert not result["ok"] and [d["id"] for d in result["dead"]] == [RYE]
     assert result["never_checked"] == 1  # the one without an address
 
 
-def test_a_doi_of_another_work_is_a_problem():
-    record = {"id": "10.1/x", "doi": "10.1/x", "title": "On salt in rye bread", "url": "https://doi.org/10.1/x"}
-    other = {"title": "Whales of the north sea", "type": "book", "year": 1900, "open": False, "copies": []}
-    found = reflist.check_one(record, fetch=web({}), registry=lambda doi, *, fetch: other)
-    assert "Whales" in found["problem"]
+def test_a_dead_address_is_reported_though_a_copy_can_be_read(data):
+    copy = "https://repo.example.org/salt.html"
+    fetch = web({copy: (200, "text/html", WORDS), "https://example.org/rye_(old)": (200, "", WORDS)})
+    result = reflist.check(data, fetch=fetch, registry=holds(copies=[copy]))
+    assert {p["id"] for p in result["problems"]} >= {SALT} and not result["ok"]
 
 
-def test_an_entry_that_starts_with_its_author_gets_its_title():
-    record = reflist.parse_entry("[Baker 2019 — Salt and yeast. J Bread](https://doi.org/10.1000/x)")
-    facts = {"title": "Salt and yeast? A study of dough", "type": "article", "year": 2019, "open": False, "copies": []}
-    found = reflist.check_one(record, fetch=web({}), registry=lambda doi, *, fetch: facts)
-    assert found["title"] == "Salt and yeast? A study of dough"
-    assert "another title" not in found.get("problem", "")
+def test_what_is_written_during_a_check_stays(data):
+    def registry(record, *, fetch):
+        write_in(data, SALT, good_for="written meanwhile")
+        return {}
+
+    reflist.check(data, fetch=web({}), registry=registry, workers=1)
+    assert by_id(data)[SALT]["good_for"] == "written meanwhile"
+    assert by_id(data)[SALT]["found"]["reach"] == "dead"
 
 
-def test_checked_lately_is_left_alone_but_dead_is_tried_again(data):
-    fetch = web({"https://doi.org/10.1000/salt": (200, "text/html", LONG)})
-    nothing = lambda doi, *, fetch: {}  # noqa: E731
-    reflist.check(data, fetch=fetch, registry=nothing)
-    fetch.asked.clear()
-    reflist.check(data, fetch=fetch, registry=nothing)
-    assert set(fetch.asked) == {"https://example.org/rye_(old)"}
+@pytest.mark.parametrize("error", [http.client.IncompleteRead(b""), KeyError("title"), OSError("x")])
+def test_one_odd_record_never_costs_the_others(data, error):
+    def registry(record, *, fetch):
+        if record["id"] == SALT:
+            raise error
+        return {}
+
+    result = reflist.check(data, fetch=web({}), registry=registry)
+    assert list(result["failed"]) == [SALT] and not result["ok"]
+    assert by_id(data)[RYE]["found"]["reach"] == "dead"
 
 
-def test_one_broken_address_does_not_stop_the_run(data):
-    fetch = web({"https://doi.org/10.1000/salt": RuntimeError("odd")})
-    result = reflist.check(data, fetch=fetch, registry=lambda doi, *, fetch: {})
-    assert result["reach"]["unsure"] == 1
+@pytest.mark.parametrize(
+    "title, problem",
+    [("Make It Stick", True), ("Whales", False), ("Baker 2019", False), ("Whales of the north", False)],
+)
+def test_a_doi_of_another_work_is_a_problem_and_never_replaces_the_title(title, problem):
+    record = {"id": SALT, "doi": SALT, "title": title, "url": f"https://doi.org/{SALT}"}
+    found = reflist.check_one(
+        record, fetch=web({record["url"]: (200, "", WORDS)}), registry=holds(title="Whales of the north sea")
+    )
+    assert ("problem" in found) == problem
+    assert record["title"] == title
+    shown = reflist.view({**record, "found": found})["title"]
+    assert shown == ("Whales of the north sea" if title == "Baker 2019" else title)
 
 
-@pytest.mark.parametrize("url", ["file:///etc/passwd", "http://127.0.0.1/x", "http://169.254.169.254/"])
-def test_private_addresses_are_never_opened(url):
-    with pytest.raises(ValueError):
-        reflist.fetch(url)
+def test_a_preview_without_a_doi_is_a_page_unless_somebody_wrote_that_it_is_a_web_page():
+    short = {"https://e.org/a": (200, "text/html", b"<p>" + b"word " * 200 + b"</p>")}
+    record = {"id": "e.org/a", "url": "https://e.org/a", "title": "An essay"}
+    assert reflist.check_one(record, fetch=web(short), registry=nothing)["reach"] == "page"
+    record["type"] = "web"
+    assert reflist.check_one(record, fetch=web(short), registry=nothing)["reach"] == "text"
+    walled = {"https://e.org/a": (200, "text/html", b"<p>Buy this article</p><p>" + b"word " * 200 + b"</p>")}
+    assert reflist.check_one(record, fetch=web(walled), registry=nothing)["reach"] == "page"
 
 
-def test_a_challenge_page_is_blocked_and_a_preview_is_a_page():
+ENTRY = b"<li>Baker A, Miller B, Cook C. A long enough title on salt and yeast. J Bread 2019;3(2):1-9.</li>"
+
+
+@pytest.mark.parametrize("heading", [b"References", b"References (100)", b"5. References", b"Bibliography"])
+@pytest.mark.parametrize("after", [b"", b"<h2>References</h2><p>A tab beside.</p>"])
+def test_a_reference_list_is_not_prose(heading, after):
+    abstract = b"<p>" + b"word " * 200 + b"</p>"
+    page = abstract + b"<h2>" + heading + b"</h2>" + ENTRY * 200 + after
+    assert reflist.judge(200, "text/html", page) == "page"
+    contents = b"<li>References</li>"
+    assert reflist.judge(200, "text/html", contents + WORDS + page) == "text"
+
+
+def test_a_challenge_page_is_blocked():
     assert reflist.judge(200, "text/html", b"<title>Just a moment...</title>") == "blocked"
-    refs = b"<p>Short abstract of the work.</p><h2>References</h2>" + LONG
-    assert reflist.judge(200, "text/html", refs) == "page"
+
+
+def test_a_name_that_does_not_resolve_is_dead_only_when_names_resolve_at_all(monkeypatch):
+    record = {"id": "x", "url": "https://gone.example/", "title": "A page"}
+    fetch = web({record["url"]: socket.gaierror(socket.EAI_NONAME, "no")})
+    for online, reach in ((True, "dead"), (False, "unsure")):
+        monkeypatch.setattr(reflist, "_is_online", lambda online=online: online)
+        assert reflist.check_one(record, fetch=fetch, registry=nothing)["reach"] == reach
+
+
+def test_never_checked_come_first_and_a_dead_one_waits_a_day(data):
+    today = date.today().isoformat()
+    old = {"id": "old", "url": "https://e.org/old", "title": "Old", "found": {"reach": "dead", "checked": "2020-01-01"}}
+    new = {"id": "new", "url": "https://e.org/new", "title": "New"}
+    now = {"id": "now", "url": "https://e.org/now", "title": "Now", "found": {"reach": "dead", "checked": today}}
+    write_jsonl(data, [old, now, new])
+    fetch = web({})
+    reflist.check(data, fetch=fetch, registry=nothing, limit=1)
+    assert set(fetch.asked) == {"https://e.org/new"}
+    reflist.check(data, fetch=fetch, registry=nothing)
+    assert "https://e.org/now" not in fetch.asked
+
+
+# ------------------------------------------------------------------------------ fetch
+
+
+@pytest.mark.parametrize(
+    "url", ["file:///etc/passwd", "http://127.0.0.1/x", "http://169.254.169.254/", "http://[::1]/"]
+)
+def test_private_addresses_are_never_opened(url):
+    found = reflist.check_one({"id": "x", "url": url, "title": "x"}, registry=nothing)
+    assert found["reach"] == "unsure" and "address" in found["problem"]
+
+
+@pytest.fixture
+def server(monkeypatch):
+    """A local server that the guard is told to accept, by its port only."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/away":
+                self.send_response(302)
+                self.send_header("Location", "http://127.0.0.2:9/secret")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            for _ in range(200 if self.path == "/slow" else 1):
+                try:
+                    self.wfile.write(b"drip ")
+                    self.wfile.flush()
+                except OSError:
+                    return
+                threading.Event().wait(0.02)
+
+        def log_message(self, *args):
+            pass
+
+    monkeypatch.setattr(reflist, "_is_public", lambda a: a == "127.0.0.1")
+    running = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=running.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{running.server_port}"
+    running.shutdown()
+
+
+def test_a_redirect_to_a_private_address_is_refused(server):
+    assert reflist.fetch(f"{server}/ok")[2] == b"drip "
+    with pytest.raises((reflist.RefusedAddress, OSError), match="not a public address"):
+        reflist.fetch(f"{server}/away")
+
+
+def test_a_server_that_drips_is_left(server, monkeypatch):
+    monkeypatch.setattr(reflist, "DEADLINE", 0.2)
+    with pytest.raises(TimeoutError):
+        reflist.fetch(f"{server}/slow")
+
+
+# ------------------------------------------------------------------------------ pages
 
 
 def test_the_index_and_the_ledger_of_books(tmp_path):
     data = tmp_path / "refs.jsonl"
     rows = [
         {"id": "a", "title": "Free | bread", "authors": "A", "year": 1900, "type": "book", "url": "https://e.org/a", "open_url": "https://e.org/a", "good_for": "a start"},
-        {"id": "b", "title": "Paid bread", "authors": "B", "year": 2020, "type": "book", "url": "https://e.org/b", "price": "£9", "price_url": "https://e.org/p", "price_seen": "2026-01-01"},
-        {"id": "c", "title": "Paper", "year": 2021, "type": "trial", "url": "https://e.org/c", "topics": ["salt"], "reach": "text", "reach_url": "https://e.org/c.pdf", "checked": "2026-01-02"},
+        {"id": "b", "title": "Paid bread", "authors": "B", "year": "2020", "type": "book", "url": "https://e.org/b", "price": "£9", "price_url": "https://e.org/p", "price_seen": "2026-01-01"},
+        {"id": "c", "title": "Paper", "year": 2021, "type": "trial", "url": "https://e.org/c", "topics": ["salt"], "found": {"reach": "text", "reach_url": "https://e.org/c.pdf", "checked": "2026-01-02"}},
     ]
-    data.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    write_jsonl(data, rows)
     topics = tmp_path / "topics.json"
-    topics.write_text('{"salt": "Salt"}')
+    topics.write_text('{"salt": "Salt"}', encoding="utf-8")
     reference_index(str(data), out=str(tmp_path / "index.md"), topics=str(topics))
-    index = (tmp_path / "index.md").read_text()
+    index = (tmp_path / "index.md").read_text(encoding="utf-8")
     assert index.index("## Salt") < index.index("## Other works")
     assert "[text](https://e.org/c.pdf)" in index and "Free / bread" in index
     reference_index(str(data), out=str(tmp_path / "books.md"), books=True)
-    books = (tmp_path / "books.md").read_text()
+    books = (tmp_path / "books.md").read_text(encoding="utf-8")
     assert books.index("Free to read") < books.index("Not free")
     assert "[£9](https://e.org/p), 2026-01-01" in books and "Paper" not in books
 
@@ -165,3 +363,9 @@ def test_the_index_and_the_ledger_of_books(tmp_path):
 def test_nothing_collected_is_a_clear_error(tmp_path):
     with pytest.raises(ExpertsmithError, match="collect-references"):
         check_references(str(tmp_path / "none.jsonl"))
+
+
+def test_records_keep_unknown_fields(data):
+    write_in(data, SALT, shelf="top")
+    reflist.check(data, fetch=web({}), registry=nothing)
+    assert json.loads(data.read_text(encoding="utf-8").splitlines()[0])["shelf"] == "top"
