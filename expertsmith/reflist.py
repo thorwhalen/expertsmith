@@ -872,14 +872,45 @@ def guess_type(title: str, registered: str = "") -> str:
     return "study" if registered else ""
 
 
+#: Words that many titles share, and that say nothing of which work it is.
+_COMMON = frozenset(
+    "a an the of in on and or for to with from by as at is are its how what meta analysis analytic analytical"
+    " review systematic study studies effect effects evidence research learning based".split()
+)
+_ADDRESS_LIKE = re.compile(
+    r"^(?:link|doi|url|pdf|doi:.*|https?:.*|[\w.-]+\.[a-z]{2,}(?:/\S*)?)$",
+    re.IGNORECASE,
+)
+
+
+def _share_a_run(one: str, other: str, *, telling: int = 3) -> bool:
+    """Whether two titles share words in a row, ``telling`` of them other than :data:`_COMMON`.
+
+    >>> _share_a_run("Baker A. Slow rising of rye dough. J Bread", "Slow rising of rye dough in cold kitchens")
+    True
+    >>> _share_a_run("A meta-analysis of the effects of salt", "A meta-analysis of the effects of yeast")
+    False
+    """
+    words = _words(one).split()
+    whole = f" {_words(other)} "
+    begin = 0
+    for end in range(1, len(words) + 1):
+        while begin < end and f" {' '.join(words[begin:end])} " not in whole:
+            begin += 1
+        if len(set(words[begin:end]) - _COMMON) >= telling:
+            return True
+    return False
+
+
 def _title_problem(record: dict, registered: str) -> str:
     """Why the DOI may belong to another work, or ``""``."""
-    title = record.get("title") or ""
+    title = (record.get("title") or "").strip()
     fields = " ".join(str(record.get(f) or "") for f in ("title", "authors", "venue"))
-    told = re.search(r"\w", fields) and not _AUTHOR_YEAR.match(title)
-    if not registered or not told or same_title(registered, fields):
+    is_label = not title or _AUTHOR_YEAR.match(title) or _ADDRESS_LIKE.match(title)
+    if not registered or is_label or same_title(registered, fields):
         return ""
-    if _words(title) and f" {_words(title)} " in f" {_words(registered)} ":
+    is_part = f" {_words(title)} " in f" {_words(registered)} "
+    if is_part or _share_a_run(fields, registered):
         return ""  # shortened
     return f"another title is registered at this DOI: {registered}"
 
