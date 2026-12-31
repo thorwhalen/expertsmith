@@ -32,6 +32,8 @@ NEEDED = ("platform", "url", "name", "read", "seen")
 #: So many words in a row, the same in both, are a copy. Seven happen by chance in common phrases.
 RUN = 8
 _WORD = re.compile(r"\w+")
+#: A line of a numbered reference list, or an address: two texts that cite one work share these without copying.
+_CITED = re.compile(r"^\[\d+\] .*$|https?://[^\s)>\]]+", re.MULTILINE)
 _ON_GITHUB = re.compile(
     r"^https://github\.com/(?P<repo>[^/]+/[^/]+)/(?:blob|raw)/(?P<path>.+)$"
 )
@@ -141,6 +143,15 @@ def shared_runs(ours: str, theirs: str, *, run: int = RUN) -> list[str]:
     return list(dict.fromkeys(" ".join(mine[a:b]) for a, b in spans))
 
 
+def _own_sentences(text: str) -> str:
+    """``text`` without its addresses and numbered references; a word stands in for each, so no run crosses it.
+
+    >>> _own_sentences("Rest it [1].\\n[1] [On dough](https://a.org/b)\\nSee https://a.org/c now.")
+    'Rest it [1].\\n leftoutreference \\nSee  leftoutreference  now.'
+    """
+    return _CITED.sub(" leftoutreference ", text)
+
+
 def _plain_address(url: str) -> str:
     """Where the file itself is, for a file shown on GitHub.
 
@@ -172,7 +183,10 @@ def compare(
 
     ``not_opened`` names those that did not answer: for them nothing was shown.
     """
-    texts = {str(path): path.read_text(encoding="utf-8") for path in _files(ours)}
+    texts = {
+        str(path): _own_sentences(path.read_text(encoding="utf-8"))
+        for path in _files(ours)
+    }
     if not texts:
         raise ExpertsmithError("No Markdown file of ours to compare.")
     shared, not_opened, compared = [], [], 0
