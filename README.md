@@ -48,6 +48,21 @@ An agent also needs what came after its sources, or beside them. `expertsmith su
 expertsmith supplement topic-expert topic-expert/reports/since-2021.md --when "for results later than 2021"
 ```
 
+## Its references, kept as data
+
+An expert should also send its reader to the right work, and know which addresses an agent can read. Keep the references of its pages in one JSON Lines file, and generate the pages from it:
+
+```bash
+expertsmith collect-references topic-expert/sources refs.jsonl          # one record per work, joined by DOI or address
+expertsmith check-references refs.jsonl                                 # opens each address; exit code 1 on a dead one or a wrong DOI
+expertsmith reference-index refs.jsonl topic-expert/sources/references.md --topics topics.json
+expertsmith reference-index refs.jsonl topic-expert/sources/books.md --books   # free ones first, then the others with their price
+```
+
+A reference is an entry of a page's last "References" heading, `[1] [Title — Authors. Journal, 2020](https://doi.org/...)`. The check says what an agent finds there, with the date: `text`, `page` (an abstract or a preview), `blocked` (it refuses programs), `unsure` or `dead`. For a DOI it asks [OpenAlex](https://openalex.org) for the registered title and for open copies, and tries those. It never logs in and never asks a source of unlicensed copies. When in doubt it says `page`, since an agent that takes a preview for the whole work answers from the preview.
+
+Write into a record what no program can know: `good_for` (the question to open it for), `type`, and for a book `price`, `price_url`, `price_seen`, `against` and `owned`. Collecting again keeps it. Where nobody wrote `good_for`, the index shows the sentence that cites the work.
+
 ## Several books: experts by subject, not by book
 
 When a corpus holds several books on overlapping subjects, one expert per book gives near-duplicates. The partition step proposes experts from the chapters' subjects instead, in a **shelf** folder holding `chapters.jsonl` (one row per chapter: `source`, `chapter`, `title`, `synopsis`, and optionally `author`, `book`, `year`, `edition`, `identifier`, `rights`, `kind`, `sections` and draft `themes`):
