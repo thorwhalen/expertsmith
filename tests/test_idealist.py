@@ -84,3 +84,16 @@ def test_a_copied_sentence_is_found_and_what_did_not_open_is_named(tmp_path):
     assert found["not_opened"] == [STILL["url"]]
     shared = [each["words"] for each in found["shared"]]
     assert shared == ["let the dough rest until it has doubled in size"]
+
+
+def test_a_work_cited_by_both_is_no_copy(tmp_path):
+    data, ours = tmp_path / "ideas.jsonl", tmp_path / "ours"
+    write_jsonl(data, [TAKEN])
+    title = "On the slow rise of rye dough in a cold kitchen"
+    link = "https://example.org/on/the/slow/rise/of/rye/dough/in/winter"
+    base.write_text(ours / "page.md", f"Rye is slow [1].\n\n[1] [{title}]({link})\n")
+
+    def fetch(url):
+        return 200, "text/plain", f"Read {title}, {link}".encode()
+
+    assert idealist.compare(data, [ours], fetch=fetch)["shared"] == []

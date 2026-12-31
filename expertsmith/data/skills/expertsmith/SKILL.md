@@ -88,7 +88,7 @@ Before you write skills, checklists or sub-agents for an expert, look at what ot
 
 ```bash
 expertsmith idea-ledger <ideas.jsonl> <page.md>          # checks the records, writes the page; fill `used_in` as ideas are used
-expertsmith check-own-words <ideas.jsonl> <our files>    # fails when a file of ours shares eight words in a row with one of theirs
+expertsmith check-own-words <ideas.jsonl> <our files>    # fails when a file of ours shares eight words in a row with one of theirs; addresses and numbered references do not count
 ```
 
 What none of them does is the best guide to what is worth writing.
