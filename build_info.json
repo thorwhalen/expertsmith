@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-31T17:54:31Z",
+  "built_at": "2026-12-31T18:21:46Z",
   "package": {
     "name": "expertsmith",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "display_name": "expertsmith",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "babe31ad3b08a727f2b8e085e84b154ab0e370f0",
-    "short_commit": "babe31a",
+    "commit": "cf5da07f292c6a0277c8c95c3972ea703481a5c7",
+    "short_commit": "cf5da07",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/expertsmith",
-    "commit_url": "https://github.com/thorwhalen/expertsmith/commit/babe31ad3b08a727f2b8e085e84b154ab0e370f0",
+    "commit_url": "https://github.com/thorwhalen/expertsmith/commit/cf5da07f292c6a0277c8c95c3972ea703481a5c7",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/expertsmith",
-    "sha": "babe31ad3b08a727f2b8e085e84b154ab0e370f0",
+    "sha": "cf5da07f292c6a0277c8c95c3972ea703481a5c7",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "53011970662",
-    "run_url": "https://github.com/thorwhalen/expertsmith/actions/runs/53011970662",
+    "run_id": "53015867020",
+    "run_url": "https://github.com/thorwhalen/expertsmith/actions/runs/53015867020",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.11",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/expertsmith && cd expertsmith\ngit checkout babe31ad3b08a727f2b8e085e84b154ab0e370f0\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/expertsmith && cd expertsmith\ngit checkout cf5da07f292c6a0277c8c95c3972ea703481a5c7\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install expertsmith` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
