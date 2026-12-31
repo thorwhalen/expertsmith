@@ -497,11 +497,11 @@ _host_turn.update({h: threading.Semaphore(n) for h, n in RESOLVERS.items()})
 def fetch(url: str) -> tuple[int, str, bytes]:
     """``(status, content type, body)`` of a public address; an HTTP error is a status too."""
     url = _ascii(url)
-    opener = urllib.request.build_opener(_HttpHandler, _HttpsHandler, _Redirects)
+    ask = urllib.request.build_opener(_HttpHandler, _HttpsHandler, _Redirects).open
     asked = urllib.request.Request(url, headers=HEADERS)
     with _host_turn[urllib.parse.urlsplit(url).hostname]:
         try:
-            with opener.open(asked, timeout=TIMEOUT) as answer:
+            with ask(asked, timeout=TIMEOUT) as answer:
                 kind = answer.headers.get_content_type()
                 return answer.status, kind, _read_in_time(answer)
         except urllib.error.HTTPError as e:
