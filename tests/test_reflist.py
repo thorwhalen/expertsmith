@@ -561,3 +561,18 @@ def test_a_book_found_free_at_its_own_address_is_under_free():
     found = {"reach": "text", "reach_url": "https://e.org/b", "open": True, "checked": "2020-01-01"}
     record = {"id": "x", "type": "book", "title": "Rolls", "url": "https://e.org/b", "cited": {"p": {}}, "found": found}
     assert "Not free" not in reflist.render_books([record], title="Books")
+
+
+@pytest.mark.parametrize(
+    "title, problem",
+    [
+        ("Baker A, et al. Slow rising of rye dough. J Bread. 2019", False),
+        ("doi:10.1000/salt", False),
+        ("doi.org", False),
+        ("link", False),
+        ("Baker A. A meta-analysis of the effects of salt. 2019", True),
+    ],
+)
+def test_a_shortened_title_or_an_address_for_a_title_is_no_problem(title, problem):
+    registered = "A meta-analysis of the effects of slow rising of rye dough in cold kitchens on the crumb and the crust"
+    assert bool(reflist._title_problem({"title": title}, registered)) == problem
